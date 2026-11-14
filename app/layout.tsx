@@ -17,8 +17,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfaf7' },
-    { media: '(prefers-color-scheme: dark)', color: '#181512' },
+    { media: '(prefers-color-scheme: light)', color: '#fefbf2' },
+    { media: '(prefers-color-scheme: dark)', color: '#110e1c' },
   ],
   colorScheme: 'dark light',
 }
@@ -75,8 +75,8 @@ export const metadata: Metadata = {
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'default',
     'apple-mobile-web-app-title': 'DogeOW',
-    'msapplication-TileColor': '#fbfaf7',
-    'theme-color': '#fbfaf7',
+    'msapplication-TileColor': '#fefbf2',
+    'theme-color': '#fefbf2',
   },
 }
 
@@ -93,7 +93,7 @@ const themeBootstrapScript = `
       ? hour >= restPeriod.startHour || hour < restPeriod.endHour
       : hour >= restPeriod.startHour && hour < restPeriod.endHour
     const dark = mode === 'dark' || (mode === 'system' && followSystem && matchMedia('(prefers-color-scheme: dark)').matches) || (mode === 'rest' && inRest)
-    const backgroundColor = dark ? '#181512' : '#fbfaf7'
+    const backgroundColor = dark ? '#110e1c' : '#fefbf2'
     document.documentElement.classList.toggle('dark', dark)
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
     document.documentElement.style.backgroundColor = backgroundColor

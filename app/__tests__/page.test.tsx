@@ -113,7 +113,7 @@ describe('Home Page', () => {
   it('should render with correct container classes', () => {
     render(<Home />)
 
-    const container = document.querySelector('[class*="space-y-7"]')
+    const container = document.querySelector('[class*="space-y-8"]')
     expect(container).toBeInTheDocument()
   })
 

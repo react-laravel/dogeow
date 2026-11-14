@@ -12,12 +12,18 @@ describe('rmbg utils', () => {
     window.localStorage.clear()
   })
 
-  it('should persist remove background preference', () => {
+  it('keeps the preference off while automatic background removal is retired', () => {
     expect(getRemoveBgPreference()).toBe(false)
 
     setRemoveBgPreference(true)
-    expect(window.localStorage.getItem(THING_REMOVE_BG_STORAGE_KEY)).toBe('1')
-    expect(getRemoveBgPreference()).toBe(true)
+    expect(window.localStorage.getItem(THING_REMOVE_BG_STORAGE_KEY)).toBe('0')
+    expect(getRemoveBgPreference()).toBe(false)
+  })
+
+  it('ignores a previously stored enabled preference', () => {
+    window.localStorage.setItem(THING_REMOVE_BG_STORAGE_KEY, '1')
+
+    expect(getRemoveBgPreference()).toBe(false)
   })
 
   it('should apply done result while keeping origin fields', () => {

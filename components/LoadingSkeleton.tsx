@@ -8,10 +8,10 @@ interface LoadingSkeletonProps {
 export const LoadingSkeleton = memo(({ className = '', height = '8rem' }: LoadingSkeletonProps) => {
   return (
     <div
-      className={`animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700 ${className} `}
+      className={`bg-muted animate-pulse overflow-hidden rounded-3xl ${className} `}
       style={{ height }}
     >
-      <div className="animate-shimmer h-full w-full bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 dark:from-gray-700 dark:via-gray-600 dark:to-gray-700"></div>
+      <div className="animate-shimmer h-full w-full via-card/60 bg-gradient-to-r from-transparent to-transparent"></div>
     </div>
   )
 })

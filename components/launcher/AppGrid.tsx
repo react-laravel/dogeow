@@ -147,7 +147,7 @@ export function AppGrid({
             variant="ghost"
             size="icon"
             className={cn(
-              'size-10 gap-2 rounded-xl hover:bg-accent/70 lg:w-auto lg:px-3',
+              'size-10 gap-2 lg:w-auto lg:px-3.5',
               button.isPlaying && 'text-primary',
               button.buttonClassName
             )}

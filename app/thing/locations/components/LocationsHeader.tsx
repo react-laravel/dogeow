@@ -21,7 +21,9 @@ const LocationsHeader: React.FC<LocationsHeaderProps> = () => {
 
   return (
     <div className="position-tree-header mb-4 flex items-center gap-2 border-b p-2">
-      <h1 className="mr-4 text-xl font-semibold">位置树形结构</h1>
+      <h1 className="mr-4 text-xl font-bold">
+        <span className="marker-underline">位置树形结构</span>
+      </h1>
 
       <div className="flex items-center gap-4">
         <div

@@ -24,8 +24,8 @@ export default function BookPage() {
   return (
     <PageContainer className="py-4 sm:py-6">
       <header className="mb-6 space-y-1">
-        <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">
-          {t('nav.book', '电子书')}
+        <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+          <span className="marker-underline">{t('nav.book', '电子书')}</span>
         </h1>
         <p className="text-muted-foreground text-sm sm:text-base">
           {t('book.select_description', '选择一本好书开始阅读')}

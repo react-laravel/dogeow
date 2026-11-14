@@ -121,7 +121,7 @@ export default function NoteCategories() {
   return (
     <PageContainer className="min-w-0 py-3 sm:py-5">
       <NoteSectionHeader
-        className="sticky top-0 z-20 bg-background pb-1"
+        className="bg-background/70 sticky top-0 z-20 pb-1 backdrop-blur-xl"
         title="分类列表"
         description={`共 ${categories?.length ?? 0} 个分类`}
         action={

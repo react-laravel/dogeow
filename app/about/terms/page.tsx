@@ -3,7 +3,9 @@ import { PageContainer } from '@/components/layout'
 export default function TermsPage() {
   return (
     <PageContainer maxWidth="4xl">
-      <h1 className="mb-6 text-center text-2xl font-bold tracking-tight">用户协议</h1>
+      <h1 className="mb-6 text-center text-2xl font-bold tracking-tight">
+        <span className="marker-underline">用户协议</span>
+      </h1>
 
       <div className="prose prose-gray max-w-none">
         <section className="mb-8">

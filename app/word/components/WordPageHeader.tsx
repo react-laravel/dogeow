@@ -26,7 +26,9 @@ export function WordPageHeader({
         </Button>
       )}
       <div className="min-w-0 flex-1 basis-36">
-        <h1 className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{title}</h1>
+        <h1 className="text-xl font-bold tracking-tight break-words sm:text-2xl">
+          <span className="marker-underline">{title}</span>
+        </h1>
         {description && (
           <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{description}</p>
         )}

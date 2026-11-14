@@ -196,7 +196,7 @@ export default function NotePage() {
       }
     >
       <NoteSectionHeader
-        className="sticky top-0 z-20 bg-background pb-1"
+        className="bg-background/70 sticky top-0 z-20 pb-1 backdrop-blur-xl"
         title="我的笔记"
         action={
           <ViewModeSwitch

@@ -32,7 +32,7 @@ function PopoverContent({
         sticky={sticky}
         collisionPadding={collisionPadding}
         className={cn(
-          'border-border/70 bg-popover/96 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-[140] w-72 rounded-xl border p-4 shadow-xl outline-hidden backdrop-blur-xl',
+          'border-border bg-popover/97 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-[140] w-72 rounded-2xl border p-4 shadow-surface outline-hidden backdrop-blur-xl',
           className
         )}
         {...props}

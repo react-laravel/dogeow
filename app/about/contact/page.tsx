@@ -36,7 +36,9 @@ export default function ContactPage() {
 
   return (
     <PageContainer maxWidth="4xl" className="space-y-8">
-      <h1 className="text-center text-2xl font-bold tracking-tight">联系我们</h1>
+      <h1 className="text-center text-2xl font-bold tracking-tight">
+        <span className="marker-underline">联系我们</span>
+      </h1>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">联系方式</h2>

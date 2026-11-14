@@ -14,7 +14,7 @@ function Card({ className, ...props }: CardProps) {
     <div
       data-slot="card"
       className={cn(
-        'border-border/70 bg-card/85 text-card-foreground flex flex-col gap-4 rounded-2xl border py-5 shadow-[var(--surface-shadow)] backdrop-blur-xl',
+        'border-border bg-card/90 text-card-foreground shadow-surface flex flex-col gap-4 rounded-3xl border py-5 backdrop-blur-xl',
         className
       )}
       {...props}
@@ -39,7 +39,7 @@ function CardTitle({ className, ...props }: CardTitleProps) {
   return (
     <div
       data-slot="card-title"
-      className={cn('leading-none font-semibold', className)}
+      className={cn('font-display text-base leading-snug font-bold', className)}
       {...props}
     />
   )

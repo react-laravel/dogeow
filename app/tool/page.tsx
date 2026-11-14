@@ -188,7 +188,9 @@ export default function ToolPage() {
                         className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                       />
                     </button>
-                    <h1 className="text-2xl font-bold tracking-tight">{activeTool.title}</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">
+                      <span className="marker-underline">{activeTool.title}</span>
+                    </h1>
                   </div>
                   <p className="text-muted-foreground">{activeTool.description}</p>
                   {isExpanded && (

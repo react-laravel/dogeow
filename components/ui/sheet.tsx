@@ -75,15 +75,15 @@ function SheetContent({
           ...style,
         }}
         className={cn(
-          'border-border/70 bg-popover/97 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-[140] flex flex-col gap-4 shadow-2xl backdrop-blur-xl transition ease-in-out data-[state=closed]:duration-200 data-[state=open]:duration-300',
+          'border-border bg-popover/97 text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-[140] flex flex-col gap-4 shadow-2xl backdrop-blur-xl transition ease-in-out data-[state=closed]:duration-200 data-[state=open]:duration-300',
           side === 'right' &&
             'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right right-0 bottom-0 w-[min(24rem,90vw)] border-l',
           side === 'left' &&
             'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left bottom-0 left-0 w-[min(24rem,90vw)] border-r',
           side === 'top' &&
-            'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 h-auto max-h-[calc(100dvh-var(--app-header-total-height)-0.75rem)] overflow-y-auto overscroll-contain rounded-b-2xl border-b',
+            'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 h-auto max-h-[calc(100dvh-var(--app-header-total-height)-0.75rem)] overflow-y-auto overscroll-contain rounded-b-[1.75rem] border-b',
           side === 'bottom' &&
-            'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 max-h-[calc(100dvh-var(--app-header-total-height)-0.75rem)] h-auto rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)]',
+            'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 max-h-[calc(100dvh-var(--app-header-total-height)-0.75rem)] h-auto rounded-t-[1.75rem] border-t pb-[env(safe-area-inset-bottom)]',
           className
         )}
         {...props}
@@ -125,7 +125,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn('text-foreground font-semibold', className)}
+      className={cn('text-foreground font-display text-lg font-bold', className)}
       {...props}
     />
   )
