@@ -188,7 +188,7 @@ describe('ThemeProvider', () => {
       ).toHaveAttribute('content', 'default')
       expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
         'content',
-        '#110e1c'
+        '#181512'
       )
     })
   })
@@ -211,7 +211,7 @@ describe('ThemeProvider', () => {
     await waitFor(() => {
       expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
         'content',
-        '#110e1c'
+        '#181512'
       )
     })
 
@@ -226,7 +226,7 @@ describe('ThemeProvider', () => {
       expect(mockSetTheme).toHaveBeenCalledWith('dark')
       expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute(
         'content',
-        '#110e1c'
+        '#181512'
       )
       expect(document.documentElement.style.backgroundColor).toBe('')
     })

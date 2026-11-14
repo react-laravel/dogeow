@@ -51,19 +51,21 @@ export function BottomNav({ items, className, isActive, ariaLabel = '页面导�
     <nav
       aria-label={ariaLabel}
       className={cn(
-        'border-border bg-card/92 supports-[backdrop-filter]:bg-card/80 fixed inset-x-0 bottom-0 z-20 rounded-t-3xl border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-12px_rgb(70_45_130/0.18)] backdrop-blur-xl',
+        'border-border/70 bg-background/90 supports-[backdrop-filter]:bg-background/78 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(30,20,10,0.06)] backdrop-blur-xl',
         className
       )}
     >
       <ul
-        className="mx-auto grid w-full max-w-3xl gap-1 py-1.5 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))]"
+        className="mx-auto grid w-full max-w-3xl gap-1 py-1 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))]"
         style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
       >
         {items.map(item => {
           const active = matcher(item, pathname)
           const itemClasses = cn(
-            'group flex h-13 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            active ? 'tone-chip' : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
+            'group flex h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            active
+              ? 'bg-primary/10 text-primary'
+              : 'text-muted-foreground hover:bg-accent/70 hover:text-foreground',
             item.disabled && 'pointer-events-none opacity-50'
           )
 
@@ -76,9 +78,7 @@ export function BottomNav({ items, className, isActive, ariaLabel = '页面导�
                   className={itemClasses}
                   data-testid={item.testId}
                 >
-                  <span className="text-[1.05rem] leading-none transition-transform duration-300 ease-bounce group-hover:-translate-y-0.5 group-data-[active]:scale-110 motion-reduce:transition-none">
-                    {item.icon}
-                  </span>
+                  <span className="text-[1.05rem] leading-none">{item.icon}</span>
                   <span className="max-w-full truncate leading-none whitespace-nowrap">
                     {item.label}
                   </span>
@@ -102,9 +102,7 @@ export function BottomNav({ items, className, isActive, ariaLabel = '页面导�
                   data-testid={item.testId}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className="text-[1.05rem] leading-none transition-transform duration-300 ease-bounce group-hover:-translate-y-0.5 group-data-[active]:scale-110 motion-reduce:transition-none">
-                    {item.icon}
-                  </span>
+                  <span className="text-[1.05rem] leading-none">{item.icon}</span>
                   <span className="max-w-full truncate leading-none whitespace-nowrap">
                     {item.label}
                   </span>
@@ -122,9 +120,7 @@ export function BottomNav({ items, className, isActive, ariaLabel = '页面导�
                 data-testid={item.testId}
                 aria-current={active ? 'page' : undefined}
               >
-                <span className="text-[1.05rem] leading-none transition-transform duration-300 ease-bounce group-hover:-translate-y-0.5 group-data-[active]:scale-110 motion-reduce:transition-none">
-                  {item.icon}
-                </span>
+                <span className="text-[1.05rem] leading-none">{item.icon}</span>
                 <span className="max-w-full truncate leading-none whitespace-nowrap">
                   {item.label}
                 </span>

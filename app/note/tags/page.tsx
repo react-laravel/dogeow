@@ -61,7 +61,7 @@ export default function NoteTags() {
   return (
     <PageContainer className="min-w-0 py-3 sm:py-5">
       <NoteSectionHeader
-        className="bg-background/70 sticky top-0 z-20 pb-1 backdrop-blur-xl"
+        className="sticky top-0 z-20 bg-background pb-1"
         title="标签列表"
         description={`共 ${tags?.length ?? 0} 个标签`}
         action={

@@ -5,7 +5,7 @@ describe('Skeleton', () => {
   it('should render skeleton with default classes', () => {
     render(<Skeleton />)
 
-    const skeleton = document.querySelector('.bg-muted.animate-pulse.rounded-xl')
+    const skeleton = document.querySelector('.bg-muted.animate-pulse.rounded-md')
     expect(skeleton).toBeInTheDocument()
   })
 
@@ -14,7 +14,7 @@ describe('Skeleton', () => {
 
     const skeleton = document.querySelector('.custom-skeleton')
     expect(skeleton).toBeInTheDocument()
-    expect(skeleton).toHaveClass('bg-muted', 'animate-pulse', 'rounded-xl', 'custom-skeleton')
+    expect(skeleton).toHaveClass('bg-muted', 'animate-pulse', 'rounded-md', 'custom-skeleton')
   })
 
   it('should pass through additional props', () => {
@@ -36,7 +36,7 @@ describe('Skeleton', () => {
 
     const skeleton = document.querySelector('.h-4.w-full')
     expect(skeleton).toBeInTheDocument()
-    expect(skeleton).toHaveClass('bg-muted', 'animate-pulse', 'rounded-xl', 'h-4', 'w-full')
+    expect(skeleton).toHaveClass('bg-muted', 'animate-pulse', 'rounded-md', 'h-4', 'w-full')
   })
 
   it('should support different shapes', () => {
@@ -56,7 +56,7 @@ describe('Skeleton', () => {
       </div>
     )
 
-    const skeletons = document.querySelectorAll('.bg-muted.animate-pulse.rounded-xl')
+    const skeletons = document.querySelectorAll('.bg-muted.animate-pulse.rounded-md')
     expect(skeletons).toHaveLength(3)
   })
 

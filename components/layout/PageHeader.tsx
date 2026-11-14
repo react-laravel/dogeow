@@ -34,11 +34,11 @@ export function PageHeader({
       className={cn(
         singleLine
           ? 'mb-5 flex items-center justify-between gap-3'
-          : 'mb-6 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-start sm:justify-between',
+          : 'mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-start sm:justify-between',
         className
       )}
     >
-      <div className={cn('min-w-0', singleLine ? 'flex items-center gap-3' : 'space-y-2')}>
+      <div className={cn('min-w-0', singleLine ? 'flex items-center gap-3' : 'space-y-1')}>
         <div className="flex min-w-0 items-center gap-3">
           {showBackButton && (
             <Button

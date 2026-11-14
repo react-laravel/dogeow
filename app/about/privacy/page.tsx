@@ -4,9 +4,7 @@ import { PageContainer } from '@/components/layout'
 export default function PrivacyPage() {
   return (
     <PageContainer maxWidth="4xl">
-      <h1 className="mb-6 text-center text-2xl font-bold tracking-tight">
-        <span className="marker-underline">隐私政策</span>
-      </h1>
+      <h1 className="mb-6 text-center text-2xl font-bold tracking-tight">隐私政策</h1>
 
       <div className="prose prose-gray max-w-none">
         <section className="mb-8">

@@ -328,7 +328,7 @@ describe('DialogTitle', () => {
 
     const title = screen.getByTestId('dialog-title')
     expect(title).toBeInTheDocument()
-    expect(title).toHaveClass('text-lg', 'leading-snug', 'font-bold', 'tracking-tight')
+    expect(title).toHaveClass('text-lg', 'leading-none', 'font-semibold', 'tracking-tight')
   })
 
   it('should apply custom className', () => {

@@ -13,133 +13,98 @@
 @plugin "tailwindcss-animate";
 
 :root {
-  /* DogeOW 统一视觉令牌（活泼多彩版）：强调色仍可由 ThemeProvider 动态覆盖 */
+  /* DogeOW 统一视觉令牌：强调色仍可由 ThemeProvider 动态覆盖 */
   --primary: hsl(35 97% 55%);
   --primary-color: #fc9d1c;
-  --app-header-height: 60px;
+  --app-header-height: 56px;
   --app-header-total-height: calc(var(--app-header-height) + env(safe-area-inset-top, 0px));
   --navbar-height: var(--app-header-height);
   --content-max-width: 80rem;
   --page-gutter: clamp(1rem, 2.5vw, 2rem);
   --page-block-space: clamp(1.25rem, 2.5vw, 2rem);
+  --surface-shadow: 0 1px 2px rgb(50 35 20 / 0.04), 0 10px 32px rgb(50 35 20 / 0.06);
+  --surface-shadow-hover: 0 2px 4px rgb(50 35 20 / 0.05), 0 16px 40px rgb(50 35 20 / 0.1);
 
-  /* 点缀色板：用于模块色调、徽章、插画感装饰 */
-  --fun-pink: oklch(0.72 0.19 5);
-  --fun-sun: oklch(0.84 0.17 88);
-  --fun-mint: oklch(0.78 0.15 165);
-  --fun-sky: oklch(0.72 0.15 238);
-  --fun-grape: oklch(0.66 0.2 300);
-  /* 当前模块色调，由 LayoutRenderer 按路由写入 data-tone 覆盖 */
-  --tone: var(--primary);
-
-  /* 「贴纸」质感：实色底边 + 柔和彩色投影 */
-  --edge: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --surface-shadow: 0 2px 0 var(--edge), 0 12px 28px -14px rgb(70 45 130 / 0.18);
-  --surface-shadow-hover:
-    0 4px 0 color-mix(in oklab, var(--tone) 38%, transparent),
-    0 20px 36px -16px color-mix(in oklab, var(--tone) 45%, transparent);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  --background: oklch(0.988 0.012 88);
-  --foreground: oklch(0.24 0.035 295);
+  --background: oklch(0.982 0.006 78);
+  --foreground: oklch(0.205 0.012 65);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.035 295);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.035 295);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.953 0.028 300);
-  --secondary-foreground: oklch(0.34 0.07 298);
-  --muted: oklch(0.958 0.016 88);
-  --muted-foreground: oklch(0.5 0.03 295);
-  --accent: oklch(0.948 0.05 88);
-  --accent-foreground: oklch(0.31 0.05 62);
-  --destructive: oklch(0.62 0.23 22);
+  --card-foreground: oklch(0.205 0.012 65);
+  --popover: oklch(0.995 0.003 78);
+  --popover-foreground: oklch(0.205 0.012 65);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0.012 78);
+  --secondary-foreground: oklch(0.28 0.012 65);
+  --muted: oklch(0.952 0.008 78);
+  --muted-foreground: oklch(0.505 0.018 65);
+  --accent: oklch(0.944 0.026 76);
+  --accent-foreground: oklch(0.29 0.025 58);
+  --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: 152 62% 40%; /* 薄荷绿 */
+  --success: 142 71% 45%; /* 绿色 */
   --success-foreground: 0 0% 100%; /* 白色文字 */
   --warning: 38 92% 50%; /* 橘色 */
   --warning-foreground: 0 0% 100%; /* 白色文字 */
-  --info: oklch(0.58 0.16 245);
+  --info: oklch(0.55 0.16 250);
   --info-foreground: oklch(0.985 0 0);
-  --border: oklch(0.895 0.024 88);
-  --input: oklch(0.87 0.026 88);
+  --border: oklch(0.892 0.014 72);
+  --input: oklch(0.892 0.014 72);
   --ring: var(--primary);
-  --chart-1: var(--fun-pink);
-  --chart-2: var(--fun-sky);
-  --chart-3: var(--fun-mint);
-  --chart-4: var(--fun-sun);
-  --chart-5: var(--fun-grape);
-  --radius: 1.125rem;
-  --sidebar: oklch(0.975 0.016 88);
-  --sidebar-foreground: oklch(0.24 0.035 295);
-  --sidebar-primary: oklch(0.24 0.035 295);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.875rem;
+  --sidebar: oklch(0.97 0.008 78);
+  --sidebar-foreground: oklch(0.205 0.012 65);
+  --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.948 0.05 88);
-  --sidebar-accent-foreground: oklch(0.31 0.05 62);
-  --sidebar-border: oklch(0.895 0.024 88);
+  --sidebar-accent: oklch(0.944 0.026 76);
+  --sidebar-accent-foreground: oklch(0.29 0.025 58);
+  --sidebar-border: oklch(0.892 0.014 72);
   --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --fun-pink: oklch(0.76 0.17 5);
-  --fun-sun: oklch(0.86 0.16 88);
-  --fun-mint: oklch(0.8 0.14 165);
-  --fun-sky: oklch(0.76 0.13 238);
-  --fun-grape: oklch(0.74 0.16 300);
-  --edge: rgb(0 0 0 / 0.45);
-  --surface-shadow: 0 2px 0 var(--edge), 0 14px 34px -14px rgb(0 0 0 / 0.5);
-  --surface-shadow-hover:
-    0 4px 0 color-mix(in oklab, var(--tone) 45%, black),
-    0 22px 40px -16px color-mix(in oklab, var(--tone) 40%, transparent);
-  --background: oklch(0.175 0.028 292);
-  --foreground: oklch(0.96 0.012 300);
-  --card: oklch(0.225 0.034 292);
-  --card-foreground: oklch(0.96 0.012 300);
-  --popover: oklch(0.24 0.036 292);
-  --popover-foreground: oklch(0.96 0.012 300);
-  --primary-foreground: oklch(0.2 0.03 60);
-  --secondary: oklch(0.29 0.05 296);
-  --secondary-foreground: oklch(0.95 0.02 300);
-  --muted: oklch(0.255 0.032 292);
-  --muted-foreground: oklch(0.74 0.03 296);
-  --accent: oklch(0.31 0.055 300);
-  --accent-foreground: oklch(0.97 0.01 300);
-  --destructive: oklch(0.62 0.21 22);
+  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.22), 0 14px 38px rgb(0 0 0 / 0.24);
+  --surface-shadow-hover: 0 2px 5px rgb(0 0 0 / 0.28), 0 20px 48px rgb(0 0 0 / 0.34);
+  --background: oklch(0.125 0.008 65);
+  --foreground: oklch(0.955 0.008 78);
+  --card: oklch(0.165 0.009 65);
+  --card-foreground: oklch(0.955 0.008 78);
+  --popover: oklch(0.155 0.009 65);
+  --popover-foreground: oklch(0.955 0.008 78);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.215 0.012 65);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.205 0.01 65);
+  --muted-foreground: oklch(0.69 0.014 72);
+  --accent: oklch(0.235 0.022 68);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: 152 60% 42%; /* 暗色模式下的薄荷绿 */
+  --success: 142 76% 36%; /* 深绿色，暗色模式下更明显 */
   --success-foreground: 0 0% 100%; /* 白色文字 */
   --warning: 38 92% 50%; /* 橘色 */
   --warning-foreground: 0 0% 100%; /* 白色文字 */
-  --info: oklch(0.7 0.14 245);
-  --info-foreground: oklch(0.2 0.03 250);
-  --border: oklch(0.33 0.04 292);
-  --input: oklch(0.37 0.045 292);
+  --info: oklch(0.62 0.14 250);
+  --info-foreground: oklch(0.985 0 0);
+  --border: oklch(0.27 0.012 65);
+  --input: oklch(0.27 0.012 65);
   --ring: var(--primary);
-  --sidebar: oklch(0.2 0.03 292);
-  --sidebar-foreground: oklch(0.96 0.012 300);
-  --sidebar-primary: var(--fun-grape);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.145 0.008 65);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.31 0.055 300);
-  --sidebar-accent-foreground: oklch(0.97 0.01 300);
-  --sidebar-border: oklch(0.33 0.04 292);
+  --sidebar-accent: oklch(0.235 0.022 68);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.27 0.012 65);
   --sidebar-ring: var(--ring);
-}
-
-/* 模块色调：各功能区一眼可辨 */
-[data-tone='pink'] {
-  --tone: var(--fun-pink);
-}
-[data-tone='sun'] {
-  --tone: var(--fun-sun);
-}
-[data-tone='mint'] {
-  --tone: var(--fun-mint);
-}
-[data-tone='sky'] {
-  --tone: var(--fun-sky);
-}
-[data-tone='grape'] {
-  --tone: var(--fun-grape);
 }
 
 @theme inline {
@@ -149,10 +114,6 @@
   --font-mono:
     'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas,
     'Source Code Pro', monospace;
-  /* 标题用圆体：拉丁走系统 Rounded，中文在 Apple 设备上走圆体，其余回退到正文字体 */
-  --font-display:
-    ui-rounded, 'SF Pro Rounded', 'Nunito', 'Yuanti SC', 'YouYuan', -apple-system,
-    BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-long-cang: 'Long Cang';
   --font-noto-serif-sc: 'Noto Serif SC', 'STSong', 'SimSun', serif;
   --color-background: var(--background);
@@ -177,12 +138,6 @@
   --color-warning-foreground: hsl(var(--warning-foreground));
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
-  --color-fun-pink: var(--fun-pink);
-  --color-fun-sun: var(--fun-sun);
-  --color-fun-mint: var(--fun-mint);
-  --color-fun-sky: var(--fun-sky);
-  --color-fun-grape: var(--fun-grape);
-  --color-tone: var(--tone);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -195,13 +150,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --shadow-surface: var(--surface-shadow);
-  --shadow-surface-hover: var(--surface-shadow-hover);
-  --shadow-pop: 0 3px 0 0 var(--pop-edge, color-mix(in oklab, var(--primary) 66%, black));
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --animate-pop-in: pop-in 0.45s var(--ease-bounce) both;
-  --animate-wiggle: wiggle 0.5s ease-in-out;
-  --animate-floaty: floaty 5s ease-in-out infinite;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -225,41 +173,13 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* 顶部三团彩色光晕 + 极淡的圆点纸纹 */
-    background-image:
-      radial-gradient(
-        38rem 24rem at 6% -6rem,
-        color-mix(in oklab, var(--fun-pink) 20%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        38rem 24rem at 96% -5rem,
-        color-mix(in oklab, var(--fun-sky) 20%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        46rem 26rem at 50% -11rem,
-        color-mix(in oklab, var(--primary) 18%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        circle at 1px 1px,
-        color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
-        transparent 1.5px
-      );
-    background-size:
-      auto,
-      auto,
-      auto,
-      22px 22px;
+    background-image: radial-gradient(
+      circle at 50% -12rem,
+      color-mix(in oklab, var(--primary) 9%, transparent),
+      transparent 34rem
+    );
     background-attachment: fixed;
     text-rendering: optimizeLegibility;
-  }
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
   }
   button,
   a,
@@ -295,90 +215,18 @@
 
 @layer components {
   .app-surface {
-    @apply border-border bg-card/90 rounded-3xl border backdrop-blur-xl;
+    @apply border-border/70 bg-card/85 rounded-2xl border backdrop-blur-xl;
     box-shadow: var(--surface-shadow);
   }
 
   .app-surface-interactive {
-    @apply transition-[transform,box-shadow,border-color,background-color] duration-300;
-    transition-timing-function: var(--ease-bounce);
+    @apply transition-[transform,box-shadow,border-color,background-color] duration-200;
   }
 
   .app-surface-interactive:hover {
-    border-color: color-mix(in oklab, var(--tone) 55%, var(--border));
+    @apply border-primary/30;
     box-shadow: var(--surface-shadow-hover);
-    transform: translateY(-3px) rotate(-0.4deg);
-  }
-
-  /* 彩虹渐变文字：用于首页主标题等一处点睛 */
-  .text-rainbow {
-    background-image: linear-gradient(
-      100deg,
-      var(--fun-pink) 0%,
-      var(--primary) 34%,
-      var(--fun-grape) 68%,
-      var(--fun-sky) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* 荧光笔划线：跟随模块色调，垫在标题文字下方 */
-  .marker-underline {
-    background-image: linear-gradient(
-      transparent 62%,
-      color-mix(in oklab, var(--tone) 42%, transparent) 62%,
-      color-mix(in oklab, var(--tone) 42%, transparent) 92%,
-      transparent 92%
-    );
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    padding-inline: 0.15em;
-    margin-inline: -0.15em;
-    border-radius: 0.2em;
-  }
-
-  /* 色调小标签：浅色底 + 同色系文字 */
-  .tone-chip {
-    background-color: color-mix(in oklab, var(--tone) 16%, var(--card));
-    color: color-mix(in oklab, var(--tone) 62%, var(--foreground));
-    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--tone) 34%, transparent);
-  }
-}
-
-/* 入场弹跳、图标摇摆与装饰漂浮 */
-@keyframes pop-in {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.9);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes wiggle {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-7deg);
-  }
-  75% {
-    transform: rotate(7deg);
-  }
-}
-
-@keyframes floaty {
-  0%,
-  100% {
-    transform: translateY(0) rotate(var(--floaty-rotate, 0deg));
-  }
-  50% {
-    transform: translateY(-8px) rotate(var(--floaty-rotate, 0deg));
+    transform: translateY(-2px);
   }
 }
 
@@ -496,13 +344,7 @@ html[data-theme-transition='true'] body {
   .animate-float-up {
     animation: none;
   }
-  .animate-pulse,
-  .animate-pop-in,
-  .animate-wiggle,
-  .animate-floaty {
+  .animate-pulse {
     animation: none;
-  }
-  .app-surface-interactive:hover {
-    transform: none;
   }
 }

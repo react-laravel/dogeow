@@ -54,7 +54,7 @@ function upsertMeta(name: string, content: string) {
 function syncThemeChrome(themeMode: ResolvedThemeMode) {
   if (typeof document === 'undefined') return
 
-  const chromeColor = themeMode === 'dark' ? '#110e1c' : '#fefbf2'
+  const chromeColor = themeMode === 'dark' ? '#181512' : '#fbfaf7'
   const root = document.documentElement
 
   root.style.colorScheme = themeMode

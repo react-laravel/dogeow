@@ -44,22 +44,16 @@ export const EmptyState = memo(
         )}
       >
         {typeof icon === 'string' ? (
-          <div
-            className="tone-chip animate-floaty mb-5 flex size-20 items-center justify-center rounded-[30%] text-4xl [--floaty-rotate:-4deg]"
-            role="img"
-            aria-label={title}
-          >
+          <div className="mb-4 text-4xl" role="img" aria-label={title}>
             {icon}
           </div>
         ) : (
           <div className="mb-4 flex justify-center">{icon}</div>
         )}
 
-        <h3 className="mb-2 text-lg font-bold">{title}</h3>
+        <h3 className="mb-2 text-lg font-medium">{title}</h3>
 
-        {description && (
-          <p className="text-muted-foreground mb-5 max-w-sm text-sm leading-6">{description}</p>
-        )}
+        {description && <p className="text-muted-foreground mb-4 text-sm">{description}</p>}
 
         {(primaryAction || secondaryAction) && (
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -72,7 +66,7 @@ export const EmptyState = memo(
               </Button>
             )}
             {primaryAction && (
-              <Button onClick={primaryAction.onClick} variant={primaryAction.variant ?? 'default'}>
+              <Button onClick={primaryAction.onClick} variant={primaryAction.variant ?? 'outline'}>
                 {primaryAction.label}
               </Button>
             )}

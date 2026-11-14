@@ -39,10 +39,10 @@ const ListCard = memo(({ tile, projectCoverMode, needsLogin, onClick }: Magazine
     <button
       type="button"
       onClick={onClick}
-      className={`group relative flex w-full items-center gap-3.5 overflow-hidden rounded-3xl border p-3.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-300 ease-bounce outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99] motion-reduce:transition-none sm:p-4 ${
+      className={`group relative flex w-full items-center gap-3.5 overflow-hidden rounded-2xl border p-3.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99] motion-reduce:transition-none sm:p-4 ${
         showPreview
-          ? `${showImagePreview ? 'min-h-24 sm:min-h-28' : ''} border-white/15 shadow-[0_14px_32px_-16px_rgba(15,23,42,0.45)] hover:-translate-y-1 hover:shadow-[0_20px_40px_-18px_rgba(15,23,42,0.55)]`
-          : 'bg-card/90 border-border shadow-[var(--surface-shadow)] backdrop-blur-xl hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--surface-shadow-hover)]'
+          ? `${showImagePreview ? 'min-h-24 sm:min-h-28' : ''} border-white/15 shadow-[0_14px_32px_-16px_rgba(15,23,42,0.45)] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-18px_rgba(15,23,42,0.55)]`
+          : 'bg-card/85 border-border/70 shadow-[var(--surface-shadow)] backdrop-blur-xl hover:border-primary/30 hover:shadow-[var(--surface-shadow-hover)]'
       }`}
       style={showPreview && !showImagePreview ? { backgroundColor: tile.color } : undefined}
       aria-label={tileName}
@@ -72,7 +72,7 @@ const ListCard = memo(({ tile, projectCoverMode, needsLogin, onClick }: Magazine
 
       {/* 图标 */}
       <div
-        className={`relative z-[2] flex h-11 w-11 shrink-0 items-center justify-center rounded-[30%] sm:h-12 sm:w-12 ${
+        className={`relative z-[2] flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${
           showPreview ? 'bg-black/20 text-white backdrop-blur-[2px]' : ''
         }`}
         style={showPreview ? undefined : tileTintStyle(tile.color)}
@@ -84,7 +84,7 @@ const ListCard = memo(({ tile, projectCoverMode, needsLogin, onClick }: Magazine
 
       {/* 标题 */}
       <div className="relative z-[2] min-w-0 flex-1">
-        <span className={`${contentTextClassName} font-display text-base font-bold leading-tight`}>
+        <span className={`${contentTextClassName} text-base font-medium leading-tight`}>
           {tileName}
         </span>
       </div>

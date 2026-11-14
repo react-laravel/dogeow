@@ -121,7 +121,7 @@ export function AppsView({
           <Button
             variant="ghost"
             size="icon"
-            className="size-10 gap-2 lg:w-auto lg:px-3.5"
+            className="size-10 gap-2 rounded-xl lg:w-auto lg:px-3"
             onClick={() => toggleDisplayMode('settings')}
             aria-label={t('appgrid.settings', '打开设置')}
             title={t('appgrid.settings', '打开设置')}

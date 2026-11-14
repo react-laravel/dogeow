@@ -11,7 +11,7 @@ export const LogoButton = memo(({ onClick, className = 'size-10 sm:size-11' }: L
   return (
     <button
       type="button"
-      className={`group/logo flex shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 ease-bounce hover:scale-110 hover:-rotate-6 active:scale-95 motion-reduce:transition-none motion-reduce:hover:transform-none ${className}`}
+      className={`hover:bg-accent/70 flex shrink-0 items-center justify-center rounded-xl transition-colors ${className}`}
       onClick={onClick}
       aria-label="返回首页"
     >

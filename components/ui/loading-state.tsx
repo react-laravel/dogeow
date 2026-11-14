@@ -41,7 +41,7 @@ export const LoadingState = memo(
     return (
       <div className={containerClass} role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className={cn('text-primary animate-spin', sizeMap[size])} />
+          <Loader2 className={cn('text-muted-foreground animate-spin', sizeMap[size])} />
           {message && <span className="text-muted-foreground text-sm">{message}</span>}
         </div>
         {children}
