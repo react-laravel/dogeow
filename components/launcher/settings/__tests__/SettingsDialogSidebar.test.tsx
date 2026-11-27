@@ -14,5 +14,8 @@ describe('SettingsDialogSidebar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '语言' }))
     expect(onSelect).toHaveBeenCalledWith('language')
+
+    fireEvent.click(screen.getByRole('button', { name: '节日' }))
+    expect(onSelect).toHaveBeenCalledWith('festival')
   })
 })

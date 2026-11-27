@@ -336,6 +336,150 @@ html[data-theme-transition='true'] body {
   transition-duration: 1s;
 }
 
+/* 节日皮肤：LayoutRenderer 仅在首页给外壳加 data-festival，这里覆盖该范围内的配色。
+   浅色皮肤在用户的深色模式下只换强调色；中秋、万圣节整页转深色（外壳同时带 .dark）。 */
+[data-festival] {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --ring: var(--primary);
+}
+[data-festival='christmas'] {
+  --primary: #b8312f;
+  --primary-foreground: #ffffff;
+}
+:root:not(.dark) [data-festival='christmas'] {
+  --background: #f5f3ed;
+  --foreground: #24201b;
+  --muted-foreground: #665d53;
+  --border: #e4ddd0;
+  --input: #e4ddd0;
+}
+[data-festival='newyear'] {
+  --primary: #23315e;
+  --primary-foreground: #ffffff;
+}
+.dark [data-festival='newyear'] {
+  --primary: #d9a21b;
+  --primary-foreground: #1b2140;
+}
+:root:not(.dark) [data-festival='newyear'] {
+  --background: #f5f6fb;
+  --foreground: #1b2140;
+  --muted-foreground: #575d7c;
+  --border: #dfe2ef;
+  --input: #dfe2ef;
+}
+[data-festival='spring'] {
+  --primary: #c4161c;
+  --primary-foreground: #fff6e0;
+}
+:root:not(.dark) [data-festival='spring'] {
+  --background: #fbf3ea;
+  --card: #fffaf3;
+  --foreground: #3a1a12;
+  --muted-foreground: #754f40;
+  --border: #efd9c2;
+  --input: #efd9c2;
+}
+[data-festival='valentine'] {
+  --primary: #d6336c;
+  --primary-foreground: #ffffff;
+}
+:root:not(.dark) [data-festival='valentine'] {
+  --background: #fff6f7;
+  --foreground: #3b1824;
+  --muted-foreground: #7a4f5f;
+  --border: #f4d6df;
+  --input: #f4d6df;
+}
+[data-festival='dragonboat'] {
+  --primary: #2f7a4b;
+  --primary-foreground: #ffffff;
+}
+:root:not(.dark) [data-festival='dragonboat'] {
+  --background: #f3f7f1;
+  --foreground: #16301f;
+  --muted-foreground: #4b6653;
+  --border: #d6e6d2;
+  --input: #d6e6d2;
+}
+[data-festival='midautumn'] {
+  --background: #151a33;
+  --foreground: #f4efe2;
+  --card: #1f2648;
+  --popover: #1f2648;
+  --muted: #252d55;
+  --muted-foreground: #b9b5cc;
+  --accent: #2a3260;
+  --accent-foreground: #f4efe2;
+  --secondary: #2a3260;
+  --secondary-foreground: #f4efe2;
+  --border: #313a69;
+  --input: #313a69;
+  --primary: #f2c14e;
+  --primary-foreground: #2a2108;
+}
+[data-festival='halloween'] {
+  --background: #1a1521;
+  --foreground: #f5ede3;
+  --card: #251e2f;
+  --popover: #251e2f;
+  --muted: #2e2539;
+  --muted-foreground: #bdb0c4;
+  --accent: #352a43;
+  --accent-foreground: #f5ede3;
+  --secondary: #352a43;
+  --secondary-foreground: #f5ede3;
+  --border: #3a2f48;
+  --input: #3a2f48;
+  --primary: #ff7a1a;
+  --primary-foreground: #1d1206;
+}
+
+/* 节日横幅的飘落元素、彩灯闪烁与蝙蝠扑翅 */
+@keyframes festival-fall {
+  from {
+    top: -8%;
+  }
+  to {
+    top: 108%;
+  }
+}
+
+@keyframes festival-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes festival-flutter {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-4px) scaleY(0.8);
+  }
+}
+
+.festival-particle {
+  animation-name: festival-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.festival-bulb {
+  animation: festival-twinkle 1.6s ease-in-out infinite;
+}
+
+.festival-bat {
+  animation: festival-flutter 1.8s ease-in-out infinite;
+}
+
 /* 尊重用户减少动画偏好 */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -345,6 +489,11 @@ html[data-theme-transition='true'] body {
     animation: none;
   }
   .animate-pulse {
+    animation: none;
+  }
+  .festival-particle,
+  .festival-bulb,
+  .festival-bat {
     animation: none;
   }
 }

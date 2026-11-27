@@ -1,6 +1,8 @@
 import React, { memo } from 'react'
 import Image from 'next/image'
 import Logo from '@/public/80.png'
+import { SantaHat } from '@/components/festival/FestivalOrnament'
+import { useFestivalSkin } from '@/hooks/useFestivalSkin'
 
 interface LogoButtonProps {
   onClick: () => void
@@ -8,10 +10,12 @@ interface LogoButtonProps {
 }
 
 export const LogoButton = memo(({ onClick, className = 'size-10 sm:size-11' }: LogoButtonProps) => {
+  const { skin } = useFestivalSkin()
+
   return (
     <button
       type="button"
-      className={`hover:bg-accent/70 flex shrink-0 items-center justify-center rounded-xl transition-colors ${className}`}
+      className={`hover:bg-accent/70 relative flex shrink-0 items-center justify-center rounded-xl transition-colors ${className}`}
       onClick={onClick}
       aria-label="返回首页"
     >
@@ -24,6 +28,9 @@ export const LogoButton = memo(({ onClick, className = 'size-10 sm:size-11' }: L
         fetchPriority="high"
         className="h-[88%] w-[88%] object-contain"
       />
+      {skin.id === 'christmas' && (
+        <SantaHat className="pointer-events-none absolute -top-2.5 -right-2 h-[22px] w-[26px] rotate-[18deg]" />
+      )}
     </button>
   )
 })

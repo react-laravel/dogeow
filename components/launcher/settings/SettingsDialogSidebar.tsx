@@ -9,12 +9,14 @@ import {
   LayoutGrid,
   Maximize2,
   Play,
+  PartyPopper,
 } from 'lucide-react'
 
 export type SettingsSection =
   | 'color'
   | 'background'
   | 'theme'
+  | 'festival'
   | 'language'
   | 'playback'
   | 'apps'
@@ -30,6 +32,7 @@ const SETTINGS_SECTION_LABELS: Record<SettingsSection, string> = {
   color: '颜色',
   background: '背景',
   theme: '主题',
+  festival: '节日',
   language: '语言',
   playback: '播放',
   apps: '应用展示',
@@ -49,6 +52,7 @@ export function SettingsDialogSidebar({
     { id: 'color', icon: <Sun className="h-4 w-4" />, label: '颜色' },
     { id: 'language', icon: <Languages className="h-4 w-4" />, label: '语言' },
     { id: 'theme', icon: <Palette className="h-4 w-4" />, label: '主题' },
+    { id: 'festival', icon: <PartyPopper className="h-4 w-4" />, label: '节日' },
     { id: 'background', icon: <ImageIcon className="h-4 w-4" />, label: '背景' },
     { id: 'playback', icon: <Play className="h-4 w-4" />, label: '播放' },
     { id: 'apps', icon: <LayoutGrid className="h-4 w-4" />, label: '应用展示' },

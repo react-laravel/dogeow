@@ -12,6 +12,7 @@ import { hexToHSL, fullscreen, exitFullscreen, isFullscreen } from '@/lib/helper
 import { BackgroundView } from './BackgroundView'
 import { ThemeView } from './ThemeView'
 import { LanguageView } from './LanguageView'
+import { FestivalSkinView } from './FestivalSkinView'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { toast } from 'sonner'
 import { AppsListView, ColorModeView, FullscreenView, PlaybackView } from './SettingsDialogViews'
@@ -199,6 +200,8 @@ export function SettingsDialog({
             showBackButton={false}
           />
         )
+      case 'festival':
+        return <FestivalSkinView />
       case 'language':
         return <LanguageView onBack={() => setActiveSection('color')} showBackButton={false} />
       case 'playback':

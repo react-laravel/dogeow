@@ -8,6 +8,7 @@ import { ThemedTileCard } from '@/components/app/ThemedTileCard'
 import { PageContainer } from '@/components/layout'
 import { useTileManagement } from '@/hooks/useTileManagement'
 import { useTranslation } from '@/hooks/useTranslation'
+import { useFestivalSkin } from '@/hooks/useFestivalSkin'
 import { useLayoutStore, type SiteLayout } from '@/stores/layoutStore'
 import type { ProjectCoverMode } from '@/stores/projectCoverStore'
 
@@ -18,6 +19,10 @@ const MagazineLayout = dynamic(
 const IconLayout = dynamic(
   () => import('@/components/app/IconLayout').then(mod => mod.IconLayout),
   { ssr: true }
+)
+const FestivalHero = dynamic(
+  () => import('@/components/festival/FestivalHero').then(mod => mod.FestivalHero),
+  { ssr: false }
 )
 const Footer = dynamic(() => import('@/components/app/Footer'), { ssr: true })
 
@@ -81,6 +86,7 @@ export function HomePage() {
   const siteLayout = useLayoutStore(state => state.siteLayout)
   const { t } = useTranslation()
   const isHydrated = useHydrated()
+  const festival = useFestivalSkin()
 
   // SSR / 首屏固定 icon，避免与本地持久化布局不一致导致闪烁
   const layout: SiteLayout = isHydrated ? siteLayout : 'icon'
@@ -90,18 +96,30 @@ export function HomePage() {
   return (
     <>
       <PageContainer className="space-y-7 py-6 sm:space-y-9 sm:py-10">
-        <header className="max-w-3xl space-y-3">
-          <div className="bg-primary/10 text-primary ring-primary/20 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ring-1 ring-inset">
-            <span aria-hidden className="bg-primary size-1.5 rounded-full" />
-            {t('home.eyebrow', '数字后花园')}
-          </div>
-          <h1 className="text-foreground text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl">
-            {t('home.title', 'DogeOW - 个人工具和游戏平台')}
-          </h1>
-          <p className="text-muted-foreground max-w-2xl text-sm leading-6 text-pretty sm:text-base sm:leading-7">
-            {t('home.description', '一个以自用和测试为主的个人工具平台，欢迎来到我的数字后花园！')}
-          </p>
-        </header>
+        {festival.skin.id !== 'default' ? (
+          <FestivalHero
+            skin={festival.skin}
+            today={festival.today}
+            effects={festival.effectsEnabled}
+            greeting={festival.greetingEnabled}
+          />
+        ) : (
+          <header className="max-w-3xl space-y-3">
+            <div className="bg-primary/10 text-primary ring-primary/20 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ring-1 ring-inset">
+              <span aria-hidden className="bg-primary size-1.5 rounded-full" />
+              {t('home.eyebrow', '数字后花园')}
+            </div>
+            <h1 className="text-foreground text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+              {t('home.title', 'DogeOW - 个人工具和游戏平台')}
+            </h1>
+            <p className="text-muted-foreground max-w-2xl text-sm leading-6 text-pretty sm:text-base sm:leading-7">
+              {t(
+                'home.description',
+                '一个以自用和测试为主的个人工具平台，欢迎来到我的数字后花园！'
+              )}
+            </p>
+          </header>
+        )}
 
         <section aria-label={t('home.section_tiles', '应用入口')}>
           <HomeTiles
