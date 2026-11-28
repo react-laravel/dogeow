@@ -59,6 +59,7 @@ function Button({
       <Comp
         {...props}
         data-slot="button"
+        data-variant={variant ?? 'default'}
         className={cn(
           buttonVariants({ variant, size, className }),
           isDisabled && 'pointer-events-none opacity-50'
@@ -94,6 +95,7 @@ function Button({
     <Comp
       {...props}
       data-slot="button"
+      data-variant={variant ?? 'default'}
       className={cn(
         buttonVariants({ variant, size, className }),
         isDisabled && 'pointer-events-none opacity-50'

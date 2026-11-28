@@ -1,31 +1,24 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
 import { RouteAwareAiLauncher } from '@/components/app/RouteAwareAiLauncher'
 import { ScrollButton } from '@/components/display/ScrollButton'
 import { FestivalLights } from '@/components/festival/FestivalLights'
-import { useFestivalSkin } from '@/hooks/useFestivalSkin'
-import { cn } from '@/lib/helpers'
+import { FestivalSurprise } from '@/components/festival/FestivalSurprise'
+import { useFestivalMotionPause } from '@/hooks/useFestivalMotionPause'
+import { useApplyFestivalSkin, useFestivalSkin } from '@/hooks/useFestivalSkin'
 
 /**
  * 全站唯一页面壳层。明暗与强调色仍由 ThemeProvider 控制；
- * 节日皮肤只在首页覆盖配色（见 globals.css 的 data-festival 规则）。
+ * 节日皮肤挂在 <body> 上全站生效（见 globals.css 的 data-festival 规则）。
  */
 export function LayoutRenderer({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
-  const { skin } = useFestivalSkin()
-  const festivalOnPage = pathname === '/' && skin.id !== 'default'
+  const festival = useFestivalSkin()
+  const { skin } = festival
+  useApplyFestivalSkin(festival)
+  useFestivalMotionPause()
 
   return (
-    <div
-      className={cn(
-        'flex h-full min-h-0 flex-col',
-        festivalOnPage && 'bg-background text-foreground',
-        festivalOnPage && skin.dark && 'dark'
-      )}
-      data-theme-layout="unified"
-      data-festival={festivalOnPage ? skin.id : undefined}
-    >
+    <div className="flex h-full min-h-0 flex-col" data-theme-layout="unified">
       <header
         id="header-container"
         className="safe-area-header border-border/60 bg-background/82 supports-[backdrop-filter]:bg-background/72 sticky top-0 z-30 w-full flex-none border-b backdrop-blur-xl"
@@ -45,6 +38,7 @@ export function LayoutRenderer({ children }: { children: React.ReactNode }) {
       </main>
 
       <ScrollButton />
+      <FestivalSurprise skin={skin} today={festival.today} effects={festival.effectsEnabled} />
     </div>
   )
 }

@@ -54,7 +54,7 @@ const IconTile = memo(({ tile, index, projectCoverMode, needsLogin, onClick }: I
       className="group flex w-full min-w-0 flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       aria-label={tileName}
     >
-      <div className="relative w-full max-w-[4.25rem] sm:max-w-[5rem]">
+      <div data-tile-icon className="relative w-full max-w-[4.25rem] sm:max-w-[5rem]">
         <div
           className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[28%] transition-[transform,box-shadow] duration-200 ease-out group-hover:-translate-y-1 group-active:scale-95 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 ${
             showImage

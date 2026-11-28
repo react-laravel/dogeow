@@ -23,6 +23,14 @@ describe('Button', () => {
       expect(button).toHaveClass('custom-class')
     })
 
+    it('exposes its variant for festival skin styling', () => {
+      const { rerender } = render(<Button>Default</Button>)
+      expect(screen.getByRole('button')).toHaveAttribute('data-variant', 'default')
+
+      rerender(<Button variant="outline">Outline</Button>)
+      expect(screen.getByRole('button')).toHaveAttribute('data-variant', 'outline')
+    })
+
     it('should render button with different variants', () => {
       const { rerender } = render(<Button variant="default">Default</Button>)
       expect(screen.getByRole('button')).toHaveClass('bg-primary')

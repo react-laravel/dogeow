@@ -57,4 +57,21 @@ describe('FestivalHero', () => {
 
     expect(screen.getByText('2027')).toBeInTheDocument()
   })
+
+  it('shows the solar term with its three pentads', () => {
+    const { container } = render(
+      <FestivalHero
+        skin={FESTIVAL_SKINS['term-qingming']}
+        today={new Date(2026, 3, 5)}
+        effects
+        greeting
+      />
+    )
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('清明')
+    expect(screen.getByText('二十四节气 · 春')).toBeInTheDocument()
+    // 底部一行：当天农历 · 三候
+    expect(screen.getByText('农历二月十八 · 三候：桐始华，田鼠化为鴽，虹始见')).toBeInTheDocument()
+    expect(container.querySelectorAll('.festival-particle').length).toBeGreaterThan(0)
+  })
 })

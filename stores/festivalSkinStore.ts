@@ -10,10 +10,13 @@ interface FestivalSkinState {
   manualSkin: FestivalSkinId
   effectsEnabled: boolean
   greetingEnabled: boolean
+  /** 自动模式下是否在节气当天切换节气皮肤 */
+  solarTermsEnabled: boolean
   setMode: (mode: FestivalSkinMode) => void
   setManualSkin: (skin: FestivalSkinId) => void
   setEffectsEnabled: (enabled: boolean) => void
   setGreetingEnabled: (enabled: boolean) => void
+  setSolarTermsEnabled: (enabled: boolean) => void
 }
 
 export const useFestivalSkinStore = create<FestivalSkinState>()(
@@ -23,10 +26,12 @@ export const useFestivalSkinStore = create<FestivalSkinState>()(
       manualSkin: 'default',
       effectsEnabled: true,
       greetingEnabled: true,
+      solarTermsEnabled: true,
       setMode: mode => set({ mode }),
       setManualSkin: manualSkin => set({ manualSkin }),
       setEffectsEnabled: effectsEnabled => set({ effectsEnabled }),
       setGreetingEnabled: greetingEnabled => set({ greetingEnabled }),
+      setSolarTermsEnabled: solarTermsEnabled => set({ solarTermsEnabled }),
     }),
     { name: 'festival-skin-storage' }
   )

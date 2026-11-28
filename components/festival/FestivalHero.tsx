@@ -1,10 +1,11 @@
 'use client'
 
 import { Sparkles } from 'lucide-react'
-import { FESTIVAL_SKINS, type FestivalSkin } from '@/lib/festival/festivals'
+import { FESTIVAL_SKINS, formatLunarDate, type FestivalSkin } from '@/lib/festival/festivals'
 import { cn } from '@/lib/helpers'
 import { FestivalOrnament, FestivalWaves } from './FestivalOrnament'
 import { FestivalParticles } from './FestivalParticles'
+import { SolarTermOrnament } from './SolarTermOrnament'
 
 interface FestivalHeroProps {
   skin: FestivalSkin
@@ -29,14 +30,23 @@ export function FestivalHero({ skin, today, effects, greeting }: FestivalHeroPro
       className="relative flex min-h-[280px] items-start overflow-hidden rounded-3xl border px-5 py-6 sm:h-[260px] sm:min-h-0 sm:items-center sm:px-11 sm:py-10"
       style={{ background: hero.background, borderColor: hero.border }}
     >
-      <FestivalParticles skin={skin.id} effects={effects} />
+      <FestivalParticles
+        theme={skin.theme}
+        effects={effects}
+        spec={skin.particles}
+        stars={skin.group === 'solarTerm' && skin.isNight}
+      />
       {skin.id === 'dragonboat' && <FestivalWaves />}
 
       <div
         aria-hidden
         className="pointer-events-none absolute -right-2 -bottom-1.5 h-[260px] w-[340px] origin-bottom-right scale-[0.46] sm:top-0 sm:right-9 sm:bottom-auto sm:origin-top-right sm:scale-100"
       >
-        <FestivalOrnament skin={skin.id} year={getGreetingYear(today)} />
+        {skin.group === 'solarTerm' ? (
+          <SolarTermOrnament skinId={skin.id} night={skin.isNight} />
+        ) : (
+          <FestivalOrnament theme={skin.theme} year={getGreetingYear(today)} />
+        )}
       </div>
 
       <div className="relative flex max-w-[32.5rem] flex-col items-start gap-3">
@@ -66,7 +76,12 @@ export function FestivalHero({ skin, today, effects, greeting }: FestivalHeroPro
           {greeting ? skin.description : base.description}
         </p>
         <p className="hidden text-xs opacity-90 sm:block" style={{ color: hero.muted }}>
-          {skin.windowLabel}自动启用，结束后恢复你平时的主题
+          {[
+            today && formatLunarDate(today),
+            skin.hou ? `三候：${skin.hou}` : `${skin.windowLabel}自动启用，结束后恢复你平时的主题`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       </div>
     </header>

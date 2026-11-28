@@ -9,6 +9,7 @@ import { PageContainer } from '@/components/layout'
 import { useTileManagement } from '@/hooks/useTileManagement'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useFestivalSkin } from '@/hooks/useFestivalSkin'
+import { FestivalCountdown } from '@/components/festival/FestivalCountdown'
 import { useLayoutStore, type SiteLayout } from '@/stores/layoutStore'
 import type { ProjectCoverMode } from '@/stores/projectCoverStore'
 
@@ -104,7 +105,7 @@ export function HomePage() {
             greeting={festival.greetingEnabled}
           />
         ) : (
-          <header className="max-w-3xl space-y-3">
+          <header data-home-intro className="max-w-3xl space-y-3">
             <div className="bg-primary/10 text-primary ring-primary/20 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ring-1 ring-inset">
               <span aria-hidden className="bg-primary size-1.5 rounded-full" />
               {t('home.eyebrow', '数字后花园')}
@@ -118,6 +119,7 @@ export function HomePage() {
                 '一个以自用和测试为主的个人工具平台，欢迎来到我的数字后花园！'
               )}
             </p>
+            <FestivalCountdown />
           </header>
         )}
 

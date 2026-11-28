@@ -5,6 +5,7 @@ import { UIThemeProvider } from '@/components/themes/UIThemeProvider'
 import { LayoutRenderer } from '@/components/themes/LayoutRenderer'
 import { BackgroundWrapper } from '@/components/provider/BackgroundWrapper'
 import './globals.css'
+import { FESTIVAL_BOOT_SCRIPT } from '@/lib/festival/bootScript'
 import { SWRProvider } from '@/components/provider/SWRProvider'
 import { LanguageProvider } from '@/components/provider/LanguageProvider'
 import { DeferredRuntimeClients } from '@/components/app/DeferredRuntimeClients'
@@ -117,7 +118,9 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>
-      <body className="flex h-dvh flex-col overflow-hidden antialiased">
+      <body className="flex h-dvh flex-col overflow-hidden antialiased" suppressHydrationWarning>
+        {/* 节日皮肤在首次绘制前挂到 body 上；body 属性由脚本写入，故关闭其水合告警 */}
+        <script dangerouslySetInnerHTML={{ __html: FESTIVAL_BOOT_SCRIPT }} />
         <SWRProvider>
           <ThemeProvider>
             <UIThemeProvider>

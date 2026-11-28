@@ -10,6 +10,7 @@ function resetStore() {
     manualSkin: 'default',
     effectsEnabled: true,
     greetingEnabled: true,
+    solarTermsEnabled: true,
   })
 }
 
@@ -53,6 +54,42 @@ describe('FestivalSkinView', () => {
     expect(useFestivalSkinStore.getState().mode).toBe('manual')
     expect(useFestivalSkinStore.getState().manualSkin).toBe('midautumn')
     expect(screen.getByRole('button', { name: /中秋/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows a solar term skin and this year’s schedule on a term day', () => {
+    vi.setSystemTime(new Date(2026, 11, 22, 10))
+    render(<FestivalSkinView />)
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+
+    expect(screen.getByRole('status')).toHaveTextContent('今天使用「冬至」皮肤')
+    const schedule = screen.getByRole('list', { name: '2026 年二十四节气' })
+    expect(schedule.querySelectorAll('li')).toHaveLength(24)
+    expect(schedule).toHaveTextContent('冬至12/22')
+  })
+
+  it('turns solar term skins off', () => {
+    vi.setSystemTime(new Date(2026, 11, 22, 10))
+    render(<FestivalSkinView />)
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: '切换节气皮肤' }))
+
+    expect(useFestivalSkinStore.getState().solarTermsEnabled).toBe(false)
+    expect(screen.getByRole('status')).toHaveTextContent('今天没有节日或节气')
+    expect(screen.queryByRole('list', { name: '2026 年二十四节气' })).not.toBeInTheDocument()
+  })
+
+  it('lets the user pick a solar term manually', () => {
+    render(<FestivalSkinView />)
+
+    fireEvent.click(screen.getByRole('button', { name: '手动选择' }))
+    fireEvent.click(screen.getByRole('button', { name: '谷雨' }))
+
+    expect(useFestivalSkinStore.getState().manualSkin).toBe('term-guyu')
   })
 
   it('toggles effects and greeting', () => {

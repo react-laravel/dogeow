@@ -157,6 +157,7 @@ export const TileCard = memo(
     return (
       <button
         type="button"
+        data-tile-card
         className={className}
         style={dynamicStyles}
         onClick={onClick}

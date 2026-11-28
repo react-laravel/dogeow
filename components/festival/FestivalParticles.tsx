@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { FestivalSkinId } from '@/lib/festival/festivals'
+import type { FestivalParticleSpec } from '@/lib/festival/solarTermLooks'
 import { HEART_PATH } from './FestivalOrnament'
 
 /** 基于索引的确定性“随机”，保证每次渲染位置一致 */
@@ -22,6 +22,8 @@ function fall(i: number): CSSProperties {
 }
 
 const CONFETTI_COLORS = ['#d9a21b', '#ffffff', '#f28aa6', '#7fb5ff']
+/** 夜空底色的横幅：自带静态星空 */
+const NIGHT_THEMES = ['midautumn', 'halloween', 'qixi', 'lantern', 'national']
 const BAT_SPOTS: Array<[number, number, number]> = [
   [58, 14, 46],
   [70, 34, 30],
@@ -66,17 +68,115 @@ function Stars() {
   )
 }
 
+/** 按设置渲染花瓣、雨丝、雪、落叶或萤火 */
+function SpecParticles({ spec }: { spec: FestivalParticleSpec }) {
+  const { kind, count, color } = spec
+
+  if (kind === 'fireflies') {
+    return (
+      <>
+        {Array.from({ length: count }, (_, i) => (
+          <span
+            key={i}
+            className="festival-bulb absolute block size-1.5 rounded-full bg-[#fff6a8] shadow-[0_0_8px_3px_rgba(255,240,140,0.7)]"
+            style={{
+              left: pct(seeded(i + 33) * 0.72),
+              top: pct(0.15 + seeded(i + 77) * 0.75),
+              animationDelay: `-${(seeded(i + 5) * 1.6).toFixed(2)}s`,
+            }}
+          />
+        ))}
+      </>
+    )
+  }
+
+  return (
+    <Dots
+      count={count}
+      render={i => {
+        const base = { left: pct(seeded(i + 25)), top: pct(seeded(i + 65)), ...fall(i) }
+        switch (kind) {
+          case 'rain':
+            return {
+              ...base,
+              width: 1.5,
+              height: 14 + seeded(i + 3) * 10,
+              borderRadius: 1,
+              background: color ?? '#8aa9bd',
+              rotate: '12deg',
+              opacity: 0.45 + seeded(i + 2) * 0.35,
+              animationDuration: `${(1.6 + seeded(i + 41) * 1.2).toFixed(1)}s`,
+            }
+          case 'snow': {
+            const size = 2 + seeded(i) * 5
+            return {
+              ...base,
+              width: size,
+              height: size,
+              borderRadius: '50%',
+              background: color ?? '#ffffff',
+              opacity: 0.45 + seeded(i + 3) * 0.55,
+            }
+          }
+          case 'confetti':
+            return {
+              ...base,
+              width: 5,
+              height: 11,
+              borderRadius: 1,
+              background: color ?? CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+              rotate: `${Math.round(seeded(i + 5) * 180)}deg`,
+              opacity: 0.85,
+            }
+          case 'leaves':
+            return {
+              ...base,
+              width: 11,
+              height: 8,
+              borderRadius: '0 70% 0 70%',
+              background: color ?? ['#e2a93a', '#d9822b', '#c2621c'][i % 3],
+              rotate: `${Math.round(seeded(i + 6) * 180)}deg`,
+              opacity: 0.6 + seeded(i + 1) * 0.35,
+            }
+          default:
+            return {
+              ...base,
+              width: 8,
+              height: 6,
+              borderRadius: '60% 0 60% 0',
+              background: color ?? (i % 3 ? '#f0a3b5' : '#ffffff'),
+              rotate: `${Math.round(seeded(i + 8) * 180)}deg`,
+              opacity: 0.55 + seeded(i + 2) * 0.4,
+            }
+        }
+      }}
+    />
+  )
+}
+
 /**
  * 横幅里的飘落元素。effects 关闭时只保留静态星空；
  * 系统开启“减少动态效果”时由 CSS 停掉动画。
  */
-export function FestivalParticles({ skin, effects }: { skin: FestivalSkinId; effects: boolean }) {
-  const night = skin === 'midautumn' || skin === 'halloween'
+export function FestivalParticles({
+  theme,
+  effects,
+  spec,
+  stars = false,
+}: {
+  theme: string
+  effects: boolean
+  /** 额外显示静态星空（节气横幅的夜里） */
+  stars?: boolean
+  /** 节气等皮肤自带的飘落设置，优先于 theme 的默认效果 */
+  spec?: FestivalParticleSpec
+}) {
+  const night = stars || NIGHT_THEMES.includes(theme)
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {night && <Stars />}
-      {effects && skin === 'christmas' && (
+      {effects && theme === 'christmas' && (
         <Dots
           count={48}
           render={i => {
@@ -94,7 +194,7 @@ export function FestivalParticles({ skin, effects }: { skin: FestivalSkinId; eff
           }}
         />
       )}
-      {effects && skin === 'newyear' && (
+      {effects && theme === 'newyear' && (
         <Dots
           count={36}
           render={i => ({
@@ -110,7 +210,7 @@ export function FestivalParticles({ skin, effects }: { skin: FestivalSkinId; eff
           })}
         />
       )}
-      {effects && skin === 'spring' && (
+      {effects && theme === 'spring' && (
         <Dots
           count={22}
           render={i => ({
@@ -126,7 +226,7 @@ export function FestivalParticles({ skin, effects }: { skin: FestivalSkinId; eff
         />
       )}
       {effects &&
-        skin === 'valentine' &&
+        theme === 'valentine' &&
         Array.from({ length: 14 }, (_, i) => {
           const size = Math.round(10 + seeded(i + 13) * 14)
           return (
@@ -149,7 +249,7 @@ export function FestivalParticles({ skin, effects }: { skin: FestivalSkinId; eff
           )
         })}
       {effects &&
-        skin === 'halloween' &&
+        theme === 'halloween' &&
         BAT_SPOTS.map(([left, top, width]) => (
           <svg
             key={`${left}-${top}`}
@@ -160,6 +260,7 @@ export function FestivalParticles({ skin, effects }: { skin: FestivalSkinId; eff
             <path d={BAT_PATH} fill="#0d0912" />
           </svg>
         ))}
+      {effects && spec && <SpecParticles spec={spec} />}
     </div>
   )
 }
