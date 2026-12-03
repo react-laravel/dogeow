@@ -81,7 +81,7 @@ function ThingHeaderFilterDrawer({
               role="dialog"
               aria-modal="true"
               aria-labelledby="thing-filter-title"
-              className="bg-background text-foreground border-border fixed right-0 z-[140] flex w-[min(13.5rem,calc(100vw-5rem))] max-w-[13.5rem] flex-col overflow-hidden border-l p-3 shadow-xl max-md:[&_input]:text-base max-md:[&_select]:text-base max-md:[&_textarea]:text-base"
+              className="bg-background text-foreground border-border fixed right-0 z-[140] flex w-[min(20rem,calc(100vw-3rem))] flex-col overflow-hidden border-l p-3 shadow-xl max-md:[&_input]:text-base max-md:[&_select]:text-base max-md:[&_textarea]:text-base"
               style={{
                 top: filterPanelTop,
                 height: filterPanelHeight,
@@ -96,7 +96,7 @@ function ThingHeaderFilterDrawer({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7"
+                  className="h-9 w-9"
                   aria-label="关闭筛选"
                   onClick={() => onOpenChange(false)}
                 >
@@ -125,13 +125,12 @@ function ThingHeaderFilterDrawer({
       <Button
         ref={filterButtonRef}
         variant="outline"
-        size="sm"
-        className="mr-1"
+        className="h-10 shrink-0 gap-1.5 rounded-lg px-2.5"
         aria-label="打开筛选"
         aria-expanded={open}
         onClick={() => onOpenChange(true)}
       >
-        <SlidersHorizontal className={`mr-1.5 h-4 w-4 ${hasActiveFilters ? 'text-primary' : ''}`} />
+        <SlidersHorizontal className={`h-4 w-4 ${hasActiveFilters ? 'text-primary' : ''}`} />
         <span className="text-xs font-medium">筛选</span>
       </Button>
       {filterDrawerPortal}

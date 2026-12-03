@@ -8,6 +8,7 @@ import { apiRequest } from '@/lib/api'
 // Components
 import ThingHeader from './components/ThingHeader'
 import ThingContent from './components/ThingContent'
+import ThingSearchBar from './components/ThingSearchBar'
 
 // Hooks and stores
 import { useItems, useCategories } from '@/app/thing/services/api'
@@ -52,7 +53,7 @@ export default function Thing() {
 
   const { data: categories = [] } = useCategories()
 
-  const items = itemsData?.data ?? []
+  const items = useMemo(() => itemsData?.data ?? [], [itemsData])
   const meta = itemsData?.meta ?? null
   const loading = itemsLoading || (itemsValidating && items.length === 0)
   const error = itemsError
@@ -96,6 +97,14 @@ export default function Thing() {
     await mutateItems()
   }, [mutateItems])
 
+  const handleSearchChange = useCallback(
+    (term: string) => {
+      setCurrentPage(1)
+      handleSearch(term)
+    },
+    [setCurrentPage, handleSearch]
+  )
+
   const handleClearFilters = useCallback(() => {
     setSearchTerm('')
     handleSearch('')
@@ -124,6 +133,8 @@ export default function Thing() {
     <PageContainer>
       <PullToRefresh onRefresh={handlePullToRefresh}>
         <div className="flex flex-col space-y-4">
+          <ThingSearchBar value={searchTerm} onSearch={handleSearchChange} />
+
           <ThingHeader
             categories={categories}
             tags={tags ?? []}

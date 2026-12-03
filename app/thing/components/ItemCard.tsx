@@ -64,8 +64,14 @@ function ItemCard({ item, onView, isLoading = false }: ItemCardProps) {
       <div className="flex h-full min-w-0 flex-grow flex-col justify-between space-y-1 p-2">
         {/* 标题和分类行 */}
         <div className="flex items-center justify-between gap-2">
-          <h3 className="group-hover:text-foreground max-w-[120px] truncate text-sm font-medium transition-colors sm:max-w-[200px] sm:text-base md:max-w-[300px]">
+          {/* 名称占满剩余宽度再截断，手机上不再被固定 120px 截短 */}
+          <h3 className="group-hover:text-foreground min-w-0 flex-1 truncate text-sm font-medium transition-colors sm:text-base">
             {item.name}
+            {item.quantity > 1 ? (
+              <span className="text-muted-foreground ml-1 text-xs font-normal">
+                ×{item.quantity}
+              </span>
+            ) : null}
           </h3>
           <span className="text-muted-foreground bg-muted/50 flex-shrink-0 rounded-full px-2 py-0.5 text-xs">
             {item.category?.name || '未分类'}
@@ -80,13 +86,13 @@ function ItemCard({ item, onView, isLoading = false }: ItemCardProps) {
         )}
 
         {/* 标签和位置行 */}
-        <div className="flex items-center gap-2 pt-0.5">
+        <div className="flex min-w-0 items-center gap-2 pt-0.5">
           {item.tags && item.tags.length > 0 && (
-            <div className="flex-shrink-0">
+            <div className="min-w-0 shrink overflow-hidden">
               <TagList tags={item.tags} />
             </div>
           )}
-          <span className="text-muted-foreground ml-auto flex-shrink-0 text-xs">
+          <span className="text-muted-foreground ml-auto min-w-0 shrink truncate text-xs">
             <LocationDisplay spot={item.spot} />
           </span>
         </div>

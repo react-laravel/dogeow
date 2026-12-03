@@ -19,6 +19,7 @@ import { Item, Tag } from '@/app/thing/types'
 import { ItemRelationsDisplay } from '../components/ItemRelationsDisplay'
 import { StatusIndicator } from '../components/item-detail/components/StatusIndicator'
 import { ImageGallery } from '../components/item-detail/components/ImageGallery'
+import { LocationSummary } from '../components/item-detail/components/LocationSummary'
 import { useAuth } from '@/hooks/useAuth'
 
 // 标签渲染组件
@@ -220,7 +221,7 @@ export default function ItemDetail() {
             variant="ghost"
             size="icon"
             onClick={handleBack}
-            className="mr-2 p-1"
+            className="h-10 w-10 shrink-0"
             aria-label="返回"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -234,24 +235,29 @@ export default function ItemDetail() {
               </span>
             ) : null}
           </div>
-          <div className="ml-auto flex justify-end gap-1">
-            <Button
-              variant="ghost"
-              onClick={handleEdit}
-              className="flex-1 p-1 sm:flex-auto"
-              aria-label="编辑"
-            >
-              <Edit className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              className="text-destructive hover:text-destructive hover:bg-destructive/10 flex-1 p-1 sm:flex-auto"
-              onClick={() => setDeleteDialogOpen(true)}
-              aria-label="删除"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
+          {/* 只有物品所有者才能编辑/删除 */}
+          {canEdit ? (
+            <div className="ml-auto flex shrink-0 justify-end gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleEdit}
+                className="h-10 w-10"
+                aria-label="编辑"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-destructive hover:text-destructive hover:bg-destructive/10 h-10 w-10"
+                onClick={() => setDeleteDialogOpen(true)}
+                aria-label="删除"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -271,6 +277,8 @@ export default function ItemDetail() {
               <TagsDisplay tags={item.tags ?? []} />
             </CardHeader>
             <CardContent className="space-y-6">
+              <LocationSummary item={item} />
+
               {/* 图片展示 */}
               <ImageGallery
                 images={item.images}
@@ -278,6 +286,11 @@ export default function ItemDetail() {
                 activeIndex={activeImageIndex}
                 onIndexChange={setActiveImageIndex}
               />
+              {canEdit && (item.images?.length ?? 0) === 0 ? (
+                <Button variant="outline" className="h-10 w-full" onClick={handleEdit}>
+                  添加图片
+                </Button>
+              ) : null}
 
               {/* 描述 */}
               {hasDescription ? (

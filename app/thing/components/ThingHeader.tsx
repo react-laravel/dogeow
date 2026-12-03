@@ -158,7 +158,7 @@ function ThingHeader({
 
   return (
     <div className="mb-4 flex w-full items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <ThingHeaderCategoryDrawer
           open={categoryDrawerOpen}
           onOpenChange={setCategoryDrawerOpen}
@@ -182,14 +182,15 @@ function ThingHeader({
                 className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <LayoutList className="h-4 w-4" />
-                <span>列表</span>
+                {/* 手机上只显示图标，给右侧筛选按钮留出位置 */}
+                <span className="sr-only sm:not-sr-only">列表</span>
               </TabsTrigger>
               <TabsTrigger
                 value="gallery"
                 className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <Grid className="h-4 w-4" />
-                <span>图片</span>
+                <span className="sr-only sm:not-sr-only">图片</span>
               </TabsTrigger>
               {viewMode === 'gallery' ? (
                 <DropdownMenu>

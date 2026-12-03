@@ -12,6 +12,7 @@ vi.mock('@/components/ui/pagination', () => ({
       {children}
     </button>
   ),
+  PaginationEllipsis: () => <span>…</span>,
   PaginationNext: ({ onClick, className }: any) => (
     <button onClick={onClick} className={className}>
       Next
@@ -25,11 +26,14 @@ vi.mock('@/components/ui/pagination', () => ({
 }))
 
 vi.mock('@/components/ui/button', () => ({
-  Button: ({ children, onClick, ...props }: any) => (
-    <button onClick={onClick} {...props}>
-      {children}
-    </button>
-  ),
+  Button: ({ children, onClick, asChild, ...props }: any) =>
+    asChild ? (
+      children
+    ) : (
+      <button onClick={onClick} {...props}>
+        {children}
+      </button>
+    ),
 }))
 
 const mockItems = [
@@ -93,5 +97,58 @@ describe('ThingContent', () => {
     render(<ThingContent {...defaultProps} items={mockItems} onItemView={onItemView} />)
     fireEvent.click(screen.getByText('Item 1'))
     expect(onItemView).toHaveBeenCalledWith(1)
+  })
+
+  it('无物品且无筛选时提供添加第一个物品入口', () => {
+    render(
+      <ThingContent
+        {...defaultProps}
+        items={[]}
+        meta={{ current_page: 1, last_page: 1, per_page: 10, total: 0 }}
+      />
+    )
+    expect(screen.getByRole('link', { name: /添加第一个物品/ })).toHaveAttribute(
+      'href',
+      '/thing/add'
+    )
+  })
+
+  it('搜索无结果时提供清除入口', () => {
+    const onClearFilters = vi.fn()
+    render(
+      <ThingContent
+        {...defaultProps}
+        items={[]}
+        searchTerm="牙刷"
+        onClearFilters={onClearFilters}
+        meta={{ current_page: 1, last_page: 1, per_page: 10, total: 0 }}
+      />
+    )
+    expect(screen.getByText('没有找到物品')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '清除搜索和筛选' }))
+    expect(onClearFilters).toHaveBeenCalled()
+  })
+
+  it('显示物品总数', () => {
+    render(
+      <ThingContent
+        {...defaultProps}
+        meta={{ current_page: 1, last_page: 1, per_page: 10, total: 12 }}
+      />
+    )
+    expect(screen.getByText('共 12 件物品')).toBeInTheDocument()
+  })
+
+  it('页数很多时折叠页码', () => {
+    render(
+      <ThingContent
+        {...defaultProps}
+        currentPage={10}
+        meta={{ current_page: 10, last_page: 20, per_page: 10, total: 200 }}
+      />
+    )
+    expect(screen.getByRole('button', { name: '20' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '5' })).not.toBeInTheDocument()
+    expect(screen.getAllByText('…')).toHaveLength(2)
   })
 })

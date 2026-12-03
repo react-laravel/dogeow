@@ -17,7 +17,7 @@ describe('thing contracts', () => {
     })
 
     expect(query).toBe(
-      '?filter%5Bname%5D=keyboard&filter%5Bcategory_id%5D=3&filter%5Btags%5D=1%2C2&page=4'
+      '?filter%5Bname%5D=keyboard&filter%5Bcategory_id%5D=3&filter%5Btags%5D=1%2C2&page%5Bnumber%5D=4'
     )
   })
 

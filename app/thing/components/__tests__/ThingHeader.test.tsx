@@ -118,6 +118,28 @@ describe('ThingHeader', () => {
       expect(filterButton).toBeInTheDocument()
     })
 
+    it('手机上视图切换只显示图标，筛选按钮不被挤出屏幕', () => {
+      render(
+        <ThingHeader
+          categories={mockCategories}
+          tags={mockTags}
+          areas={mockAreas}
+          rooms={mockRooms}
+          spots={mockSpots}
+          filters={mockFilters}
+          hasActiveFilters={false}
+          viewMode="list"
+          onApplyFilters={mockOnApplyFilters}
+          onViewModeChange={mockOnViewModeChange}
+        />
+      )
+
+      expect(screen.getByRole('tab', { name: '列表' })).toBeInTheDocument()
+      expect(screen.getByText('列表')).toHaveClass('sr-only', 'sm:not-sr-only')
+      expect(screen.getByText('图片')).toHaveClass('sr-only', 'sm:not-sr-only')
+      expect(screen.getByRole('button', { name: '打开筛选' })).toHaveClass('shrink-0', 'h-10')
+    })
+
     it('应该在选中分类时保持分类图标按钮', () => {
       const filtersWithCategory = { ...mockFilters, category_id: 1 }
       render(

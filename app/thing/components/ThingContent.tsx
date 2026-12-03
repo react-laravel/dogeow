@@ -1,10 +1,13 @@
 'use client'
 
 import { memo, useCallback } from 'react'
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -14,6 +17,7 @@ import ItemCard from './ItemCard'
 import ItemGallery from './ItemGallery'
 import { Item, ViewMode } from '@/app/thing/types'
 import type { SizePreset } from './ImageSizeControl'
+import { getPageWindow } from '@/app/thing/utils/pagination'
 
 interface PaginationMeta {
   current_page: number
@@ -137,15 +141,24 @@ function ThingContent({
           />
         </svg>
       </div>
-      <h3 className="mb-2 text-xl font-semibold">暂无物品</h3>
+      <h3 className="mb-2 text-xl font-semibold">
+        {searchTerm || hasActiveFilters ? '没有找到物品' : '暂无物品'}
+      </h3>
       <p className="text-muted-foreground mb-6 max-w-md">
         {searchTerm || hasActiveFilters
-          ? '没有找到符合条件的物品，试试调整筛选条件'
-          : '还没有添加任何物品，点击右下角的加号开始添加吧'}
+          ? '没有找到符合条件的物品，试试调整搜索词或筛选条件'
+          : '还没有添加任何物品，记录下第一件东西放在哪里吧'}
       </p>
-      {(searchTerm || hasActiveFilters) && (
-        <Button onClick={onClearFilters} variant="outline" className="mb-4">
-          清除筛选条件
+      {searchTerm || hasActiveFilters ? (
+        <Button onClick={onClearFilters} variant="outline" className="mb-4 h-10">
+          清除搜索和筛选
+        </Button>
+      ) : (
+        <Button asChild className="mb-4 h-10">
+          <Link href="/thing/add">
+            <Plus className="h-4 w-4" />
+            添加第一个物品
+          </Link>
         </Button>
       )}
     </div>
@@ -167,17 +180,23 @@ function ThingContent({
               />
             </PaginationItem>
 
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-              <PaginationItem key={page}>
-                <PaginationLink
-                  isActive={page === currentPage}
-                  onClick={() => handlePageClick(page)}
-                  size="icon"
-                >
-                  {page}
-                </PaginationLink>
-              </PaginationItem>
-            ))}
+            {getPageWindow(currentPage, totalPages).map(token =>
+              typeof token === 'number' ? (
+                <PaginationItem key={token}>
+                  <PaginationLink
+                    isActive={token === currentPage}
+                    onClick={() => handlePageClick(token)}
+                    size="icon"
+                  >
+                    {token}
+                  </PaginationLink>
+                </PaginationItem>
+              ) : (
+                <PaginationItem key={token}>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              )
+            )}
 
             <PaginationItem>
               <PaginationNext
@@ -195,8 +214,13 @@ function ThingContent({
   // 渲染物品列表
   const renderItems = () => (
     <>
+      {meta && meta.total > 0 ? (
+        <p className="text-muted-foreground -mt-2 text-xs" aria-live="polite">
+          {searchTerm || hasActiveFilters ? `找到 ${meta.total} 件物品` : `共 ${meta.total} 件物品`}
+        </p>
+      ) : null}
       {viewMode === 'list' ? (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {items.map(item => (
             <ItemCard
               key={item.id}

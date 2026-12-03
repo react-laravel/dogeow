@@ -79,4 +79,22 @@ describe('useThingFilters', () => {
     })
     expect(result.current.currentPage).toBe(3)
   })
+
+  it('打开筛选抽屉写入的默认开关和页码不算激活的筛选', () => {
+    const { result } = renderHook(() => useThingFilters())
+    act(() => {
+      result.current.updateFilters({
+        is_public: null,
+        include_null_purchase_date: false,
+        include_null_expiry_date: false,
+        page: 1,
+      })
+    })
+    expect(result.current.hasActiveFilters()).toBe(false)
+
+    act(() => {
+      result.current.updateFilters({ category_id: 2 })
+    })
+    expect(result.current.hasActiveFilters()).toBe(true)
+  })
 })

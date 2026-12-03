@@ -94,7 +94,8 @@ export function buildThingItemQueryString(params: ItemFilters): string {
     }
 
     if (key === 'page') {
-      queryParams.append('page', paramValue)
+      // 后端使用 spatie/laravel-json-api-paginate，只识别 page[number]
+      queryParams.append('page[number]', paramValue)
       return
     }
 
@@ -116,10 +117,39 @@ export function filterBackendItemParams(params: ItemFilters): ItemFilters {
   return filtered
 }
 
+type LaravelPaginator = PaginationMeta & { data?: Item[] }
+
+/**
+ * 兼容两种分页格式：
+ * - `{ data, meta }`（API Resource 风格）
+ * - Laravel 原生分页器（分页字段平铺在顶层，jsonPaginate 返回的就是这种）
+ */
 export function assertPaginatedItemsResponse(
-  value: PaginatedItemsResponse
+  value: PaginatedItemsResponse | LaravelPaginator
 ): PaginatedItemsResponse {
-  return value
+  const data = Array.isArray(value?.data) ? value.data : []
+
+  if ('meta' in value && value.meta) {
+    return { data, meta: value.meta }
+  }
+
+  const flat = value as Partial<LaravelPaginator>
+  const toNumber = (input: unknown, fallback: number): number => {
+    const parsed = Number(input)
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+  }
+
+  return {
+    data,
+    meta: {
+      current_page: toNumber(flat.current_page, 1),
+      last_page: toNumber(flat.last_page, 1),
+      per_page: toNumber(flat.per_page, data.length || 10),
+      total: Number(flat.total ?? data.length) || 0,
+      from: flat.from ?? undefined,
+      to: flat.to ?? undefined,
+    },
+  }
 }
 
 export function assertItem(value: Item): Item {

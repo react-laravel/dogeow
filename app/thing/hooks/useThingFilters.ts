@@ -12,6 +12,14 @@ interface UseThingFiltersReturn {
   setCurrentPage: (page: number) => void
 }
 
+const NON_FILTER_KEYS = new Set([
+  'page',
+  'include_null_purchase_date',
+  'include_null_expiry_date',
+  'exclude_null_purchase_date',
+  'exclude_null_expiry_date',
+])
+
 export function useThingFilters(): UseThingFiltersReturn {
   const {
     savedFilters,
@@ -51,8 +59,8 @@ export function useThingFilters(): UseThingFiltersReturn {
         value === '' ||
         value === 'all' ||
         (Array.isArray(value) && value.length === 0) ||
-        (key === 'include_null_purchase_date' && value === true) ||
-        (key === 'include_null_expiry_date' && value === true)
+        // 分页与仅前端使用的日期空值开关不影响结果集，不算激活的筛选
+        NON_FILTER_KEYS.has(key)
       ) {
         return false
       }

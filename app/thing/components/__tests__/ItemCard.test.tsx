@@ -57,4 +57,12 @@ describe('ItemCard', () => {
     render(<ItemCard item={itemNoCat} onEdit={vi.fn()} onView={vi.fn()} />)
     expect(screen.getByText('未分类')).toBeDefined()
   })
+
+  it('数量大于 1 时显示数量，名称不再被固定宽度截断', () => {
+    render(<ItemCard item={{ ...mockItem, quantity: 3 }} onEdit={vi.fn()} onView={vi.fn()} />)
+    expect(screen.getByText('×3')).toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 3 })
+    expect(title).toHaveClass('flex-1', 'min-w-0', 'truncate')
+    expect(title.className).not.toContain('max-w-[120px]')
+  })
 })
