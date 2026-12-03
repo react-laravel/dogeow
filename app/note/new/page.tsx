@@ -11,6 +11,8 @@ import { PageContainer } from '@/components/layout'
 import { NoteSectionHeader } from '../components/NoteSectionHeader'
 import { NoteEditorToolbar } from '../components/NoteEditorToolbar'
 import { useNoteShortcuts } from '../hooks/useNoteShortcuts'
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
+import type { NoteSaveState } from '../components/NoteSaveStatus'
 
 const TailwindAdvancedEditor = dynamic(() => import('@/components/novel-editor'), { ssr: false })
 
@@ -24,11 +26,7 @@ interface Note {
 
 function EditorLoadingPlaceholder() {
   return (
-    <div className="animate-pulse space-y-2" role="status" aria-label="编辑器加载中">
-      <div className="flex justify-end gap-2 pr-1">
-        <div className="bg-muted h-7 w-16 rounded-lg" />
-        <div className="bg-muted h-7 w-20 rounded-lg" />
-      </div>
+    <div className="animate-pulse" role="status" aria-label="编辑器加载中">
       <div className="border-border/80 bg-muted/30 min-h-[500px] rounded-[24px] border" />
     </div>
   )
@@ -40,6 +38,29 @@ export default function NewNotePage() {
   const [title, setTitle] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
+  const [saveState, setSaveState] = useState<NoteSaveState>('idle')
+  const [wordCount, setWordCount] = useState(0)
+
+  const markDirty = useCallback(() => {
+    setIsDirty(true)
+    setSaveState('dirty')
+  }, [])
+
+  const handleTitleChange = useCallback(
+    (value: string) => {
+      setTitle(value)
+      markDirty()
+    },
+    [markDirty]
+  )
+
+  const handleEditorStatusChange = useCallback(
+    ({ wordCount: count }: { saveStatus: string; wordCount?: number }) => {
+      setWordCount(count ?? 0)
+    },
+    []
+  )
 
   useEffect(() => {
     window.localStorage.removeItem('novel-content')
@@ -73,6 +94,7 @@ export default function NewNotePage() {
 
     try {
       setIsSaving(true)
+      setSaveState('saving')
 
       const data = {
         title: title.trim(),
@@ -90,19 +112,28 @@ export default function NewNotePage() {
       }
 
       toast.success('笔记已创建')
+      setIsDirty(false)
+      setSaveState('saved')
 
       window.localStorage.removeItem('novel-content')
       window.localStorage.removeItem('html-content')
       window.localStorage.removeItem('markdown')
 
-      router.push(`/note/edit/${normalizedNote.id}`)
+      // 创建成功后保持保存中状态直到跳转完成，避免重复点击创建多篇笔记
+      router.replace(`/note/edit/${normalizedNote.id}`)
     } catch (error) {
       logger.error('保存笔记错误:', error)
       toast.error('保存失败')
-    } finally {
+      setSaveState('error')
       setIsSaving(false)
     }
   }, [title, router, isPrivate])
+
+  const saveDraft = useCallback(async () => {
+    await handleSave()
+  }, [handleSave])
+
+  useUnsavedChangesGuard(isDirty, saveDraft)
 
   useNoteShortcuts({
     title,
@@ -113,18 +144,30 @@ export default function NewNotePage() {
 
   return (
     <PageContainer maxWidth="5xl">
-      <NoteSectionHeader title="新建笔记" />
-      <div className="mx-auto w-full max-w-screen-lg">
+      <NoteSectionHeader title="新建笔记" className="sr-only" />
+      <div className="mx-auto w-full max-w-screen-lg pt-3 sm:pt-5" data-note-editor-root>
         <NoteEditorToolbar
           title={title}
           isPrivate={isPrivate}
           isSaving={isSaving}
-          onTitleChange={setTitle}
+          onTitleChange={handleTitleChange}
           onSave={handleSave}
           onTogglePrivacy={handleTogglePrivacy}
+          saveState={saveState}
+          wordCount={wordCount}
+          backHref="/note"
+          backLabel="返回笔记列表"
         />
 
-        {isLoaded ? <TailwindAdvancedEditor /> : <EditorLoadingPlaceholder />}
+        {isLoaded ? (
+          <TailwindAdvancedEditor
+            showStatusBar={false}
+            onContentChange={markDirty}
+            onStatusChange={handleEditorStatusChange}
+          />
+        ) : (
+          <EditorLoadingPlaceholder />
+        )}
       </div>
     </PageContainer>
   )

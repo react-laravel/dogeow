@@ -11,7 +11,13 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { NoteSectionHeader } from './components/NoteSectionHeader'
 import { NoteSearchField } from './components/NoteSearchField'
-import { getNotePreviewText } from './utils/noteUtils'
+import {
+  NOTE_SORT_OPTIONS,
+  collectNoteTags,
+  filterNotes,
+  sortNotes,
+  type NoteSortKey,
+} from './utils/noteListFilter'
 import { toast } from 'sonner'
 import { PageContainer } from '@/components/layout'
 import GraphView from './components/GraphView'
@@ -126,6 +132,8 @@ export default function NotePage() {
   const [viewMode, setViewMode] = useState<ViewMode>(() => readStoredViewMode())
   const [graphQuery, setGraphQuery] = useState<string>('')
   const [listQuery, setListQuery] = useState('')
+  const [sortKey, setSortKey] = useState<NoteSortKey>('updated')
+  const [activeTagId, setActiveTagId] = useState<number | null>(null)
   const graphNewNodeRef = useRef<(() => void) | null>(null)
   const graphCreateLinkRef = useRef<(() => void) | null>(null)
 
@@ -169,24 +177,37 @@ export default function NotePage() {
     }
   }, [viewMode, mutateGraphCount])
 
-  const sortedNotes = useMemo(() => {
-    if (!Array.isArray(notes)) {
-      return []
-    }
-    return [...notes].sort((a, b) => {
-      const timeA = new Date(a.updated_at).getTime()
-      const timeB = new Date(b.updated_at).getTime()
-      return timeB - timeA
-    })
-  }, [notes])
+  const sortedNotes = useMemo(
+    () => (Array.isArray(notes) ? sortNotes(notes, sortKey) : []),
+    [notes, sortKey]
+  )
 
   const noteCount = sortedNotes.length
+  const allTags = useMemo(() => collectNoteTags(sortedNotes), [sortedNotes])
+  // 当前选中的标签可能已被删除
+  const effectiveTagId = allTags.some(tag => tag.id === activeTagId) ? activeTagId : null
+  const isFiltering = Boolean(listQuery.trim()) || effectiveTagId !== null
 
-  const visibleNotes = sortedNotes.filter(note =>
-    `${note.title} ${getNotePreviewText(note)}`
-      .toLocaleLowerCase()
-      .includes(listQuery.trim().toLocaleLowerCase())
+  const visibleNotes = useMemo(
+    () => filterNotes(sortedNotes, listQuery, effectiveTagId),
+    [sortedNotes, listQuery, effectiveTagId]
   )
+
+  // 列表视图下按 "/" 快速聚焦搜索框（输入框内不拦截）
+  useEffect(() => {
+    if (viewMode !== 'list') return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      const input = document.querySelector<HTMLInputElement>('input[aria-label="搜索笔记"]')
+      if (!input) return
+      event.preventDefault()
+      input.focus()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [viewMode])
   const graph = viewMode === 'graph'
 
   return (
@@ -196,7 +217,7 @@ export default function NotePage() {
       }
     >
       <NoteSectionHeader
-        className="sticky top-0 z-20 bg-background pb-1"
+        className="sticky top-0 z-20 -mx-[var(--page-gutter)] bg-background/70 px-[var(--page-gutter)] pb-1 backdrop-blur-xl"
         title="我的笔记"
         action={
           <ViewModeSwitch
@@ -218,7 +239,7 @@ export default function NotePage() {
             value={graph ? graphQuery : listQuery}
             onChange={graph ? setGraphQuery : setListQuery}
             label={graph ? '搜索图谱节点' : '搜索笔记'}
-            placeholder={graph ? '搜索节点、标签或摘要' : '搜索笔记标题或摘要'}
+            placeholder={graph ? '搜索节点、标签或摘要' : '搜索标题、正文、标签'}
           />
           {graph ? (
             <NotePageGraphToolbar
@@ -250,11 +271,62 @@ export default function NotePage() {
         </section>
       ) : (
         <section id="note-list-panel" role="tabpanel" aria-label="列表视图">
-          <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              {listQuery ? `找到 ${visibleNotes.length} 篇笔记` : `共 ${noteCount} 篇笔记`}
+          {allTags.length > 0 && (
+            <div
+              className="-mx-[var(--page-gutter)] mb-3 flex gap-2 overflow-x-auto px-[var(--page-gutter)] pb-1 [scrollbar-width:none]"
+              role="group"
+              aria-label="按标签筛选"
+            >
+              {[{ id: null, name: '全部', color: null, count: noteCount }, ...allTags].map(tag => {
+                const active = effectiveTagId === tag.id
+                return (
+                  <button
+                    key={tag.id ?? 'all'}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setActiveTagId(active ? null : tag.id)}
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors ${
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-background/60 text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {tag.id !== null && (
+                      <span
+                        aria-hidden
+                        className="size-1.5 rounded-full"
+                        style={{ backgroundColor: tag.color || 'var(--primary)' }}
+                      />
+                    )}
+                    {tag.name}
+                    <span className="tabular-nums opacity-70">{tag.count}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span aria-live="polite">
+              {loading
+                ? '正在加载笔记…'
+                : isFiltering
+                  ? `找到 ${visibleNotes.length} 篇笔记`
+                  : `共 ${noteCount} 篇笔记`}
             </span>
-            <span>最近更新</span>
+            <label className="flex items-center gap-1">
+              <span className="sr-only">排序方式</span>
+              <select
+                value={sortKey}
+                onChange={event => setSortKey(event.target.value as NoteSortKey)}
+                className="h-8 cursor-pointer rounded-lg border border-transparent bg-transparent px-1 text-xs text-muted-foreground hover:border-border focus-visible:border-ring focus-visible:outline-none"
+              >
+                {NOTE_SORT_OPTIONS.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           {loading ? (
             <NoteLoadingSkeleton />
@@ -264,8 +336,15 @@ export default function NotePage() {
             <div className="rounded-2xl border border-dashed border-border px-5 py-12 text-center">
               <p className="text-sm font-medium">没有找到相关笔记</p>
               <p className="mt-2 text-xs text-muted-foreground">试试其他关键词，或查看全部笔记。</p>
-              <Button variant="ghost" className="mt-3" onClick={() => setListQuery('')}>
-                清空搜索
+              <Button
+                variant="ghost"
+                className="mt-3"
+                onClick={() => {
+                  setListQuery('')
+                  setActiveTagId(null)
+                }}
+              >
+                清空筛选
               </Button>
             </div>
           ) : (

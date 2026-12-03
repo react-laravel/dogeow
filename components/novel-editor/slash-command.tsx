@@ -7,7 +7,6 @@ import {
   ImageIcon,
   List,
   ListOrdered,
-  MessageSquarePlus,
   Text,
   TextQuote,
   Twitter,
@@ -18,81 +17,72 @@ import { uploadFn } from './image-upload'
 
 export const suggestionItems = createSuggestionItems([
   {
-    title: 'Send Feedback',
-    description: 'Let us know how we can improve.',
-    icon: <MessageSquarePlus size={18} />,
-    command: ({ editor, range }) => {
-      editor.chain().focus().deleteRange(range).run()
-      window.open('/feedback', '_blank')
-    },
-  },
-  {
-    title: 'Text',
-    description: 'Just start typing with plain text.',
-    searchTerms: ['p', 'paragraph'],
+    title: '正文',
+    description: '普通段落文本',
+    searchTerms: ['text', 'p', 'paragraph', 'zw'],
     icon: <Text size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleNode('paragraph', 'paragraph').run()
     },
   },
   {
-    title: 'To-do List',
-    description: 'Track tasks with a to-do list.',
-    searchTerms: ['todo', 'task', 'list', 'check', 'checkbox'],
+    title: '待办清单',
+    description: '可勾选的任务列表',
+    searchTerms: ['todo', 'task', 'list', 'check', 'checkbox', 'db'],
     icon: <CheckSquare size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleTaskList().run()
     },
   },
   {
-    title: 'Heading 1',
-    description: 'Big section heading.',
-    searchTerms: ['title', 'big', 'large'],
+    title: '一级标题',
+    description: '大号章节标题',
+    searchTerms: ['h1', 'heading', 'title', 'big', 'large', 'bt'],
     icon: <Heading1 size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setNode('heading', { level: 1 }).run()
     },
   },
   {
-    title: 'Heading 2',
-    description: 'Medium section heading.',
-    searchTerms: ['subtitle', 'medium'],
+    title: '二级标题',
+    description: '中号章节标题',
+    searchTerms: ['h2', 'heading', 'subtitle', 'medium', 'bt'],
     icon: <Heading2 size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setNode('heading', { level: 2 }).run()
     },
   },
   {
-    title: 'Heading 3',
-    description: 'Small section heading.',
-    searchTerms: ['subtitle', 'small'],
+    title: '三级标题',
+    description: '小号章节标题',
+    searchTerms: ['h3', 'heading', 'subtitle', 'small', 'bt'],
     icon: <Heading3 size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).setNode('heading', { level: 3 }).run()
     },
   },
   {
-    title: 'Bullet List',
-    description: 'Create a simple bullet list.',
-    searchTerms: ['unordered', 'point'],
+    title: '无序列表',
+    description: '圆点项目列表',
+    searchTerms: ['bullet', 'list', 'unordered', 'point', 'lb'],
     icon: <List size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleBulletList().run()
     },
   },
   {
-    title: 'Numbered List',
-    description: 'Create a list with numbering.',
-    searchTerms: ['ordered'],
+    title: '有序列表',
+    description: '带编号的列表',
+    searchTerms: ['numbered', 'list', 'ordered', 'lb'],
     icon: <ListOrdered size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleOrderedList().run()
     },
   },
   {
-    title: 'Quote',
-    description: 'Capture a quote.',
-    searchTerms: ['blockquote'],
+    title: '引用',
+    description: '引用一段文字',
+    searchTerms: ['quote', 'blockquote', 'yy'],
     icon: <TextQuote size={18} />,
     command: ({ editor, range }) =>
       editor
@@ -104,17 +94,17 @@ export const suggestionItems = createSuggestionItems([
         .run(),
   },
   {
-    title: 'Code',
-    description: 'Capture a code snippet.',
-    searchTerms: ['codeblock'],
+    title: '代码块',
+    description: '插入代码片段',
+    searchTerms: ['code', 'codeblock', 'dm'],
     icon: <Code size={18} />,
     command: ({ editor, range }) =>
       editor.chain().focus().deleteRange(range).toggleCodeBlock().run(),
   },
   {
-    title: 'Image',
-    description: 'Upload an image from your computer.',
-    searchTerms: ['photo', 'picture', 'media'],
+    title: '图片',
+    description: '从设备上传图片',
+    searchTerms: ['image', 'photo', 'picture', 'media', 'tp'],
     icon: <ImageIcon size={18} />,
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).run()
@@ -133,12 +123,12 @@ export const suggestionItems = createSuggestionItems([
     },
   },
   {
-    title: 'Youtube',
-    description: 'Embed a Youtube video.',
+    title: 'YouTube 视频',
+    description: '嵌入 YouTube 视频',
     searchTerms: ['video', 'youtube', 'embed'],
     icon: <Youtube size={18} />,
     command: ({ editor, range }) => {
-      const videoLink = prompt('Please enter Youtube Video Link')
+      const videoLink = prompt('请输入 YouTube 视频链接')
       //From https://regexr.com/3dj5t
       const ytregex = new RegExp(
         /^((?:https?:)?\/\/)?((?:www|m)\.)?((?:youtube\.com|youtu.be))(\/(?:[\w\-]+\?v=|embed\/|v\/)?)([\w\-]+)(\S+)?$/
@@ -155,18 +145,18 @@ export const suggestionItems = createSuggestionItems([
           .run()
       } else {
         if (videoLink !== null) {
-          alert('Please enter a correct Youtube Video Link')
+          alert('请输入有效的 YouTube 视频链接')
         }
       }
     },
   },
   {
-    title: 'Twitter',
-    description: 'Embed a Tweet.',
+    title: 'X / Twitter',
+    description: '嵌入一条推文',
     searchTerms: ['twitter', 'embed'],
     icon: <Twitter size={18} />,
     command: ({ editor, range }) => {
-      const tweetLink = prompt('Please enter Twitter Link')
+      const tweetLink = prompt('请输入推文链接')
       const tweetRegex = new RegExp(
         /^https?:\/\/(www\.)?x\.com\/([a-zA-Z0-9_]{1,15})(\/status\/(\d+))?(\/\S*)?$/
       )
@@ -182,7 +172,7 @@ export const suggestionItems = createSuggestionItems([
           .run()
       } else {
         if (tweetLink !== null) {
-          alert('Please enter a correct Twitter Link')
+          alert('请输入有效的推文链接')
         }
       }
     },

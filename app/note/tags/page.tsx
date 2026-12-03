@@ -61,7 +61,7 @@ export default function NoteTags() {
   return (
     <PageContainer className="min-w-0">
       <NoteSectionHeader
-        className="sticky top-0 z-20 bg-background pb-1"
+        className="sticky top-0 z-20 -mx-[var(--page-gutter)] bg-background/70 px-[var(--page-gutter)] pb-1 backdrop-blur-xl"
         title="标签列表"
         description={`共 ${tags?.length ?? 0} 个标签`}
         action={

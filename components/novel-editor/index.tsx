@@ -30,11 +30,14 @@ const emptyContent = (): JSONContent => ({ type: 'doc', content: [{ type: 'parag
 interface TailwindAdvancedEditorProps {
   showStatusBar?: boolean
   onStatusChange?: (status: { saveStatus: string; wordCount?: number }) => void
+  /** 用户编辑正文时触发（不含初始化），用于标记未保存与自动保存 */
+  onContentChange?: () => void
 }
 
 export default function TailwindAdvancedEditor({
   showStatusBar = true,
   onStatusChange,
+  onContentChange,
 }: TailwindAdvancedEditorProps) {
   const pathname = usePathname()
   const initialContent = useMemo((): JSONContent => {
@@ -74,14 +77,12 @@ export default function TailwindAdvancedEditor({
   return (
     <div className="relative w-full max-w-screen-lg">
       {showStatusBar && (
-        <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
-          <div className="bg-accent text-muted-foreground rounded-lg px-2 py-1 text-sm">
-            {saveStatus}
-          </div>
+        <div className="mb-2 flex items-center justify-end gap-2 text-xs text-muted-foreground">
+          <span className="bg-accent rounded-lg px-2 py-1">
+            {saveStatus === 'Saved' ? '已暂存' : '未暂存'}
+          </span>
           {charsCount > 0 && (
-            <div className="bg-accent text-muted-foreground rounded-lg px-2 py-1 text-sm">
-              {charsCount} Words
-            </div>
+            <span className="bg-accent rounded-lg px-2 py-1 tabular-nums">{charsCount} 字</span>
           )}
         </div>
       )}
@@ -89,7 +90,7 @@ export default function TailwindAdvancedEditor({
         <EditorContent
           initialContent={initialContent}
           extensions={extensions}
-          className="border-border/80 bg-background relative min-h-[500px] w-full max-w-screen-lg rounded-[24px] border p-5 shadow-sm sm:mb-[calc(20vh)]"
+          className="border-border/80 bg-background relative min-h-[500px] w-full max-w-screen-lg rounded-[24px] border p-4 shadow-sm transition-colors focus-within:border-primary/50 sm:mb-[calc(20vh)] sm:p-5"
           editorProps={{
             handlePaste: (view, event) => handleImagePaste(view, event, uploadFn),
             handleDrop: (view, event, _slice, moved) =>
@@ -99,11 +100,14 @@ export default function TailwindAdvancedEditor({
               'aria-label': '笔记正文',
               'aria-multiline': 'true',
               class:
-                'prose prose-lg dark:prose-invert prose-headings:font-bold prose-h1:text-4xl prose-h2:text-3xl prose-h3:text-2xl font-sans focus:outline-none max-w-full',
+                'prose prose-lg dark:prose-invert prose-headings:font-bold prose-h1:text-4xl prose-h2:text-3xl prose-h3:text-2xl font-sans focus:outline-none max-w-full min-h-[420px] pb-16',
             },
           }}
           onCreate={({ editor }) => persistDraft(editor)}
-          onUpdate={({ editor }) => persistDraft(editor)}
+          onUpdate={({ editor }) => {
+            persistDraft(editor)
+            onContentChange?.()
+          }}
         >
           <EditorDragHandle />
           <GenerativeMenuSwitch open={openAI} onOpenChange={setOpenAI}>

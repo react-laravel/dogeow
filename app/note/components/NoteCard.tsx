@@ -3,7 +3,7 @@
 import { memo } from 'react'
 import Link from 'next/link'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { ArrowUpRight, Clock3, Lock } from 'lucide-react'
+import { ArrowUpRight, Clock3, FolderTree, Lock } from 'lucide-react'
 import type { Note } from '../types/note'
 import { formatDate, getNotePreviewText } from '../utils/noteUtils'
 
@@ -33,6 +33,34 @@ const NoteCard = memo(({ note }: { note: Note }) => {
           <p className="min-h-12 break-words text-sm leading-6 text-muted-foreground line-clamp-3">
             {preview || <span className="italic">(无内容)</span>}
           </p>
+          {(note.category || Boolean(note.tags?.length)) && (
+            <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="分类与标签">
+              {note.category && (
+                <li className="inline-flex max-w-full items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+                  <FolderTree className="size-3 shrink-0" aria-hidden />
+                  <span className="truncate">{note.category.name}</span>
+                </li>
+              )}
+              {note.tags?.slice(0, 3).map(tag => (
+                <li
+                  key={tag.id}
+                  className="inline-flex max-w-full items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                >
+                  <span
+                    aria-hidden
+                    className="size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: tag.color || 'var(--primary)' }}
+                  />
+                  <span className="truncate">{tag.name}</span>
+                </li>
+              ))}
+              {(note.tags?.length ?? 0) > 3 && (
+                <li className="px-1 text-[11px] text-muted-foreground">
+                  +{(note.tags?.length ?? 0) - 3}
+                </li>
+              )}
+            </ul>
+          )}
           <p className="mt-auto flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Clock3 className="size-3 shrink-0" />
             <span>更新于 {formatDate(note.updated_at)}</span>

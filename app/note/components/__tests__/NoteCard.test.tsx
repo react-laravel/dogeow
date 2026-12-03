@@ -129,4 +129,30 @@ describe('NoteCard', () => {
     const preview = screen.getByText(/a+\.\.\./)
     expect(preview).toBeInTheDocument()
   })
+
+  it('shows category and up to three tags with an overflow count', () => {
+    render(
+      <NoteCard
+        note={createNote({
+          category: { id: 1, name: '工作' },
+          tags: [
+            { id: 1, name: 'A' },
+            { id: 2, name: 'B' },
+            { id: 3, name: 'C' },
+            { id: 4, name: 'D' },
+          ],
+        })}
+      />
+    )
+    const list = screen.getByRole('list', { name: '分类与标签' })
+    expect(list).toHaveTextContent('工作')
+    expect(list).toHaveTextContent('ABC')
+    expect(list).not.toHaveTextContent('D')
+    expect(screen.getByText('+1')).toBeInTheDocument()
+  })
+
+  it('omits the tag row when the note has no category or tags', () => {
+    render(<NoteCard note={createNote({ tags: [] })} />)
+    expect(screen.queryByRole('list', { name: '分类与标签' })).not.toBeInTheDocument()
+  })
 })

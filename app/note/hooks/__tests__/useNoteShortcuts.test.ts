@@ -309,4 +309,20 @@ describe('useNoteShortcuts', () => {
 
     expect(onSave).toHaveBeenCalledTimes(1)
   })
+
+  it('handles shortcuts regardless of key letter case', () => {
+    const onSave = vi.fn()
+    const onTogglePrivacy = vi.fn()
+    renderHook(() => useNoteShortcuts({ title: '标题', isSaving: false, onSave, onTogglePrivacy }))
+
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'S', metaKey: true }))
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'p', ctrlKey: true, shiftKey: true })
+      )
+    })
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onTogglePrivacy).toHaveBeenCalledTimes(1)
+  })
 })

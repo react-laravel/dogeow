@@ -30,7 +30,10 @@ import { common, createLowlight } from 'lowlight'
 // TODO 我在这里用 cx 是为了让 tailwind 自动补全生效，如果有人能写个正则只捕获对象里的 class key 也可以
 const aiHighlight = AIHighlight
 // 你可以用自己的配置覆盖 placeholder
-const placeholder = Placeholder
+const placeholder = Placeholder.configure({
+  placeholder: ({ node }) =>
+    node.type.name === 'heading' ? '标题' : '输入 / 插入标题、列表、图片等，或直接开始写作…',
+})
 const tiptapLink = TiptapLink.configure({
   HTMLAttributes: {
     class: cx(

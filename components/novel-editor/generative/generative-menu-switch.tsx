@@ -21,6 +21,7 @@ const GenerativeMenuSwitch = ({ children, open, onOpenChange }: GenerativeMenuSw
     <EditorBubble
       options={{
         placement: open ? 'bottom-start' : 'top',
+        shift: { padding: 12 },
         onHide: () => {
           onOpenChange(false)
           if (editor) {
@@ -28,19 +29,20 @@ const GenerativeMenuSwitch = ({ children, open, onOpenChange }: GenerativeMenuSw
           }
         },
       }}
-      className="border-muted bg-background flex w-fit max-w-[90vw] overflow-hidden rounded-md border shadow-xl"
+      className="border-muted bg-background flex w-fit max-w-[calc(100vw-1.5rem)] overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-md border shadow-xl [scrollbar-width:none]"
     >
       {open && <AISelector open={open} onOpenChange={onOpenChange} />}
       {!open && (
         <Fragment>
           <Button
-            className="gap-1 rounded-none text-purple-500"
+            className="shrink-0 gap-1 rounded-none text-purple-500"
             variant="ghost"
             onClick={() => onOpenChange(true)}
             size="sm"
+            aria-label="AI 助手"
           >
             <Magic className="h-5 w-5" />
-            Ask AI
+            <span className="hidden sm:inline">AI</span>
           </Button>
           {children}
         </Fragment>

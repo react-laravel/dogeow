@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
 import { SWRConfig } from 'swr'
 import { useEffect } from 'react'
 import NotePage from '../page'
@@ -117,7 +117,10 @@ describe('NotePage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('暂无笔记')).toBeInTheDocument()
-      expect(screen.getByText('请添加您的第一个笔记')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: '写第一篇笔记' })).toHaveAttribute(
+        'href',
+        '/note/new'
+      )
     })
   })
 
@@ -393,5 +396,55 @@ describe('NotePage', () => {
     expect(screen.queryByText('旅行计划')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: '新建笔记' })).toHaveAttribute('href', '/note/new')
     expect(screen.getByText('项目记录')).toBeInTheDocument()
+  })
+
+  it('filters notes by tag chips and changes sort order', async () => {
+    const tag = { id: 7, name: '前端' }
+    const mockNotes = [
+      {
+        id: 1,
+        title: 'Beta',
+        content: '',
+        content_markdown: '',
+        created_at: '2024-01-03T00:00:00Z',
+        updated_at: '2024-01-01T00:00:00Z',
+        is_draft: false,
+        tags: [tag],
+      },
+      {
+        id: 2,
+        title: 'Alpha',
+        content: '',
+        content_markdown: '',
+        created_at: '2024-01-01T00:00:00Z',
+        updated_at: '2024-01-02T00:00:00Z',
+        is_draft: false,
+        tags: [],
+      },
+    ]
+    const { get } = await import('@/lib/api')
+    vi.mocked(get).mockResolvedValue(mockNotes)
+
+    render(
+      <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+        <NotePage />
+      </SWRConfig>
+    )
+
+    const list = await screen.findByRole('list', { name: '笔记列表' })
+    expect(list.textContent?.indexOf('Alpha')).toBeLessThan(list.textContent?.indexOf('Beta') ?? 0)
+
+    fireEvent.change(screen.getByLabelText('排序方式'), { target: { value: 'created' } })
+    await waitFor(() => {
+      const text = screen.getByRole('list', { name: '笔记列表' }).textContent ?? ''
+      expect(text.indexOf('Beta')).toBeLessThan(text.indexOf('Alpha'))
+    })
+
+    const chips = screen.getByRole('group', { name: '按标签筛选' })
+    fireEvent.click(within(chips).getByRole('button', { name: /前端/ }))
+    await waitFor(() => {
+      expect(screen.queryByText('Alpha')).not.toBeInTheDocument()
+      expect(screen.getByText('找到 1 篇笔记')).toBeInTheDocument()
+    })
   })
 })

@@ -88,9 +88,9 @@ describe('NoteEditorToolbar', () => {
     expect(screen.getByLabelText('保存笔记')).toBeDisabled()
   })
 
-  it('should disable input when saving', () => {
+  it('keeps the title editable while saving so autosave never interrupts typing', () => {
     render(<NoteEditorToolbar {...defaultProps} isSaving={true} />)
-    expect(screen.getByPlaceholderText('笔记标题')).toBeDisabled()
+    expect(screen.getByPlaceholderText('笔记标题')).not.toBeDisabled()
   })
 
   it('should show loading spinner when saving', () => {
@@ -110,5 +110,31 @@ describe('NoteEditorToolbar', () => {
     const { container } = render(<NoteEditorToolbar {...defaultProps} className="custom-class" />)
     const toolbar = container.firstChild as HTMLElement
     expect(toolbar).toHaveClass('custom-class')
+  })
+
+  it('shows the save status and word count', () => {
+    render(<NoteEditorToolbar {...defaultProps} saveState="dirty" wordCount={12} />)
+    expect(screen.getByRole('status')).toHaveTextContent('未保存')
+    expect(screen.getByText('· 12 字')).toBeInTheDocument()
+  })
+
+  it('renders a back link only when backHref is provided', () => {
+    const { rerender } = render(<NoteEditorToolbar {...defaultProps} />)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    rerender(<NoteEditorToolbar {...defaultProps} backHref="/note/1" backLabel="返回笔记详情" />)
+    expect(screen.getByRole('link', { name: '返回笔记详情' })).toHaveAttribute('href', '/note/1')
+  })
+
+  it('moves focus to the editor body when Enter is pressed in the title', async () => {
+    const user = userEvent.setup()
+    render(
+      <div data-note-editor-root>
+        <NoteEditorToolbar {...defaultProps} />
+        <div className="ProseMirror" tabIndex={0} data-testid="editor-body" />
+      </div>
+    )
+    await user.click(screen.getByPlaceholderText('笔记标题'))
+    await user.keyboard('{Enter}')
+    expect(screen.getByTestId('editor-body')).toHaveFocus()
   })
 })

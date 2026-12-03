@@ -16,14 +16,14 @@ export function useNoteShortcuts({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ctrl+S 或 Cmd+S 保存
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
         e.preventDefault()
         if (title.trim() && !isSaving) {
           onSave()
         }
       }
       // Ctrl+Shift+P 或 Cmd+Shift+P 切换隐私状态
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'P') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
         e.preventDefault()
         if (title.trim() && !isSaving) {
           onTogglePrivacy()

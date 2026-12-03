@@ -2,6 +2,7 @@ import { act, render, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import EditNotePage from '../page'
 import { resetInFlightNoteMutationsForTests } from '../noteMutationLockStore'
+import { useEditorStore } from '../../../store/editorStore'
 
 const {
   mockApiRequest,
@@ -22,6 +23,14 @@ const {
   mockToastError: vi.fn(),
   mockToastSuccess: vi.fn(),
 }))
+
+const toolbarProps: {
+  current?: {
+    onTitleChange: (value: string) => void
+    saveState?: string
+    backHref?: string
+  }
+} = {}
 
 let currentLoaderState: {
   note: {
@@ -75,19 +84,26 @@ vi.mock('../../../components/NoteEditorToolbar', () => ({
     title,
     isPrivate,
     isSaving,
+    ...rest
   }: {
     title: string
     isPrivate: boolean
     isSaving: boolean
-  }) => (
-    <div
-      data-testid="toolbar"
-      data-private={isPrivate ? 'true' : 'false'}
-      data-saving={isSaving ? 'true' : 'false'}
-    >
-      {title}
-    </div>
-  ),
+    onTitleChange: (value: string) => void
+    saveState?: string
+    backHref?: string
+  }) => {
+    toolbarProps.current = rest
+    return (
+      <div
+        data-testid="toolbar"
+        data-private={isPrivate ? 'true' : 'false'}
+        data-saving={isSaving ? 'true' : 'false'}
+      >
+        {title}
+      </div>
+    )
+  },
 }))
 
 vi.mock('../../../components/NoteLoadingState', () => ({
@@ -595,6 +611,60 @@ describe('EditNotePage', () => {
 
     await waitFor(() => {
       expect(mockUseNoteShortcuts.mock.lastCall?.[0].isSaving).toBe(false)
+    })
+  })
+
+  describe('autosave and unsaved changes', () => {
+    it('autosaves silently after the title stops changing and reports saved state', async () => {
+      mockApiRequest.mockResolvedValue({})
+      render(<EditNotePage />)
+
+      await waitFor(() => expect(toolbarProps.current?.backHref).toBe('/note/1'))
+      expect(toolbarProps.current?.saveState).toBe('idle')
+
+      vi.useFakeTimers()
+      try {
+        act(() => toolbarProps.current?.onTitleChange('新的标题'))
+        expect(toolbarProps.current?.saveState).toBe('dirty')
+        expect(useEditorStore.getState().isDirty).toBe(true)
+
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(2000)
+        })
+      } finally {
+        vi.useRealTimers()
+      }
+
+      await waitFor(() => expect(toolbarProps.current?.saveState).toBe('saved'))
+      expect(mockApiRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ title: '新的标题', is_draft: false })
+      )
+      expect(mockToastSuccess).not.toHaveBeenCalled()
+      expect(useEditorStore.getState().isDirty).toBe(false)
+    })
+
+    it('marks the save as failed and stops retrying until the next change', async () => {
+      mockApiRequest.mockRejectedValue(new Error('network'))
+      render(<EditNotePage />)
+      await waitFor(() => expect(toolbarProps.current?.saveState).toBe('idle'))
+
+      vi.useFakeTimers()
+      try {
+        act(() => toolbarProps.current?.onTitleChange('失败的标题'))
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(2000)
+        })
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(10000)
+        })
+      } finally {
+        vi.useRealTimers()
+      }
+
+      await waitFor(() => expect(toolbarProps.current?.saveState).toBe('error'))
+      expect(mockApiRequest).toHaveBeenCalledTimes(1)
+      expect(mockToastError).toHaveBeenCalledWith('自动保存失败')
+      expect(useEditorStore.getState().isDirty).toBe(true)
     })
   })
 })

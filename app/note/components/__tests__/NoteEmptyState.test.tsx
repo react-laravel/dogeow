@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import NoteEmptyState from '../NoteEmptyState'
 
@@ -7,12 +7,12 @@ describe('NoteEmptyState', () => {
     render(<NoteEmptyState />)
 
     expect(screen.getByText('暂无笔记')).toBeInTheDocument()
-    expect(screen.getByText('请添加您的第一个笔记')).toBeInTheDocument()
+    expect(screen.getByText('记录想法、清单和灵感，写下你的第一篇笔记吧')).toBeInTheDocument()
   })
 
-  it('should render with memo display name', () => {
-    const { container } = render(<NoteEmptyState />)
+  it('offers a call to action that links to the new note page', () => {
+    render(<NoteEmptyState />)
 
-    expect(container.firstChild).toBeTruthy()
+    expect(screen.getByRole('link', { name: '写第一篇笔记' })).toHaveAttribute('href', '/note/new')
   })
 })

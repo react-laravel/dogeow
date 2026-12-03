@@ -209,3 +209,22 @@
   transform: translate(50%, 50%);
   cursor: nwse-resize;
 }
+
+/* 空段落占位提示（Placeholder 扩展只加 data-placeholder，需要样式才会显示） */
+.ProseMirror p.is-empty::before,
+.ProseMirror h1.is-empty::before,
+.ProseMirror h2.is-empty::before,
+.ProseMirror h3.is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+/* 聚焦提示交给外层卡片边框（focus-within），去掉全局 focus ring 造成的内层矩形 */
+.ProseMirror:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
