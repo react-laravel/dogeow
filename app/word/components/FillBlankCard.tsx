@@ -1,12 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { Word } from '../types'
-import { toast } from 'sonner'
 import { useWordPronunciation } from '../hooks/useWordPronunciation'
 
 interface FillBlankCardProps {
@@ -14,10 +13,15 @@ interface FillBlankCardProps {
   onNext: (correct: boolean) => void
 }
 
+/** 答错一次后给出首字母提示再试；第二次仍错或点「不会」则揭晓答案 */
+const MAX_ATTEMPTS = 2
+
 export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
   const [userInput, setUserInput] = useState('')
+  const [attempts, setAttempts] = useState(0)
   const [showResult, setShowResult] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const { playBritishPronunciation, playAmericanPronunciation } = useWordPronunciation()
 
@@ -30,31 +34,37 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
     return null
   })
 
+  const showHint = attempts > 0 && !showResult
+  const blank = showHint
+    ? word.content[0] + '_'.repeat(Math.max(0, word.content.length - 1))
+    : '_'.repeat(word.content.length)
+
   // 将例句中的单词替换为下划线
   const maskedSentence = selectedExample
-    ? selectedExample.en.replace(
-        new RegExp(`\\b${word.content}\\b`, 'gi'),
-        '_'.repeat(word.content.length)
-      )
+    ? selectedExample.en.replace(new RegExp(`\\b${escapeRegExp(word.content)}\\b`, 'gi'), blank)
     : ''
 
   // 状态在 word 切换时通过父组件 key={word.id} 重置
 
   const handleSubmit = () => {
-    if (!userInput.trim()) {
-      toast.error('请输入答案')
+    const answer = userInput.trim()
+    if (!answer || showResult) return
+
+    const correct = answer.toLowerCase() === word.content.toLowerCase()
+    const nextAttempts = attempts + 1
+    setAttempts(nextAttempts)
+
+    if (correct || nextAttempts >= MAX_ATTEMPTS) {
+      setIsCorrect(correct)
+      setShowResult(true)
       return
     }
+    inputRef.current?.select()
+  }
 
-    const correct = userInput.trim().toLowerCase() === word.content.toLowerCase()
-    setIsCorrect(correct)
+  const handleGiveUp = () => {
+    setIsCorrect(false)
     setShowResult(true)
-
-    if (correct) {
-      toast.success('正确！')
-    } else {
-      toast.error('不正确，再试试')
-    }
   }
 
   const handleNext = () => {
@@ -63,6 +73,7 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
+      e.preventDefault()
       if (!showResult) {
         handleSubmit()
       } else {
@@ -128,7 +139,8 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
             value={userInput}
             onChange={e => setUserInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="请输入单词"
+            ref={inputRef}
+            placeholder={`${word.content.length} 个字母`}
             aria-label="单词答案"
             autoCapitalize="none"
             autoCorrect="off"
@@ -137,6 +149,12 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
             className="h-12 text-center text-lg"
             autoFocus
           />
+
+          {showHint && (
+            <p role="status" className="text-center text-sm text-amber-700 dark:text-amber-300">
+              不对，再试一次：首字母是「{word.content[0]}」
+            </p>
+          )}
 
           {/* 结果显示 */}
           {showResult && (
@@ -151,7 +169,9 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
               {isCorrect ? (
                 <>
                   <CheckCircle className="h-5 w-5" />
-                  <span className="font-medium">正确！</span>
+                  <span className="font-medium">
+                    {attempts > 1 ? '正确（提示后答出）' : '正确！'}
+                  </span>
                 </>
               ) : (
                 <>
@@ -180,9 +200,19 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
         {/* 操作按钮 */}
         <div className="flex justify-center gap-3 pt-2">
           {!showResult ? (
-            <Button onClick={handleSubmit} className="w-full" size="lg">
-              提交答案
-            </Button>
+            <>
+              <Button onClick={handleGiveUp} variant="outline" size="lg" className="shrink-0">
+                不会
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                className="flex-1"
+                size="lg"
+                disabled={!userInput.trim()}
+              >
+                提交答案
+              </Button>
+            </>
           ) : (
             <Button onClick={handleNext} className="w-full" size="lg">
               下一个
@@ -192,4 +222,8 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
       </CardContent>
     </Card>
   )
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

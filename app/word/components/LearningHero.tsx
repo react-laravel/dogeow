@@ -52,25 +52,23 @@ export function LearningHero({ todayCheckedIn, currentBook }: LearningHeroProps)
           </Link>
         </Button>
 
-        <Link
-          href="/word/books"
-          className="bg-muted/40 hover:bg-muted/70 focus-visible:ring-ring mt-4 flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
-            <BookOpen className="size-4.5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">
-              {currentBook?.name ?? '选择学习单词书'}
+        {currentBook && (
+          <Link
+            href="/word/books"
+            className="bg-muted/40 hover:bg-muted/70 focus-visible:ring-ring mt-4 flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+              <BookOpen className="size-4.5" />
             </span>
-            <span className="text-muted-foreground block truncate text-xs">
-              {currentBook
-                ? `共 ${currentBook.total_words} 词 · 点击切换`
-                : '选择后即可制定学习计划'}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">{currentBook.name}</span>
+              <span className="text-muted-foreground block truncate text-xs">
+                共 {currentBook.total_words} 词 · 点击切换
+              </span>
             </span>
-          </span>
-          <ChevronRight className="text-muted-foreground size-4 shrink-0" />
-        </Link>
+            <ChevronRight className="text-muted-foreground size-4 shrink-0" />
+          </Link>
+        )}
       </div>
     </section>
   )

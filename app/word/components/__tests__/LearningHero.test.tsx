@@ -35,4 +35,13 @@ describe('LearningHero', () => {
       '/word/learn?continue=1'
     )
   })
+
+  it('shows a single book-selection call to action when no book is chosen', () => {
+    render(<LearningHero todayCheckedIn={false} />)
+
+    const links = screen.getAllByRole('link')
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveTextContent('选择单词书')
+    expect(links[0]).toHaveAttribute('href', '/word/books')
+  })
 })

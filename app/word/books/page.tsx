@@ -79,29 +79,35 @@ export default function BooksPage() {
                 key={book.id}
                 className={
                   current
-                    ? 'bg-card border-primary/50 flex min-w-0 flex-col rounded-2xl border p-5'
-                    : 'bg-card flex min-w-0 flex-col rounded-2xl border p-5'
+                    ? 'bg-card border-primary/50 flex min-w-0 flex-col rounded-2xl border p-4 sm:p-5'
+                    : 'bg-card flex min-w-0 flex-col rounded-2xl border p-4 sm:p-5'
                 }
               >
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="bg-primary/10 text-primary flex size-11 items-center justify-center rounded-xl">
+                <div className="flex items-start gap-3">
+                  <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl">
                     <BookOpen className="size-5" />
                   </span>
-                  {current && (
-                    <span className="text-primary flex items-center gap-1 text-xs font-medium">
-                      <Check className="size-4" />
-                      正在学习
-                    </span>
-                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="text-base font-semibold break-words sm:text-lg">
+                        {book.name}
+                      </h2>
+                      {current && (
+                        <span className="text-primary flex shrink-0 items-center gap-1 text-xs font-medium">
+                          <Check className="size-4" />
+                          正在学习
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                      {book.description || '从熟悉的词开始，逐步拓展词汇。'}
+                    </p>
+                    <p className="text-muted-foreground mt-1 text-xs">
+                      {book.total_words.toLocaleString()} 个单词
+                    </p>
+                  </div>
                 </div>
-                <h2 className="text-lg font-semibold break-words">{book.name}</h2>
-                <p className="text-muted-foreground mt-2 flex-1 text-sm leading-relaxed">
-                  {book.description || '从熟悉的词开始，逐步拓展词汇。'}
-                </p>
-                <p className="text-muted-foreground mt-4 text-xs">
-                  {book.total_words.toLocaleString()} 个单词
-                </p>
-                <div className="mt-4 grid grid-cols-2 gap-2 border-t pt-4">
+                <div className="mt-4 grid grid-cols-2 gap-2 border-t pt-3 sm:pt-4">
                   <Button asChild variant="outline">
                     <Link href={`/word/books/${book.id}`}>浏览单词</Link>
                   </Button>

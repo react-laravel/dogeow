@@ -70,7 +70,7 @@ export function StudyHeader({
         aria-valuenow={completed}
         aria-valuemin={0}
         aria-valuemax={total}
-        className="bg-muted h-1.5 overflow-hidden rounded-full"
+        className="bg-primary/15 h-2 overflow-hidden rounded-full"
       >
         <div
           className="bg-primary h-full rounded-full transition-[width] duration-300"
@@ -78,5 +78,15 @@ export function StudyHeader({
         />
       </div>
     </div>
+  )
+}
+
+/** 「记不住」的单词会放回队尾，提示还要再过几个 */
+export function RetryNotice({ count }: { count: number }) {
+  if (count === 0) return null
+  return (
+    <p role="status" className="text-muted-foreground -mt-2 mb-4 text-xs">
+      {count} 个没记住的单词已放回队尾，稍后会再出现
+    </p>
   )
 }

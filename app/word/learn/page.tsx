@@ -13,7 +13,8 @@ import { mutate as mutateCache } from 'swr'
 import { CheckCircle2, BookX } from 'lucide-react'
 import Link from 'next/link'
 import { PageContainer } from '@/components/layout'
-import { StudyHeader } from '../components/WordPageHeader'
+import { RetryNotice, StudyHeader } from '../components/WordPageHeader'
+import { waitForPendingMarks } from '../utils/pendingMarks'
 import { getWordStudyPlanKey, normalizeWordsResponse, type Word } from '../types'
 
 export default function LearnPage() {
@@ -45,6 +46,8 @@ export default function LearnPage() {
   const [isCompleting, setIsCompleting] = useState(false)
   const [hasConfirmedContinue, setHasConfirmedContinue] = useState(false)
   const [cardNonce, setCardNonce] = useState(0)
+  // 本轮「记不住」后放回队尾、尚未记住的单词
+  const [retryIds, setRetryIds] = useState<Set<number>>(() => new Set())
   const requestIdRef = useRef(0)
   const initialPlanRef = useRef<string | null>(null)
   const [group, setGroup] = useState<{
@@ -79,6 +82,7 @@ export default function LearnPage() {
         const freshWords = normalizeWordsResponse(response)
         if (start) {
           reset()
+          setRetryIds(new Set())
           if (freshWords.length > 0) {
             setCurrentWords(freshWords)
             startStudy('learning', planKey)
@@ -135,6 +139,8 @@ export default function LearnPage() {
     setCompletionError(false)
     setIsCompleting(true)
     try {
+      // 打卡会统计当天已标记的单词，先等后台标记请求完成
+      await waitForPendingMarks()
       await checkIn()
       setLearningStatus('completed')
       void mutateCache('/word/stats')
@@ -151,6 +157,14 @@ export default function LearnPage() {
 
   const handleWordResult = (remembered: boolean) => {
     setCardNonce(n => n + 1)
+    const wordId = getCurrentWord()?.id
+    if (wordId !== undefined)
+      setRetryIds(ids => {
+        const next = new Set(ids)
+        if (remembered) next.delete(wordId)
+        else next.add(wordId)
+        return next
+      })
     const isSessionComplete = resolveCurrentWord(remembered)
     if (isSessionComplete) {
       void handleComplete()
@@ -341,11 +355,7 @@ export default function LearnPage() {
         completed={completedInSession}
         total={progressTotal}
       />
-      <p className="text-muted-foreground mb-4 text-xs leading-relaxed">
-        计划新词 {settings?.daily_new_words} 个，最多复习{' '}
-        {(settings?.daily_new_words ?? 0) * (settings?.review_multiplier ?? 0)}{' '}
-        个。复习仅安排到期单词，数量不足时以实际可学内容为准。
-      </p>
+      <RetryNotice count={retryIds.size} />
       {currentWord && (
         <div key={`card-wrapper-${currentWord.id}-${cardNonce}`} className="animate-card-enter">
           <WordCard

@@ -13,7 +13,8 @@ import { mutate as mutateCache } from 'swr'
 import { CheckCircle2, BookX, PartyPopper } from 'lucide-react'
 import Link from 'next/link'
 import { PageContainer } from '@/components/layout'
-import { StudyHeader } from '../components/WordPageHeader'
+import { RetryNotice, StudyHeader } from '../components/WordPageHeader'
+import { waitForPendingMarks } from '../utils/pendingMarks'
 import { normalizeWordsResponse } from '../types'
 
 export default function ReviewPage() {
@@ -41,6 +42,8 @@ export default function ReviewPage() {
   const [sessionKey, setSessionKey] = useState(0)
   const [isContinuing, setIsContinuing] = useState(false)
   const [cardNonce, setCardNonce] = useState(0)
+  // 本轮「记不住」后放回队尾、尚未记住的单词
+  const [retryIds, setRetryIds] = useState<Set<number>>(() => new Set())
 
   const isLoading = settingsLoading || wordsLoading || dailyWordsLoading
   const hasSelectedBook = !!settings?.current_book_id
@@ -84,6 +87,8 @@ export default function ReviewPage() {
     setCompletionError(false)
     setIsCompleting(true)
     try {
+      // 打卡会统计当天已标记的单词，先等后台标记请求完成
+      await waitForPendingMarks()
       await checkIn()
       setLearningStatus('completed')
       void mutateCache('/word/stats')
@@ -100,6 +105,14 @@ export default function ReviewPage() {
 
   const handleWordResult = (remembered: boolean) => {
     setCardNonce(n => n + 1)
+    const wordId = getCurrentWord()?.id
+    if (wordId !== undefined)
+      setRetryIds(ids => {
+        const next = new Set(ids)
+        if (remembered) next.delete(wordId)
+        else next.add(wordId)
+        return next
+      })
     const isSessionComplete = resolveCurrentWord(remembered)
     if (isSessionComplete) {
       void handleComplete()
@@ -109,6 +122,7 @@ export default function ReviewPage() {
   const handleContinue = async () => {
     setIsContinuing(true)
     reset()
+    setRetryIds(new Set())
     setSessionKey(key => key + 1)
     try {
       const nextWords = await mutate()
@@ -277,6 +291,7 @@ export default function ReviewPage() {
         total={progressTotal}
         backHref="/word"
       />
+      <RetryNotice count={retryIds.size} />
       {currentWord && (
         <WordCard
           key={`${currentWord.id}-${sessionKey}-${cardNonce}`}

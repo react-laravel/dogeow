@@ -111,3 +111,46 @@ it('uses real SWR hooks to apply saved quantities and advance after all words ar
   expect(useWordStore.getState().initialStudyCount).toBe(10)
   expect(useWordStore.getState().currentWords.every(word => !learned.has(word.id))).toBe(true)
 })
+
+it('requeues forgotten words with a notice and checks in only after marks are saved', async () => {
+  setting = { ...initialSetting, daily_new_words: 2 }
+  const calls: string[] = []
+  let releaseMark!: () => void
+  api.post.mockImplementation(async (url: string) => {
+    calls.push(url)
+    if (url === '/word/mark/2') await new Promise<void>(done => (releaseMark = done))
+    return { message: 'ok' }
+  })
+  render(
+    <SWRConfig
+      value={{
+        provider: () => new Map(),
+        dedupingInterval: 0,
+        shouldRetryOnError: false,
+        revalidateOnFocus: false,
+      }}
+    >
+      <LearnPage />
+    </SWRConfig>
+  )
+
+  expect(await screen.findByRole('heading', { name: 'word-1' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '查看释义' }))
+  fireEvent.click(screen.getByRole('button', { name: '记不住' }))
+  expect(await screen.findByText('1 个没记住的单词已放回队尾，稍后会再出现')).toBeInTheDocument()
+
+  expect(await screen.findByRole('heading', { name: 'word-2' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '查看释义' }))
+  fireEvent.click(screen.getByRole('button', { name: '记住了' }))
+
+  expect(await screen.findByRole('heading', { name: 'word-1' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '查看释义' }))
+  fireEvent.click(screen.getByRole('button', { name: '记住了' }))
+  expect(screen.queryByText(/没记住的单词已放回队尾/)).not.toBeInTheDocument()
+
+  await waitFor(() => expect(calls).toContain('/word/mark/1'))
+  expect(calls).not.toContain('/word/check-in')
+  await act(async () => releaseMark())
+  await waitFor(() => expect(calls.at(-1)).toBe('/word/check-in'))
+  expect(await screen.findByText('学习完成！')).toBeInTheDocument()
+})

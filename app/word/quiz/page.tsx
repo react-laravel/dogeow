@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Brain, CircleHelp, Gauge, RefreshCcw } from 'lucide-react'
 import { toast } from 'sonner'
@@ -74,8 +74,9 @@ function parseBookWordsResponse(response: unknown): BookWordsResponse {
 const QUIZ_FETCH_PER_PAGE = 200
 const QUIZ_RECENT_SIZE = 20
 const UNKNOWN_SUBMISSION_ID = '__unknown__'
-/** Overall budget for loading the quiz corpus (many paginated requests). */
+/** Budget for loading the first page of every book before the first question. */
 const QUIZ_LOAD_TIMEOUT_MS = 20_000
+const QUIZ_BACKGROUND_CONCURRENCY = 3
 
 function getOptionClasses(submitted: boolean, isSelected: boolean, isCorrect: boolean): string {
   if (!submitted) {
@@ -95,41 +96,70 @@ function getOptionClasses(submitted: boolean, isSelected: boolean, isCorrect: bo
   return 'border-border opacity-60'
 }
 
-async function fetchAllSystemQuizWords(signal?: AbortSignal): Promise<EligibleQuizWord[]> {
-  const booksResponse = await get<unknown>('/word/books')
+type QuizPageRequest = { bookId: number; page: number }
+
+type InitialQuizCorpus = {
+  words: Word[]
+  /** 系统词库总词数（来自分页 meta），用于本地估算词汇量 */
+  total: number
+  remaining: QuizPageRequest[]
+}
+
+function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) {
     throw new DOMException('Aborted', 'AbortError')
   }
+}
+
+async function fetchQuizPage({ bookId, page }: QuizPageRequest): Promise<BookWordsResponse> {
+  const response = await get<unknown>(
+    `/word/books/${bookId}/words?page=${page}&per_page=${QUIZ_FETCH_PER_PAGE}&filter=all`
+  )
+  return parseBookWordsResponse(response)
+}
+
+/** 并行拉取每本词书的第一页即可出题，其余分页在后台继续加载 */
+async function fetchInitialQuizCorpus(signal?: AbortSignal): Promise<InitialQuizCorpus> {
+  const booksResponse = await get<unknown>('/word/books')
+  throwIfAborted(signal)
 
   const books = parseBooksResponse(booksResponse)
+  const firstPages = await Promise.all(
+    books.map(book => fetchQuizPage({ bookId: book.id, page: 1 }))
+  )
+  throwIfAborted(signal)
 
-  if (!books.length) {
-    return []
-  }
+  const remaining: QuizPageRequest[] = []
+  let total = 0
+  firstPages.forEach((response, index) => {
+    total += response.meta?.total ?? response.data.length
+    for (let page = 2; page <= (response.meta?.last_page ?? 1); page += 1) {
+      remaining.push({ bookId: books[index].id, page })
+    }
+  })
 
-  const collectedWords: Word[] = []
+  return { words: firstPages.flatMap(response => response.data), total, remaining }
+}
 
-  for (const book of books) {
-    let currentPage = 1
-    let lastPage = 1
-
-    while (currentPage <= lastPage) {
-      if (signal?.aborted) {
-        throw new DOMException('Aborted', 'AbortError')
+async function fetchRemainingQuizWords(
+  requests: QuizPageRequest[],
+  signal: AbortSignal,
+  onBatch: (words: Word[]) => void
+): Promise<void> {
+  const queue = [...requests]
+  const worker = async () => {
+    while (queue.length > 0 && !signal.aborted) {
+      const request = queue.shift()
+      if (!request) return
+      try {
+        const response = await fetchQuizPage(request)
+        if (!signal.aborted) onBatch(response.data)
+      } catch {
+        // 后台补充词库失败不影响已开始的测验
       }
-
-      const response = await get<unknown>(
-        `/word/books/${book.id}/words?page=${currentPage}&per_page=${QUIZ_FETCH_PER_PAGE}&filter=all`
-      )
-      const parsedResponse = parseBookWordsResponse(response)
-
-      collectedWords.push(...parsedResponse.data)
-      lastPage = parsedResponse.meta?.last_page ?? currentPage
-      currentPage += 1
     }
   }
-
-  return getQuizEligibleWords(collectedWords)
+  await Promise.all(Array.from({ length: QUIZ_BACKGROUND_CONCURRENCY }, worker))
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, signal: AbortController): Promise<T> {
@@ -164,6 +194,7 @@ export default function WordQuizPage() {
   const [recentWordIds, setRecentWordIds] = useState<number[]>([])
   const [submittedAnswers, setSubmittedAnswers] = useState<QuizEstimateAnswer[]>([])
   const [vocabularyEstimate, setVocabularyEstimate] = useState(0)
+  const [corpusSize, setCorpusSize] = useState(0)
 
   const accuracy =
     answeredCount > 0 ? Math.round((correctCount / Math.max(1, answeredCount)) * 100) : 0
@@ -175,7 +206,13 @@ export default function WordQuizPage() {
     return nextQuestion
   }, [])
 
+  const loadAbortRef = useRef<AbortController | null>(null)
+
   const loadQuiz = useCallback(async () => {
+    loadAbortRef.current?.abort()
+    const abortController = new AbortController()
+    loadAbortRef.current = abortController
+
     setIsQuizLoading(true)
     setLoadError(null)
     setAnsweredCount(0)
@@ -185,15 +222,16 @@ export default function WordQuizPage() {
     setVocabularyEstimate(0)
     setCurrentQuestion(null)
 
-    const abortController = new AbortController()
-
     try {
-      const words = await withTimeout(
-        fetchAllSystemQuizWords(abortController.signal),
+      const corpus = await withTimeout(
+        fetchInitialQuizCorpus(abortController.signal),
         QUIZ_LOAD_TIMEOUT_MS,
         abortController
       )
+      const collectedWords = [...corpus.words]
+      const words = getQuizEligibleWords(collectedWords)
       setQuizWords(words)
+      setCorpusSize(corpus.total)
 
       if (words.length < 4) {
         setCurrentQuestion(null)
@@ -210,7 +248,14 @@ export default function WordQuizPage() {
       }
 
       setCurrentQuestion(nextQuestion)
+
+      // 后台补全词库，让后续题目覆盖更多单词
+      void fetchRemainingQuizWords(corpus.remaining, abortController.signal, batch => {
+        collectedWords.push(...batch)
+        setQuizWords(getQuizEligibleWords(collectedWords))
+      })
     } catch (error) {
+      if (abortController !== loadAbortRef.current) return
       if (error instanceof DOMException && error.name === 'AbortError') {
         setQuizWords([])
         setCurrentQuestion(null)
@@ -222,9 +267,11 @@ export default function WordQuizPage() {
       setCurrentQuestion(null)
       setLoadError(error instanceof Error ? error.message : '加载测验失败')
     } finally {
-      setIsQuizLoading(false)
+      if (abortController === loadAbortRef.current) setIsQuizLoading(false)
     }
   }, [])
+
+  useEffect(() => () => loadAbortRef.current?.abort(), [])
 
   useEffect(() => {
     void loadQuiz()
@@ -263,7 +310,7 @@ export default function WordQuizPage() {
           estimateVocabularySize(
             estimateResponse.correct_count ?? nextAnswers.filter(answer => answer.correct).length,
             estimateResponse.tested_count ?? nextAnswers.length,
-            quizWords.length
+            Math.max(corpusSize, quizWords.length)
           )
         )
       }
@@ -292,6 +339,41 @@ export default function WordQuizPage() {
     setRecentWordIds(nextRecentWordIds)
     applyNextQuestion(quizWords, nextRecentWordIds)
   }
+
+  // 键盘操作：1-4 / A-D 选择选项，回车提交或进入下一题
+  const handleQuizKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!currentQuestion || isSubmittingAnswer) return
+    if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey)
+      return
+    const target = event.target
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    )
+      return
+
+    if (event.key === 'Enter') {
+      if (target instanceof HTMLElement && target.closest('button,a')) return
+      event.preventDefault()
+      if (submittedOptionId) handleNext()
+      else void submitAnswer(selectedOptionId)
+      return
+    }
+
+    if (submittedOptionId) return
+    const key = event.key.toLowerCase()
+    const index = /^[1-9]$/.test(key) ? Number(key) - 1 : 'abcdefghi'.indexOf(key)
+    const option = index >= 0 ? currentQuestion.options[index] : undefined
+    if (option) {
+      event.preventDefault()
+      setSelectedOptionId(option.id)
+    }
+  })
+
+  useEffect(() => {
+    window.addEventListener('keydown', handleQuizKeyDown)
+    return () => window.removeEventListener('keydown', handleQuizKeyDown)
+  }, [])
 
   if (isQuizLoading) {
     return (
@@ -423,7 +505,10 @@ export default function WordQuizPage() {
               </div>
               <div>
                 <p className="text-sm font-medium">这个单词最接近哪个释义？</p>
-                <p className="text-muted-foreground text-xs">第 {answeredCount + 1} 题</p>
+                <p className="text-muted-foreground text-xs">
+                  第 {answeredCount + 1} 题
+                  <span className="hidden pointer-fine:inline"> · 按 1-4 选择，回车确认</span>
+                </p>
               </div>
             </div>
 
