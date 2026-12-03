@@ -3,6 +3,7 @@ import {
   updateCategoryInList,
   removeCategoryFromList,
   addCategoryToList,
+  applyCategoryOrder,
 } from '../utils/categoryHelpers'
 import type { NavCategory } from '@/app/nav/types'
 
@@ -88,6 +89,30 @@ describe('categoryHelpers', () => {
       const result = addCategoryToList([], newCat)
       expect(result).toHaveLength(1)
       expect(result[0]).toEqual(newCat)
+    })
+  })
+
+  describe('applyCategoryOrder', () => {
+    it('sorts by the given ids and rewrites sort_order sequentially', () => {
+      const categories = [
+        makeCategory({ id: 1, sort_order: 5 }),
+        makeCategory({ id: 2, sort_order: 6 }),
+        makeCategory({ id: 3, sort_order: 7 }),
+      ]
+      const result = applyCategoryOrder(categories, [3, 1, 2])
+      expect(result.map(c => [c.id, c.sort_order])).toEqual([
+        [3, 0],
+        [1, 1],
+        [2, 2],
+      ])
+    })
+
+    it('keeps categories missing from the order at the end', () => {
+      const categories = [
+        makeCategory({ id: 1, sort_order: 0 }),
+        makeCategory({ id: 2, sort_order: 1 }),
+      ]
+      expect(applyCategoryOrder(categories, [2]).map(c => c.id)).toEqual([2, 1])
     })
   })
 })

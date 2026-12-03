@@ -7,6 +7,7 @@ import {
   updateCategoryInList,
   removeCategoryFromList,
   addCategoryToList,
+  applyCategoryOrder,
 } from './utils/categoryHelpers'
 import {
   updateItemInList,
@@ -30,7 +31,8 @@ interface NavStore {
   // 获取数据
   fetchCategories: (filterName?: string) => Promise<NavCategory[]>
   fetchAllCategories: () => Promise<NavCategory[]>
-  fetchItems: (categoryId?: number) => Promise<NavItem[]>
+  fetchItems: (categoryId?: number, showAll?: boolean) => Promise<NavItem[]>
+  fetchItem: (id: number) => Promise<NavItem>
   applySampleData: () => void
 
   // 搜索
@@ -41,6 +43,7 @@ interface NavStore {
   createCategory: (category: Partial<NavCategory>) => Promise<NavCategory>
   updateCategory: (id: number, category: Partial<NavCategory>) => Promise<NavCategory>
   deleteCategory: (id: number) => Promise<void>
+  reorderCategories: (orderedIds: number[]) => Promise<void>
 
   // 导航项管理
   createItem: (item: Partial<NavItem>) => Promise<NavItem>
@@ -107,7 +110,7 @@ export const useNavStore = create<NavStore>((set, get) => ({
   },
 
   // 获取导航项
-  fetchItems: async (categoryId?: number) => {
+  fetchItems: async (categoryId?: number, showAll = false) => {
     try {
       if (get().isSampleData) {
         const { items: allItems } = get()
@@ -118,7 +121,7 @@ export const useNavStore = create<NavStore>((set, get) => ({
         return filtered
       }
       set({ loading: true, error: null })
-      const items = await navApi.getItems(categoryId)
+      const items = await navApi.getItems(categoryId, showAll)
       set({ items, loading: false })
       return items
     } catch (error) {
@@ -126,6 +129,13 @@ export const useNavStore = create<NavStore>((set, get) => ({
       set({ loading: false, error: errorMessage })
       throw error
     }
+  },
+
+  // 获取单个导航项（优先使用已加载的数据）
+  fetchItem: async (id: number) => {
+    const cached = get().items.find(item => item.id === id)
+    if (cached) return cached
+    return await navApi.getItem(id)
   },
 
   // 填充示例导航与分类（仅在无数据时）
@@ -188,6 +198,39 @@ export const useNavStore = create<NavStore>((set, get) => ({
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '删除导航分类失败'
       set({ error: errorMessage })
+      throw error
+    }
+  },
+
+  // 拖拽排序分类：乐观更新本地顺序，仅提交 sort_order 变化的分类，失败时回滚
+  reorderCategories: async (orderedIds: number[]) => {
+    const { allCategories, categories } = get()
+    const ordered = applyCategoryOrder(allCategories, orderedIds)
+    const changed = ordered.filter(category => {
+      const previous = allCategories.find(c => c.id === category.id)
+      return previous?.sort_order !== category.sort_order
+    })
+    if (changed.length === 0) return
+
+    set({
+      allCategories: ordered,
+      categories: applyCategoryOrder(categories, orderedIds),
+    })
+
+    if (get().isSampleData) return
+
+    try {
+      await Promise.all(
+        changed.map(category =>
+          navApi.updateCategory(category.id, {
+            name: category.name,
+            sort_order: category.sort_order,
+          })
+        )
+      )
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '保存分类排序失败'
+      set({ allCategories, categories, error: errorMessage })
       throw error
     }
   },

@@ -12,6 +12,7 @@ const mockDeleteCategory = vi.fn()
 const mockCreateItem = vi.fn()
 const mockUpdateItem = vi.fn()
 const mockDeleteItem = vi.fn()
+const mockGetItem = vi.fn()
 
 vi.mock('@/app/nav/services/api', () => ({
   getCategories: (...args: unknown[]) => mockGetCategories(...args),
@@ -24,6 +25,7 @@ vi.mock('@/app/nav/services/api', () => ({
   createItem: (...args: unknown[]) => mockCreateItem(...args),
   updateItem: (...args: unknown[]) => mockUpdateItem(...args),
   deleteItem: (...args: unknown[]) => mockDeleteItem(...args),
+  getItem: (...args: unknown[]) => mockGetItem(...args),
 }))
 
 const makeCategory = (overrides: Partial<NavCategory> = {}): NavCategory => ({
@@ -198,7 +200,7 @@ describe('navStore', () => {
 
       const result = await useNavStore.getState().fetchItems()
 
-      expect(mockGetItems).toHaveBeenCalledWith(undefined)
+      expect(mockGetItems).toHaveBeenCalledWith(undefined, false)
       expect(useNavStore.getState().items).toEqual(items)
       expect(result).toEqual(items)
     })
@@ -209,7 +211,7 @@ describe('navStore', () => {
 
       await useNavStore.getState().fetchItems(1)
 
-      expect(mockGetItems).toHaveBeenCalledWith(1)
+      expect(mockGetItems).toHaveBeenCalledWith(1, false)
     })
 
     it('should filter sample items by category', async () => {
@@ -477,6 +479,92 @@ describe('navStore', () => {
 
       // Should not throw - error is caught
       await expect(useNavStore.getState().recordClick(1)).resolves.toBeUndefined()
+    })
+  })
+
+  describe('fetchItems showAll', () => {
+    it('passes showAll to the api for admins', async () => {
+      mockGetItems.mockResolvedValue([])
+      await useNavStore.getState().fetchItems(undefined, true)
+      expect(mockGetItems).toHaveBeenCalledWith(undefined, true)
+    })
+  })
+
+  describe('fetchItem', () => {
+    it('returns the cached item without calling the api', async () => {
+      const item = makeItem({ id: 5 })
+      useNavStore.setState({ items: [item] })
+      await expect(useNavStore.getState().fetchItem(5)).resolves.toEqual(item)
+      expect(mockGetItem).not.toHaveBeenCalled()
+    })
+
+    it('fetches hidden / uncached items by id', async () => {
+      const item = makeItem({ id: 7, is_visible: false })
+      mockGetItem.mockResolvedValue(item)
+      await expect(useNavStore.getState().fetchItem(7)).resolves.toEqual(item)
+      expect(mockGetItem).toHaveBeenCalledWith(7)
+    })
+  })
+
+  describe('reorderCategories', () => {
+    const seed = () => {
+      const cats = [
+        makeCategory({ id: 1, name: 'A', sort_order: 0 }),
+        makeCategory({ id: 2, name: 'B', sort_order: 1 }),
+        makeCategory({ id: 3, name: 'C', sort_order: 2 }),
+      ]
+      useNavStore.setState({ allCategories: cats, categories: cats })
+    }
+
+    it('reorders optimistically and only saves changed categories', async () => {
+      seed()
+      mockUpdateCategory.mockResolvedValue({})
+      await useNavStore.getState().reorderCategories([1, 3, 2])
+
+      const { allCategories, categories } = useNavStore.getState()
+      expect(allCategories.map(c => c.id)).toEqual([1, 3, 2])
+      expect(categories.map(c => c.id)).toEqual([1, 3, 2])
+      expect(mockUpdateCategory).toHaveBeenCalledTimes(2)
+      expect(mockUpdateCategory).toHaveBeenCalledWith(3, { name: 'C', sort_order: 1 })
+      expect(mockUpdateCategory).toHaveBeenCalledWith(2, { name: 'B', sort_order: 2 })
+    })
+
+    it('does nothing when order is unchanged', async () => {
+      seed()
+      await useNavStore.getState().reorderCategories([1, 2, 3])
+      expect(mockUpdateCategory).not.toHaveBeenCalled()
+    })
+
+    it('rolls back when saving fails', async () => {
+      seed()
+      mockUpdateCategory.mockRejectedValue(new Error('boom'))
+      await expect(useNavStore.getState().reorderCategories([3, 2, 1])).rejects.toThrow('boom')
+      expect(useNavStore.getState().allCategories.map(c => c.id)).toEqual([1, 2, 3])
+      expect(useNavStore.getState().error).toBe('boom')
+    })
+
+    it('does not call the api for sample data', async () => {
+      seed()
+      useNavStore.setState({ isSampleData: true })
+      await useNavStore.getState().reorderCategories([2, 1, 3])
+      expect(useNavStore.getState().allCategories.map(c => c.id)).toEqual([2, 1, 3])
+      expect(mockUpdateCategory).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('updateCategory keeps loaded items', () => {
+    it('merges the response into the existing category', async () => {
+      const item = makeItem()
+      useNavStore.setState({
+        categories: [makeCategory({ id: 1, items: [item], items_count: 1 })],
+        allCategories: [makeCategory({ id: 1, items_count: 1 })],
+      })
+      mockUpdateCategory.mockResolvedValue({ id: 1, name: 'Renamed' })
+      await useNavStore.getState().updateCategory(1, { name: 'Renamed' })
+      const state = useNavStore.getState()
+      expect(state.categories[0].name).toBe('Renamed')
+      expect(state.categories[0].items).toEqual([item])
+      expect(state.allCategories[0].items_count).toBe(1)
     })
   })
 })

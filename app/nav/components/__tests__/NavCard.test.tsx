@@ -8,7 +8,6 @@ import { NavCard } from '../NavCard'
 vi.mock('next/image', () => ({
   __esModule: true,
   default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
-    // eslint-disable-next-line @next/next/no-img-element
     return <img {...props} alt={props.alt || ''} />
   },
 }))
@@ -57,8 +56,9 @@ describe('NavCard', () => {
   })
 
   it('should render item URL when no description', () => {
-    render(<NavCard item={makeItem({ description: null })} />)
-    expect(screen.getByText('https://example.com')).toBeInTheDocument()
+    render(<NavCard item={makeItem({ description: null, url: 'https://example.com/' })} />)
+    // 去掉协议与末尾斜杠，更易读
+    expect(screen.getByText('example.com')).toBeInTheDocument()
   })
 
   it('should render link with correct href', () => {
@@ -116,5 +116,27 @@ describe('NavCard', () => {
   it('should render item name with icon', () => {
     const { container } = render(<NavCard item={makeItem({ icon: '/icon.png' })} />)
     expect(screen.getByText('Test Item')).toBeInTheDocument()
+  })
+
+  it('does not prevent the default navigation so popups are not blocked', () => {
+    mockRecordClick.mockResolvedValue(undefined)
+    render(<NavCard item={makeItem({ is_new_window: true })} />)
+    const link = screen.getByRole('link')
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(mockRecordClick).toHaveBeenCalledWith(1)
+  })
+
+  it('hides management actions unless canManage is set', () => {
+    const { rerender } = render(<NavCard item={makeItem({ name: 'Site' })} />)
+    expect(screen.queryByRole('button', { name: 'Site 的更多操作' })).toBeNull()
+    rerender(<NavCard item={makeItem({ name: 'Site' })} canManage />)
+    expect(screen.getByRole('button', { name: 'Site 的更多操作' })).toBeInTheDocument()
+  })
+
+  it('does not crash when highlighting regex special characters', () => {
+    render(<NavCard item={makeItem({ name: 'C++ Reference' })} highlight="c++" />)
+    expect(screen.getByText('C++').tagName).toBe('MARK')
   })
 })

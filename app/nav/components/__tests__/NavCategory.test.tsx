@@ -91,7 +91,8 @@ describe('NavCategory', () => {
       items: [makeItem()],
     })
     const { container } = render(<NavCategory category={category} />)
-    const images = container.querySelectorAll('img')
+    // 导航项自身的站点图标不算分类图标
+    const images = container.querySelectorAll('img[alt$="图标"]')
     expect(images.length).toBe(0)
   })
 

@@ -1,223 +1,211 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { Loader2, Plus } from 'lucide-react'
 import { useNavStore } from '@/app/nav/stores/navStore'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PageContainer, PageHeader } from '@/components/layout'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { Trash2, Check, X } from 'lucide-react'
 import { NavCategory } from '@/app/nav/types'
 import { useRouter } from 'next/navigation'
 import { DeleteConfirmationDialog } from '@/components/ui/DeleteConfirmationDialog'
-import CategorySpeedDial from './components/CategorySpeedDial'
+import { SortableCategoryRow } from './components/SortableCategoryRow'
 
 export default function CategoryManager() {
   const router = useRouter()
-  const { categories, fetchCategories, updateCategory, deleteCategory } = useNavStore()
+  const { allCategories, fetchAllCategories, createCategory, updateCategory, deleteCategory } =
+    useNavStore()
+  const reorderCategories = useNavStore(state => state.reorderCategories)
 
-  const [loading, setLoading] = useState(false)
-  const [inlineEditingId, setInlineEditingId] = useState<number | null>(null)
-  const [inlineEditingName, setInlineEditingName] = useState('')
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [categoryToDelete, setCategoryToDelete] = useState<number | null>(null)
-  const inlineInputRef = useRef<HTMLInputElement>(null)
+  const [initialLoading, setInitialLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [categoryToDelete, setCategoryToDelete] = useState<NavCategory | null>(null)
+  const newInputRef = useRef<HTMLInputElement>(null)
 
-  // 加载分类数据
+  const sensors = useSensors(
+    // 拖动手柄已禁用触摸滚动，移动端无需长按即可拖动
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+
+  // 加载全部分类（含隐藏分类与站点数量）
   useEffect(() => {
-    fetchCategories()
-  }, [fetchCategories])
+    fetchAllCategories()
+      .catch(() => toast.error('加载分类失败'))
+      .finally(() => setInitialLoading(false))
+  }, [fetchAllCategories])
 
-  useEffect(() => {
-    if (inlineEditingId && inlineInputRef.current) {
-      inlineInputRef.current.focus()
-    }
-  }, [inlineEditingId])
-
-  const handleInlineEdit = (category: NavCategory) => {
-    setInlineEditingId(category.id)
-    setInlineEditingName(category.name)
-  }
-
-  const saveInlineEdit = async () => {
-    if (!inlineEditingId || !inlineEditingName.trim()) {
-      toast.error('分类名称不能为空')
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const name = newName.trim()
+    if (!name) {
+      newInputRef.current?.focus()
       return
     }
-
-    setLoading(true)
+    setCreating(true)
     try {
-      const categoryToUpdate = categories.find(c => c.id === inlineEditingId)
-      if (categoryToUpdate) {
-        await updateCategory(inlineEditingId, {
-          name: inlineEditingName,
-          description: categoryToUpdate.description,
-          is_visible: categoryToUpdate.is_visible,
-          sort_order: categoryToUpdate.sort_order,
-        })
-        toast.success('分类更新成功')
-      }
+      await createCategory({ name, is_visible: true, sort_order: allCategories.length })
+      setNewName('')
+      toast.success(`已添加分类“${name}”`)
+      newInputRef.current?.focus()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '发生错误，请重试')
     } finally {
-      setLoading(false)
-      setInlineEditingId(null)
-      setInlineEditingName('')
+      setCreating(false)
     }
   }
 
-  const cancelInlineEdit = () => {
-    setInlineEditingId(null)
-    setInlineEditingName('')
+  const handleRename = async (category: NavCategory, name: string) => {
+    setBusy(true)
+    try {
+      await updateCategory(category.id, { name })
+      toast.success('分类已重命名')
+      return true
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '发生错误，请重试')
+      return false
+    } finally {
+      setBusy(false)
+    }
   }
 
-  // 删除分类
+  const handleToggleVisible = async (category: NavCategory, visible: boolean) => {
+    setBusy(true)
+    try {
+      await updateCategory(category.id, { name: category.name, is_visible: visible })
+      toast.success(visible ? '分类已显示' : '分类已隐藏')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '发生错误，请重试')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const handleDeleteCategory = async () => {
     if (!categoryToDelete) return
-
-    setLoading(true)
+    setBusy(true)
     try {
-      await deleteCategory(categoryToDelete)
-
+      await deleteCategory(categoryToDelete.id)
       toast.success('分类删除成功')
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '发生错误，请重试')
     } finally {
-      setLoading(false)
-      setDeleteDialogOpen(false)
+      setBusy(false)
       setCategoryToDelete(null)
     }
   }
 
-  // 确认删除
-  const confirmDelete = (id: number) => {
-    setCategoryToDelete(id)
-    setDeleteDialogOpen(true)
-  }
-
-  // 处理分类添加后的刷新
-  const handleCategoryAdded = () => {
-    fetchCategories()
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const ids = allCategories.map(c => c.id)
+    const from = ids.indexOf(Number(active.id))
+    const to = ids.indexOf(Number(over.id))
+    if (from < 0 || to < 0) return
+    try {
+      await reorderCategories(arrayMove(ids, from, to))
+    } catch {
+      toast.error('保存排序失败，已恢复原顺序')
+    }
   }
 
   return (
     <PageContainer>
       <PageHeader
         title="导航分类管理"
-        description="支持行内重命名、删除分类与快速新增。"
+        description="拖动左侧手柄调整顺序，点击名称重命名。"
         showBackButton
         onBackClick={() => router.push('/nav')}
       />
 
-      <div className="py-2 pb-24">
-        <Card>
-          <CardContent>
-            {categories.length === 0 ? (
-              <div className="text-muted-foreground py-8 text-center">
-                暂无分类，请添加您的第一个分类
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-full">分类名称</TableHead>
-                    <TableHead className="text-center">项目数量</TableHead>
-                    <TableHead className="w-[50px]">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {categories.map(category => (
-                    <TableRow key={category.id}>
-                      <TableCell>
-                        {inlineEditingId === category.id ? (
-                          <div className="flex items-center gap-2">
-                            <Input
-                              ref={inlineInputRef}
-                              value={inlineEditingName}
-                              onChange={e => setInlineEditingName(e.target.value)}
-                              className="h-8"
-                              onKeyDown={e => {
-                                if (e.key === 'Enter') {
-                                  saveInlineEdit()
-                                } else if (e.key === 'Escape') {
-                                  cancelInlineEdit()
-                                }
-                              }}
-                            />
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={saveInlineEdit}
-                              disabled={loading}
-                            >
-                              <Check className="h-4 w-4 text-green-500" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={cancelInlineEdit}
-                              disabled={loading}
-                            >
-                              <X className="h-4 w-4 text-red-500" />
-                            </Button>
-                          </div>
-                        ) : (
-                          <div>
-                            <div
-                              className="cursor-pointer font-medium hover:underline"
-                              onClick={() => handleInlineEdit(category)}
-                            >
-                              {category.name}
-                            </div>
-                            {category.description && (
-                              <div className="text-muted-foreground mt-1 text-sm">
-                                {category.description}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center">{category.items_count ?? 0}</TableCell>
-                      <TableCell>
-                        <div className="flex space-x-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => confirmDelete(category.id)}
-                            disabled={loading}
-                          >
-                            <Trash2 className="text-destructive h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
+      <div className="mx-auto max-w-2xl space-y-3 py-2">
+        <form onSubmit={handleCreate} className="flex gap-2">
+          <Input
+            ref={newInputRef}
+            value={newName}
+            onChange={e => setNewName(e.target.value)}
+            placeholder="新分类名称，回车添加"
+            maxLength={50}
+            className="h-10"
+            aria-label="新分类名称"
+            enterKeyHint="done"
+          />
+          <Button type="submit" className="h-10 shrink-0 gap-1.5" disabled={creating}>
+            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            添加
+          </Button>
+        </form>
+
+        <Card className="overflow-hidden py-0">
+          {initialLoading && allCategories.length === 0 ? (
+            <div className="space-y-px" role="status" aria-label="加载中">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 border-b p-3 last:border-b-0">
+                  <Skeleton className="h-4 w-4" />
+                  <div className="flex-1 space-y-1.5">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-3 w-1/5" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : allCategories.length === 0 ? (
+            <div className="text-muted-foreground py-10 text-center text-sm">
+              暂无分类，在上方输入名称添加第一个分类
+            </div>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={event => void handleDragEnd(event)}
+            >
+              <SortableContext
+                items={allCategories.map(c => c.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <ul aria-label="导航分类列表">
+                  {allCategories.map(category => (
+                    <SortableCategoryRow
+                      key={category.id}
+                      category={category}
+                      busy={busy}
+                      onRename={handleRename}
+                      onToggleVisible={(c, v) => void handleToggleVisible(c, v)}
+                      onDelete={setCategoryToDelete}
+                    />
                   ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
+                </ul>
+              </SortableContext>
+            </DndContext>
+          )}
         </Card>
 
-        {/* SpeedDial 组件 */}
-        <CategorySpeedDial onCategoryAdded={handleCategoryAdded} />
-
-        {/* 删除确认对话框 */}
         <DeleteConfirmationDialog
-          open={deleteDialogOpen}
-          onOpenChange={setDeleteDialogOpen}
+          open={categoryToDelete !== null}
+          onOpenChange={open => {
+            if (!open) setCategoryToDelete(null)
+          }}
           onConfirm={handleDeleteCategory}
-          itemName={
-            categoryToDelete ? (categories.find(c => c.id === categoryToDelete)?.name ?? '') : ''
-          }
+          itemName={categoryToDelete?.name ?? ''}
         />
       </div>
     </PageContainer>
