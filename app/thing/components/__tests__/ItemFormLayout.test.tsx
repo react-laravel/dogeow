@@ -28,6 +28,7 @@ vi.mock('@/components/ui/pill-tabs', () => ({
 
 vi.mock('@/components/layout', () => ({
   PageContainer: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+  PageTitle: ({ children }: { children: React.ReactNode }) => <h1>{children}</h1>,
 }))
 
 describe('ItemFormLayout', () => {

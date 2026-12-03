@@ -218,6 +218,16 @@ describe('DialogContent', () => {
     expect(content).toHaveClass('custom-class')
   })
 
+  it('marks the content so festival skins can decorate it', () => {
+    render(
+      <DialogContent>
+        <DialogTitle>Title</DialogTitle>
+      </DialogContent>
+    )
+
+    expect(screen.getByTestId('dialog-content')).toHaveAttribute('data-slot', 'dialog-content')
+  })
+
   it('should render children correctly', () => {
     render(
       <DialogContent>

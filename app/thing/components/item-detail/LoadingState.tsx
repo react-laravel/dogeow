@@ -8,7 +8,7 @@ interface LoadingStateProps {
 
 export default function LoadingState({ onBack }: LoadingStateProps) {
   return (
-    <PageContainer className="py-2">
+    <PageContainer>
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center">
           <Button variant="outline" size="icon" onClick={onBack} className="mr-4">

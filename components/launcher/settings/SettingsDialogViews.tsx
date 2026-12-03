@@ -1,7 +1,8 @@
 'use client'
 
-import { ImageIcon, LayoutGrid } from 'lucide-react'
+import { CloudMoon, ImageIcon, LayoutGrid, Monitor, Moon, Sun } from 'lucide-react'
 import { BottomHourPicker } from '@/components/ui/bottom-hour-picker'
+import { OptionCard } from '@/components/ui/option-card'
 import { Switch } from '@/components/ui/switch'
 import { type AudioPlaybackMode } from '@/stores/musicStore'
 import { PROJECT_COVER_MODE_OPTIONS, type ProjectCoverMode } from '@/stores/projectCoverStore'
@@ -9,10 +10,10 @@ import type { SiteLayout } from '@/stores/layoutStore'
 import type { ThemeMode, RestPeriod } from '@/stores/themeStore'
 
 const THEME_MODE_OPTIONS = [
-  { mode: 'light' as const, label: '浅色' },
-  { mode: 'dark' as const, label: '深色' },
-  { mode: 'system' as const, label: '跟随系统' },
-  { mode: 'rest' as const, label: '休息时段' },
+  { mode: 'light' as const, label: '浅色', icon: <Sun /> },
+  { mode: 'dark' as const, label: '深色', icon: <Moon /> },
+  { mode: 'system' as const, label: '跟随系统', icon: <Monitor /> },
+  { mode: 'rest' as const, label: '休息时段', icon: <CloudMoon /> },
 ]
 
 const SITE_LAYOUT_OPTIONS = [
@@ -66,26 +67,23 @@ export function ColorModeView({
   onThemeTransitionChange,
 }: ColorModeViewProps) {
   return (
-    <div className="flex flex-col space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        {THEME_MODE_OPTIONS.map(({ mode, label }) => (
-          <button
+        {THEME_MODE_OPTIONS.map(({ mode, label, icon }) => (
+          <OptionCard
             key={mode}
-            type="button"
-            onClick={() => onThemeModeChange(mode)}
-            className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
-              themeMode === mode ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
-            }`}
-          >
-            {label}
-          </button>
+            selected={themeMode === mode}
+            onSelect={() => onThemeModeChange(mode)}
+            icon={icon}
+            label={label}
+          />
         ))}
       </div>
       {themeMode === 'rest' && (
-        <div className="border-t pt-3">
-          <p className="text-muted-foreground mb-2 text-xs font-medium">休息时段设置</p>
+        <div className="border-t pt-4">
+          <p className="mb-3 text-sm font-medium">休息时段设置</p>
           <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
-            <label htmlFor="dialog-rest-start" className="text-xs">
+            <label htmlFor="dialog-rest-start" className="text-sm">
               开始
             </label>
             <BottomHourPicker
@@ -94,9 +92,9 @@ export function ColorModeView({
               onChange={h => onRestPeriodChange(h, restPeriod.endHour)}
               label="开始"
               title="开始时间"
-              className="h-8 min-w-[4.5rem] px-2"
+              className="h-10 min-w-[4.5rem] px-3"
             />
-            <label htmlFor="dialog-rest-end" className="text-xs">
+            <label htmlFor="dialog-rest-end" className="text-sm">
               结束
             </label>
             <BottomHourPicker
@@ -105,13 +103,13 @@ export function ColorModeView({
               onChange={h => onRestPeriodChange(restPeriod.startHour, h)}
               label="结束"
               title="结束时间"
-              className="h-8 min-w-[4.5rem] px-2"
+              className="h-10 min-w-[4.5rem] px-3"
             />
           </div>
         </div>
       )}
-      <div className="border-t pt-3 hidden md:block">
-        <div className="flex w-full items-center justify-between gap-2 rounded-lg p-2">
+      <div className="hidden border-t pt-4 md:block">
+        <div className="flex min-h-11 w-full items-center justify-between gap-2">
           <span className="text-sm font-medium">自定义光标</span>
           <Switch
             id="custom-cursor"
@@ -121,8 +119,8 @@ export function ColorModeView({
           />
         </div>
       </div>
-      <div className="border-t pt-3">
-        <div className="flex w-full items-center justify-between gap-2 rounded-lg p-2">
+      <div className="border-t pt-4">
+        <div className="flex min-h-11 w-full items-center justify-between gap-2">
           <span className="text-sm font-medium">主题切换渐变</span>
           <Switch
             id="theme-transition"
@@ -143,8 +141,8 @@ interface FullscreenViewProps {
 
 export function FullscreenView({ fullscreenOn, onToggle }: FullscreenViewProps) {
   return (
-    <div className="hidden md:flex flex-col space-y-3">
-      <div className="flex w-full items-center justify-between gap-2 rounded-lg p-2">
+    <div className="hidden flex-col gap-2 md:flex">
+      <div className="flex min-h-11 w-full items-center justify-between gap-2">
         <span className="text-sm font-medium">全屏显示</span>
         <Switch checked={fullscreenOn} onCheckedChange={onToggle} aria-label="切换全屏" />
       </div>
@@ -160,26 +158,20 @@ interface PlaybackViewProps {
 
 export function PlaybackView({ audioPlaybackMode, setAudioPlaybackMode }: PlaybackViewProps) {
   return (
-    <div className="flex flex-col space-y-3">
-      <div className="flex w-full flex-col gap-2 rounded-lg p-2">
+    <div className="flex flex-col gap-4">
+      <div className="flex w-full flex-col gap-2">
         {AUDIO_PLAYBACK_MODE_OPTIONS.map(option => (
-          <button
+          <OptionCard
             key={option.value}
-            type="button"
-            onClick={() => setAudioPlaybackMode(option.value)}
-            className={`rounded-xl border px-3 py-3 text-left transition-colors ${
-              audioPlaybackMode === option.value
-                ? 'border-primary bg-primary/10 text-primary'
-                : 'border-border hover:bg-muted'
-            }`}
-          >
-            <div className="text-sm font-medium">{option.label}</div>
-            <div className="text-muted-foreground mt-1 text-xs leading-5">{option.description}</div>
-          </button>
+            selected={audioPlaybackMode === option.value}
+            onSelect={() => setAudioPlaybackMode(option.value)}
+            label={option.label}
+            description={option.description}
+          />
         ))}
       </div>
 
-      <p className="text-muted-foreground px-2 text-xs leading-5">
+      <p className="text-muted-foreground text-xs leading-5">
         若开启可视化后锁屏播放不稳定，可切换到兼容优先。不同系统版本的表现可能不同。
       </p>
     </div>

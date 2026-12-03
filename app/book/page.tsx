@@ -4,7 +4,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { configs } from '@/app/configs'
 import { useRouter } from 'next/navigation'
 import { useMemo } from 'react'
-import { PageContainer } from '@/components/layout'
+import { PageContainer, PageHeader } from '@/components/layout'
 import { BookOpen } from 'lucide-react'
 import { BookCover } from '@/app/book/components/BookCover'
 import type { BookCatalogEntry } from '@/app/book/utils/registry'
@@ -22,15 +22,11 @@ export default function BookPage() {
   }, [t])
 
   return (
-    <PageContainer className="py-4 sm:py-6">
-      <header className="mb-6 space-y-1">
-        <h1 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">
-          {t('nav.book', '电子书')}
-        </h1>
-        <p className="text-muted-foreground text-sm sm:text-base">
-          {t('book.select_description', '选择一本好书开始阅读')}
-        </p>
-      </header>
+    <PageContainer>
+      <PageHeader
+        title={t('nav.book', '电子书')}
+        description={t('book.select_description', '选择一本好书开始阅读')}
+      />
 
       <section aria-label={t('nav.book', '电子书')}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

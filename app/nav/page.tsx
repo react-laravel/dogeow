@@ -189,7 +189,7 @@ function NavContent() {
   const isLoading = loading || storeLoading
 
   return (
-    <PageContainer className="space-y-3 py-2">
+    <PageContainer className="space-y-3">
       <div className="flex items-center gap-2">
         <SearchBar onSearch={onSearch} />
         <Button

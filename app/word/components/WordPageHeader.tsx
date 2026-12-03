@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageTitle } from '@/components/layout'
 
 export function WordPageHeader({
   title,
@@ -26,7 +27,7 @@ export function WordPageHeader({
         </Button>
       )}
       <div className="min-w-0 flex-1 basis-36">
-        <h1 className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{title}</h1>
+        <PageTitle className="break-words">{title}</PageTitle>
         {description && (
           <p className="text-muted-foreground mt-1 text-sm leading-relaxed">{description}</p>
         )}

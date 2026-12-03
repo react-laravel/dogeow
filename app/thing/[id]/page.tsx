@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ArrowLeft, Edit, Trash2, Lock } from 'lucide-react'
 import { formatDate, formatDateTime, calculateDaysDifference } from '@/lib/helpers/dateUtils'
-import { PageContainer } from '@/components/layout'
+import { PageContainer, PageTitle } from '@/components/layout'
 import { toast } from 'sonner'
 import { useItemStore } from '@/app/thing/stores/itemStore'
 import { useItem } from '../services/api'
@@ -227,7 +227,7 @@ export default function ItemDetail() {
           </Button>
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <StatusIndicator status={item.status} />
-            <h1 className="truncate text-2xl font-bold tracking-tight">{item.name}</h1>
+            <PageTitle className="truncate">{item.name}</PageTitle>
             {!item.is_public ? (
               <span className="text-muted-foreground shrink-0" aria-label="私有物品">
                 <Lock className="h-4 w-4" />

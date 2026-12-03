@@ -27,4 +27,9 @@ describe('BottomNav', () => {
     expect(onClick).not.toHaveBeenCalled()
     expect(screen.getByRole('link', { name: '文件' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('marks the nav so festival skins can decorate it', () => {
+    render(<BottomNav items={[{ href: '/files', label: '文件', icon: null }]} />)
+    expect(screen.getByRole('navigation')).toHaveAttribute('data-slot', 'bottom-nav')
+  })
 })

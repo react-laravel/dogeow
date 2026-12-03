@@ -46,6 +46,24 @@ describe('LanguageSelector', () => {
     mockIsTransitioning = false
   })
 
+  describe('List variant', () => {
+    it('renders option cards and marks the current language', () => {
+      render(<LanguageSelector variant="list" />)
+
+      const current = screen.getByText('简体中文').closest('button')
+      expect(current).toHaveAttribute('data-slot', 'option-card')
+      expect(current).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('English').closest('button')).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    it('switches language from an option card', () => {
+      render(<LanguageSelector variant="list" />)
+
+      fireEvent.click(screen.getByText('English').closest('button')!)
+      expect(mockSwitchLanguage).toHaveBeenCalledWith('en')
+    })
+  })
+
   describe('Dropdown variant', () => {
     it('should render dropdown trigger with current language', () => {
       render(<LanguageSelector />)

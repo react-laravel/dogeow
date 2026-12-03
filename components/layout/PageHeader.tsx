@@ -51,7 +51,7 @@ export function PageHeader({
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
-          <PageTitle className={cn('text-2xl sm:text-3xl', titleClassName)}>{title}</PageTitle>
+          <PageTitle className={titleClassName}>{title}</PageTitle>
         </div>
         {description ? (
           <p

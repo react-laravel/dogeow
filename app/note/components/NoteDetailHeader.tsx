@@ -2,6 +2,7 @@ import React, { memo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Edit, Trash2, ArrowLeft, Lock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { PageTitle } from '@/components/layout'
 
 interface NoteDetailHeaderProps {
   title: string
@@ -51,9 +52,7 @@ export const NoteDetailHeader = memo<NoteDetailHeaderProps>(
           </div>
         </div>
         <div className="min-w-0 space-y-2">
-          <h1 className="break-words text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">
-            {title}
-          </h1>
+          <PageTitle className="break-words leading-snug">{title}</PageTitle>
           {isDraft && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Lock className="size-3" />

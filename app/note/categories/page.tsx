@@ -119,7 +119,7 @@ export default function NoteCategories() {
       category.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
     ) ?? []
   return (
-    <PageContainer className="min-w-0 py-3 sm:py-5">
+    <PageContainer className="min-w-0">
       <NoteSectionHeader
         className="sticky top-0 z-20 bg-background pb-1"
         title="分类列表"

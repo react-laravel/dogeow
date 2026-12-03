@@ -57,7 +57,7 @@ export default function EditNavPage() {
 
   if (loading) {
     return (
-      <PageContainer className="py-2">
+      <PageContainer>
         <div className="flex h-40 items-center justify-center">
           <p className="text-muted-foreground">{t('common.loading', '加载中...')}</p>
         </div>
@@ -66,7 +66,7 @@ export default function EditNavPage() {
   }
 
   return (
-    <PageContainer className="py-2">
+    <PageContainer>
       <PageHeader
         title={t('nav.edit_nav', '编辑导航')}
         description={t('nav.edit_description', '更新站点信息后保存即可生效。')}

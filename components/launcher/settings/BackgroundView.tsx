@@ -30,7 +30,7 @@ export function BackgroundView({
   const translatedConfigs = getTranslatedConfigs(t)
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {/* 背景图片网格 - 改为2列更大 */}
       <div className="grid grid-cols-2 gap-2">
         {/* 系统背景图片选项 */}

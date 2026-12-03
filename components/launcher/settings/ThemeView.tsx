@@ -35,7 +35,7 @@ export function ThemeView({
   )
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {showBackButton && (
         <>
           <BackButton onClick={onBack} className="h-6 w-6 shrink-0" />
@@ -49,7 +49,7 @@ export function ThemeView({
           <button
             key={theme.id!}
             onClick={() => onSetTheme(theme.id!)}
-            className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors ${
+            className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
               currentTheme === theme.id
                 ? 'border-primary bg-primary/10'
                 : 'border-border hover:bg-muted/70'
@@ -81,7 +81,7 @@ export function ThemeView({
               <div key={theme.id} className="relative">
                 <button
                   onClick={() => onSetTheme(theme.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 pr-12 text-left transition-colors ${
+                  className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 pr-12 text-left transition-colors ${
                     currentTheme === theme.id
                       ? 'border-primary bg-primary/10'
                       : 'border-border hover:bg-muted/70'

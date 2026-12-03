@@ -78,7 +78,7 @@ export default function Dashboard() {
 
   return (
     <ProtectedRoute>
-      <PageContainer maxWidth="6xl" className="mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <PageContainer maxWidth="6xl">
         {/* 顶部栏 */}
         <header className="mb-6 flex items-center gap-3">
           <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
@@ -111,7 +111,7 @@ export default function Dashboard() {
               </nav>
             </SheetContent>
           </Sheet>
-          <PageTitle className="flex-1 text-2xl sm:text-3xl">{activeNavLabel}</PageTitle>
+          <PageTitle className="flex-1">{activeNavLabel}</PageTitle>
         </header>
 
         {/* 内容区 */}

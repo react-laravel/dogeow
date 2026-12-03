@@ -3,7 +3,7 @@
 import { ReactNode } from 'react'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { PillTabsList, PillTabsTrigger } from '@/components/ui/pill-tabs'
-import { PageContainer } from '@/components/layout'
+import { PageContainer, PageTitle } from '@/components/layout'
 import AutoSaveStatus from './AutoSaveStatus'
 
 interface ItemFormLayoutProps {
@@ -29,10 +29,10 @@ export default function ItemFormLayout({
   lastSaved,
 }: ItemFormLayoutProps) {
   return (
-    <PageContainer className="py-2">
+    <PageContainer>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <h1 className="text-lg font-semibold">{title}</h1>
+          <PageTitle>{title}</PageTitle>
           {autoSaving !== undefined && lastSaved !== undefined && (
             <AutoSaveStatus autoSaving={autoSaving} lastSaved={lastSaved} />
           )}

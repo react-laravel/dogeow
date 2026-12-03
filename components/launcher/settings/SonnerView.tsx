@@ -27,7 +27,7 @@ export function SonnerView({ onBack }: SonnerViewProps) {
     <>
       <BackButton onClick={onBack} className="shrink-0" />
       <SettingsDivider />
-      <div className="flex w-full flex-col gap-4 px-3">
+      <div className="flex w-full flex-col gap-3">
         <div className="text-sm font-medium">提示位置</div>
         <RadioGroup
           value={position}
@@ -37,7 +37,7 @@ export function SonnerView({ onBack }: SonnerViewProps) {
           {positionOptions.map(option => (
             <div key={option.value} className="flex items-center space-x-2">
               <RadioGroupItem value={option.value} id={option.value} />
-              <Label htmlFor={option.value} className="cursor-pointer text-xs">
+              <Label htmlFor={option.value} className="cursor-pointer text-sm">
                 {option.label}
               </Label>
             </div>
@@ -45,7 +45,7 @@ export function SonnerView({ onBack }: SonnerViewProps) {
         </RadioGroup>
       </div>
       <SettingsDivider />
-      <div className="flex w-full flex-col gap-4 px-3">
+      <div className="flex w-full flex-col gap-3">
         <div className="text-sm font-medium">提示时长</div>
         <div className="flex items-center gap-2">
           <input
@@ -57,7 +57,7 @@ export function SonnerView({ onBack }: SonnerViewProps) {
             onChange={e => setDuration(Number(e.target.value))}
             className="flex-1"
           />
-          <span className="text-muted-foreground text-xs">{duration / 1000}秒</span>
+          <span className="text-muted-foreground text-sm tabular-nums">{duration / 1000}秒</span>
         </div>
       </div>
     </>

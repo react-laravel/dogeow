@@ -35,8 +35,8 @@ function SettingSwitch({
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    <div className="border-t pt-3">
-      <div className="flex w-full items-center justify-between gap-2 rounded-lg p-2">
+    <div className="border-t pt-4">
+      <div className="flex min-h-11 w-full items-center justify-between gap-2">
         <span className="flex flex-col">
           <span className="text-sm font-medium">{title}</span>
           <span className="text-muted-foreground text-xs">{hint}</span>

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
+import { OptionCard } from '@/components/ui/option-card'
 import { useLanguageTransition } from '@/hooks/useLanguageTransition'
 import { useLanguageStore } from '@/stores/languageStore'
 import { Badge } from '@/components/ui/badge'
@@ -21,7 +22,8 @@ import { getLanguageFlag } from '@/lib/helpers/languageFlags'
 
 interface LanguageSelectorProps {
   className?: string
-  variant?: 'dropdown' | 'button'
+  /** list：设置面板里的整行选项卡片 */
+  variant?: 'dropdown' | 'button' | 'list'
   size?: 'sm' | 'default' | 'lg'
   showText?: boolean
   showFlag?: boolean
@@ -113,6 +115,23 @@ export function LanguageSelector({
   }
 
   const showDetectionBadge = detectedLanguage && detectedLanguage !== currentLanguage
+
+  if (variant === 'list') {
+    return (
+      <div className={cn('flex flex-col gap-2', className)} {...props}>
+        {availableLanguages.map(language => (
+          <OptionCard
+            key={language.code}
+            selected={currentLanguage === language.code}
+            onSelect={() => handleLanguageChange(language.code)}
+            disabled={isTransitioning}
+            icon={showFlag ? <FlagIcon languageCode={language.code} /> : undefined}
+            label={language.nativeName}
+          />
+        ))}
+      </div>
+    )
+  }
 
   if (variant === 'button') {
     return (

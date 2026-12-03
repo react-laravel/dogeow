@@ -50,6 +50,7 @@ export function BottomNav({ items, className, isActive, ariaLabel = '页面导�
   return (
     <nav
       aria-label={ariaLabel}
+      data-slot="bottom-nav"
       className={cn(
         'border-border/70 bg-background/90 supports-[backdrop-filter]:bg-background/78 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(30,20,10,0.06)] backdrop-blur-xl',
         className

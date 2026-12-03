@@ -339,7 +339,7 @@ html[data-theme-transition='true'] body {
 /* 节日皮肤：useApplyFestivalSkin 给 <body> 加 data-festival，全站（含弹窗、下拉）生效。
    浅色皮肤在用户的深色模式下只换强调色；中秋、万圣节整站转深色；节气按季节共用 term-spring 等四套主题（body 同时带 .dark）。
    每个皮肤还提供：--festival-ribbon（卡片与页头的饰条）、--festival-button（主按钮渐变）、
-   --festival-pattern（页面底纹）。 */
+   --festival-pattern（页面底纹）、--festival-emblem（内页标题旁的小标志）。 */
 [data-festival] {
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
@@ -354,6 +354,7 @@ html[data-theme-transition='true'] body {
   --festival-ribbon: linear-gradient(90deg, var(--primary), var(--primary));
   --festival-button: linear-gradient(135deg, var(--primary), var(--primary));
   --festival-pattern: none;
+  --festival-emblem: none;
 }
 [data-festival='christmas'] {
   --festival-ribbon: repeating-linear-gradient(
@@ -702,6 +703,71 @@ html[data-theme-transition='true'] body {
   --input: #dbe3ec;
 }
 
+/* 每个节日的小标志：内页标题后面的点缀 */
+[data-festival='christmas'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l7 12H5z' fill='%232f6b45'/%3E%3Crect x='10.5' y='15' width='3' height='4' fill='%238a5a2b'/%3E%3Ccircle cx='12' cy='3.5' r='1.8' fill='%23d9a21b'/%3E%3Ccircle cx='10' cy='11' r='1' fill='%23c93a36'/%3E%3Ccircle cx='14' cy='13' r='1' fill='%23d9a21b'/%3E%3C/svg%3E");
+}
+[data-festival='newyear'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6z' fill='%23d9a21b'/%3E%3C/svg%3E");
+}
+[data-festival='spring'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v3' stroke='%23d9a21b' stroke-width='1.5'/%3E%3Cellipse cx='12' cy='12' rx='7' ry='6.5' fill='%23c4161c'/%3E%3Crect x='9' y='4.5' width='6' height='2' rx='1' fill='%23d9a21b'/%3E%3Crect x='9' y='17.5' width='6' height='2' rx='1' fill='%23d9a21b'/%3E%3Cpath d='M12 19.5v3' stroke='%23d9a21b' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+[data-festival='valentine'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-8-5-8-10.5C4 6.5 6.5 5 8.5 5c1.6 0 2.8.9 3.5 2 .7-1.1 1.9-2 3.5-2 2 0 4.5 1.5 4.5 4.5C20 15 12 20 12 20z' fill='%23d6336c'/%3E%3C/svg%3E");
+}
+[data-festival='dragonboat'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l8 15H4z' fill='%233a8c58'/%3E%3Cpath d='M7 13h10M9 9h6' stroke='%23c8e6b8' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+[data-festival='midautumn'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='%23f6cf6b'/%3E%3Ccircle cx='15' cy='9' r='1.5' fill='%23e2a93a' opacity='.6'/%3E%3Ccircle cx='9.5' cy='14' r='1' fill='%23e2a93a' opacity='.6'/%3E%3C/svg%3E");
+}
+[data-festival='midautumn-day'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='%23e0a84a'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='%23fff3d6' stroke-width='1.2'/%3E%3Cpath d='M12 8.5v7M8.5 12h7' stroke='%23fff3d6' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+[data-festival='halloween'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='14' rx='8' ry='6.5' fill='%23ff8f3a'/%3E%3Cpath d='M12 7.5V4' stroke='%233f6b2a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M8 12l1.5 1.5L11 12M13 12l1.5 1.5L16 12M9 16.5h6' stroke='%233a1d05' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='lantern'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v3' stroke='%23f29a2e' stroke-width='1.5'/%3E%3Cellipse cx='12' cy='12' rx='6.5' ry='7' fill='%23e8553b'/%3E%3Cpath d='M12 5v14M8 6.5q-2 5.5 0 11M16 6.5q2 5.5 0 11' stroke='%23f2b33c' stroke-width='1'/%3E%3Cpath d='M12 19v3' stroke='%23f29a2e' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+[data-festival='qixi'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5.5' cy='14' r='2.5' fill='%23ff8fc0'/%3E%3Ccircle cx='18.5' cy='14' r='2.5' fill='%239b6bd0'/%3E%3Cpath d='M5.5 14q6.5-9 13 0' stroke='%23c9b8ee' stroke-width='1.4' fill='none' stroke-dasharray='1.5 1.5'/%3E%3C/svg%3E");
+}
+[data-festival='chongyang'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23e2a93a'%3E%3Cellipse cx='12' cy='6' rx='2' ry='4'/%3E%3Cellipse cx='12' cy='18' rx='2' ry='4'/%3E%3Cellipse cx='6' cy='12' rx='4' ry='2'/%3E%3Cellipse cx='18' cy='12' rx='4' ry='2'/%3E%3Cellipse cx='7.8' cy='7.8' rx='2' ry='4' transform='rotate(-45 7.8 7.8)'/%3E%3Cellipse cx='16.2' cy='16.2' rx='2' ry='4' transform='rotate(-45 16.2 16.2)'/%3E%3Cellipse cx='16.2' cy='7.8' rx='2' ry='4' transform='rotate(45 16.2 7.8)'/%3E%3Cellipse cx='7.8' cy='16.2' rx='2' ry='4' transform='rotate(45 7.8 16.2)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.5' fill='%23b5541c'/%3E%3C/svg%3E");
+}
+[data-festival='laba'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11h18a9 8 0 0 1-18 0z' fill='%23b8553a'/%3E%3Cellipse cx='12' cy='11' rx='9' ry='2' fill='%23e8c9a0'/%3E%3Cg fill='%238a3424'%3E%3Ccircle cx='9' cy='10.8' r='.9'/%3E%3Ccircle cx='14' cy='11.2' r='.9'/%3E%3C/g%3E%3Cpath d='M10 6q1-2 0-3M14 6q1-2 0-3' stroke='%23c9a98a' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='xiaonian'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l9 9-9 9-9-9z' fill='%23c8302a'/%3E%3Cpath d='M12 7.5l4.5 4.5-4.5 4.5-4.5-4.5z' fill='none' stroke='%23ffd98a' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+[data-festival='children'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='9' rx='6' ry='7' fill='%233a9ae8'/%3E%3Cellipse cx='10' cy='6.5' rx='1.5' ry='2.2' fill='%23bfe0fa'/%3E%3Cpath d='M12 16l-1 2h2zM12 18q-2 2 0 4' stroke='%23ffd23f' stroke-width='1.2' fill='%233a9ae8'/%3E%3C/svg%3E");
+}
+[data-festival='national'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='5' width='20' height='14' rx='1.5' fill='%23d6263f'/%3E%3Cpath d='M7 7.5l1 2.6 2.7.2-2.1 1.7.7 2.7L7 13.2l-2.3 1.5.7-2.7-2.1-1.7 2.7-.2z' fill='%23ffd700'/%3E%3C/svg%3E");
+}
+[data-festival='mother'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 13v9' stroke='%237fb069' stroke-width='1.6'/%3E%3Cpath d='M12 17q-4-1-5-4 3 0 5 2' fill='%237fb069'/%3E%3Cg fill='%23e0668e'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Ccircle cx='8.5' cy='9.5' r='3'/%3E%3Ccircle cx='15.5' cy='9.5' r='3'/%3E%3C/g%3E%3Ccircle cx='12' cy='8.5' r='1.6' fill='%23f7b7c6'/%3E%3C/svg%3E");
+}
+[data-festival='father'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 3h5l-1 3h-3z' fill='%23244a72'/%3E%3Cpath d='M10.5 6h3l2.5 11-4 4-4-4z' fill='%233a6ca0'/%3E%3Cpath d='M9.8 11l4.8-2M9 15l6.2-3' stroke='%23c9a227' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+[data-festival='term-spring'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21v-9' stroke='%233f8f5b' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M12 13C12 8 8 5 3.5 5c0 5 3.5 8 8.5 8zM12 11c0-4 3-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5z' fill='%234fa06a'/%3E%3C/svg%3E");
+}
+[data-festival='term-summer'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20c-5 0-8-3-8-6 3 0 5 1 8 4 3-3 5-4 8-4 0 3-3 6-8 6z' fill='%2326958f'/%3E%3Cpath d='M12 17c-2.5-2-3-6 0-12 3 6 2.5 10 0 12z' fill='%23f28aa6'/%3E%3C/svg%3E");
+}
+[data-festival='term-autumn'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2 4.5 3-1.5-.5 4 4.5-.5-2.5 3.5 3 2-4.5 1 1 3.5-4-1.5L12 22l-2-5-4 1.5 1-3.5-4.5-1 3-2L3 8.5l4.5.5-.5-4 3 1.5z' fill='%23d4742a'/%3E%3Cpath d='M12 22v-9' stroke='%238a3b12' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+[data-festival='term-winter'] {
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%234a6c96' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7'/%3E%3Cpath d='M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 /* 节日皮肤下的全站元素。放在 components 层：调用方传入的 utility 类（自定义背景等）仍然优先；
    主按钮与徽章只在保留 bg-primary 时换渐变，卡片只在保留边框时加饰条。 */
 @layer components {
@@ -736,6 +802,85 @@ html[data-theme-transition='true'] body {
   [data-festival] [data-slot='button'][data-variant='default'][class~='bg-primary']:hover {
     filter: brightness(1.07);
   }
+
+  /* 内页：标题下饰条和节日小标志 */
+  [data-festival] [data-slot='page-title'] {
+    padding-bottom: 0.4rem;
+    background-image: var(--festival-ribbon);
+    background-position: left bottom;
+    background-size: 2.75rem 3px;
+    background-repeat: no-repeat;
+  }
+  [data-festival] [data-slot='page-title']::after {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-left: 0.4em;
+    vertical-align: -0.1em;
+    background: var(--festival-emblem) center / contain no-repeat;
+  }
+
+  /* 弹窗、抽屉、浮层：顶部饰条，和卡片一致 */
+  [data-festival]
+    :is(
+      [data-slot='dialog-content'],
+      [data-slot='alert-dialog-content'],
+      [data-slot='sheet-content'],
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='select-content']
+    ) {
+    background-image: var(--festival-ribbon);
+    background-size: 100% 3px;
+    background-repeat: no-repeat;
+  }
+
+  /* 次级按钮、输入框：边框带一点节日色 */
+  [data-festival] [data-slot='button'][data-variant='outline'] {
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  }
+  [data-festival] [data-slot='button']:is([data-variant='outline'], [data-variant='ghost']):hover {
+    color: var(--primary);
+  }
+  [data-festival]
+    :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):focus-visible {
+    border-color: var(--primary);
+  }
+
+  /* 开关、滑块、选中的标签页 */
+  [data-festival] [data-slot='switch'][data-state='checked'],
+  [data-festival] [data-slot='slider-range'] {
+    background-image: var(--festival-button);
+  }
+  [data-festival] [data-slot='tabs-trigger'][data-state='active'] {
+    color: var(--primary);
+    background-image: var(--festival-ribbon);
+    background-position: center bottom;
+    background-size: 60% 2px;
+    background-repeat: no-repeat;
+  }
+
+  /* 表头、底部导航 */
+  [data-festival] [data-slot='table-header'] {
+    background-color: color-mix(in oklab, var(--primary) 6%, transparent);
+  }
+  [data-festival] [data-slot='bottom-nav'] {
+    background-image: var(--festival-ribbon);
+    background-size: 100% 2px;
+    background-repeat: no-repeat;
+  }
+  [data-festival] [data-slot='bottom-nav'] [aria-current='page'] {
+    background-image: var(--festival-ribbon);
+    background-position: center top;
+    background-size: 1.5rem 2px;
+    background-repeat: no-repeat;
+  }
+}
+
+/* 原生复选框、单选框、进度条跟随节日主色 */
+body[data-festival] {
+  accent-color: var(--primary);
 }
 
 /* 首屏：内联脚本已挂上节日皮肤、横幅组件还没加载时，平时的首页标题先隐藏，

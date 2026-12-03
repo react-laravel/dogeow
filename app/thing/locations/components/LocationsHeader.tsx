@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { Search } from 'lucide-react'
 import FolderIcon from '../../components/FolderIcon'
+import { PageTitle } from '@/components/layout'
 
 interface LocationsHeaderProps {
   onSearch?: (query: string) => void
@@ -21,7 +22,7 @@ const LocationsHeader: React.FC<LocationsHeaderProps> = () => {
 
   return (
     <div className="position-tree-header mb-4 flex items-center gap-2 border-b p-2">
-      <h1 className="mr-4 text-xl font-semibold">位置树形结构</h1>
+      <PageTitle className="mr-4">位置树形结构</PageTitle>
 
       <div className="flex items-center gap-4">
         <div

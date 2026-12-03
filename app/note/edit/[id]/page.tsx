@@ -261,7 +261,7 @@ export default function EditNotePage() {
   }
 
   return (
-    <PageContainer maxWidth="5xl" className="py-3 sm:py-5">
+    <PageContainer maxWidth="5xl">
       <NoteSectionHeader title="编辑笔记" />
       <div className="flex justify-center">
         <div className="w-full max-w-screen-lg">

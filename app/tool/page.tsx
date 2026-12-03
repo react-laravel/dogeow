@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ChevronDown } from 'lucide-react'
 import { tools } from './tools'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
-import { PageContainer } from '@/components/layout'
+import { PageContainer, PageTitle } from '@/components/layout'
 
 // 搜索结果缓存
 const searchCache = new Map<string, typeof tools>()
@@ -188,7 +188,7 @@ export default function ToolPage() {
                         className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                       />
                     </button>
-                    <h1 className="text-2xl font-bold tracking-tight">{activeTool.title}</h1>
+                    <PageTitle>{activeTool.title}</PageTitle>
                   </div>
                   <p className="text-muted-foreground">{activeTool.description}</p>
                   {isExpanded && (

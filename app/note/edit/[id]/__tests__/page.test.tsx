@@ -100,6 +100,7 @@ vi.mock('../../../components/NoteErrorState', () => ({
 
 vi.mock('@/components/layout', () => ({
   PageContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  PageTitle: ({ children }: { children: React.ReactNode }) => <h1>{children}</h1>,
 }))
 
 describe('EditNotePage', () => {

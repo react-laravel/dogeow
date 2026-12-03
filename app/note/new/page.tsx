@@ -112,7 +112,7 @@ export default function NewNotePage() {
   })
 
   return (
-    <PageContainer maxWidth="5xl" className="py-3 sm:py-5">
+    <PageContainer maxWidth="5xl">
       <NoteSectionHeader title="新建笔记" />
       <div className="mx-auto w-full max-w-screen-lg">
         <NoteEditorToolbar
