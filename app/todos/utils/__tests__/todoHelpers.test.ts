@@ -3,6 +3,11 @@ import {
   sortTasks,
   normalizeList,
   getDefaultListPayload,
+  splitTasks,
+  applyTaskOrder,
+  createOptimisticTask,
+  isTempTaskId,
+  countOpenTasks,
   type TodoListWithTasks,
 } from '../todoHelpers'
 import type { TodoList, TodoTask } from '../../types'
@@ -95,5 +100,78 @@ describe('getDefaultListPayload', () => {
   it('should return plain object with correct shape', () => {
     const payload = getDefaultListPayload()
     expect(payload).toEqual({ name: '网站', description: '自己开发' })
+  })
+})
+
+describe('splitTasks', () => {
+  const tasks = [
+    makeTask({ id: 1, position: 2 }),
+    makeTask({ id: 2, position: 0, is_completed: true }),
+    makeTask({ id: 3, position: 1 }),
+    makeTask({ id: 4, position: 3, is_completed: true }),
+  ]
+
+  it('splits by completion and keeps position order', () => {
+    const { active, completed } = splitTasks(tasks, new Set())
+    expect(active.map(t => t.id)).toEqual([3, 1])
+    expect(completed.map(t => t.id)).toEqual([2, 4])
+  })
+
+  it('skips hidden tasks', () => {
+    const { active, completed } = splitTasks(tasks, new Set([1, 2]))
+    expect(active.map(t => t.id)).toEqual([3])
+    expect(completed.map(t => t.id)).toEqual([4])
+  })
+
+  it('keeps settling (just completed) tasks in the active group', () => {
+    const { active } = splitTasks(tasks, new Set(), new Set([4]))
+    expect(active.map(t => t.id)).toEqual([3, 1, 4])
+  })
+})
+
+describe('applyTaskOrder', () => {
+  it('rewrites positions and excludes temp ids from persisted order', () => {
+    const tasks = [
+      makeTask({ id: 1, position: 0 }),
+      makeTask({ id: 2, position: 1 }),
+      makeTask({ id: -1, position: 2 }),
+    ]
+    const result = applyTaskOrder(tasks, [2, 1, -1])
+    expect(result.tasks.map(t => [t.id, t.position])).toEqual([
+      [2, 0],
+      [1, 1],
+      [-1, 2],
+    ])
+    expect(result.persistedIds).toEqual([2, 1])
+  })
+
+  it('appends tasks missing from the order at the end', () => {
+    const tasks = [makeTask({ id: 1, position: 0 }), makeTask({ id: 2, position: 1 })]
+    expect(applyTaskOrder(tasks, [2]).persistedIds).toEqual([2, 1])
+  })
+})
+
+describe('createOptimisticTask / isTempTaskId / countOpenTasks', () => {
+  const list: TodoListWithTasks = {
+    id: 7,
+    user_id: 1,
+    name: 'L',
+    description: null,
+    position: 0,
+    created_at: '',
+    updated_at: '',
+    tasks: [makeTask({ id: 1, position: 4 }), makeTask({ id: 2, is_completed: true })],
+  }
+
+  it('creates a temp task after the last position', () => {
+    const task = createOptimisticTask(list, -3, 'New')
+    expect(task).toMatchObject({ id: -3, todo_list_id: 7, title: 'New', position: 5 })
+    expect(isTempTaskId(task.id)).toBe(true)
+    expect(isTempTaskId(1)).toBe(false)
+  })
+
+  it('counts open tasks', () => {
+    expect(countOpenTasks(list)).toBe(1)
+    expect(countOpenTasks(list, new Set([1]))).toBe(0)
   })
 })

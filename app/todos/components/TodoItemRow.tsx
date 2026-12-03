@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Check, Circle, GripVertical, Trash2 } from 'lucide-react'
@@ -10,52 +11,84 @@ interface TodoItemRowProps {
   task: TodoTask
   isCompleted: boolean
   onToggle: () => void
+  /** 提交编辑（回车或失焦） */
   onTitleBlur: () => void
+  /** 取消编辑（Esc） */
+  onCancelEdit?: () => void
   isEditing: boolean
   onStartEdit: () => void
   editTitle: string
   onEditTitleChange: (value: string) => void
   onDelete?: () => void
   isDeleting?: boolean
+  /** 是否可拖拽排序（已完成任务不可拖拽） */
+  sortable?: boolean
+  /** 乐观添加、尚未保存到服务端 */
+  isPending?: boolean
 }
+
+const iconButtonClass =
+  'text-muted-foreground inline-flex size-10 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 md:size-8'
 
 export function TodoItemRow({
   task,
   isCompleted,
   onToggle,
   onTitleBlur,
+  onCancelEdit,
   isEditing,
   onStartEdit,
   editTitle,
   onEditTitleChange,
   onDelete,
   isDeleting = false,
+  sortable = true,
+  isPending = false,
 }: TodoItemRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
+    disabled: !sortable || isPending,
   })
+  const cancelledRef = useRef(false)
 
   const style = { transform: CSS.Transform.toString(transform), transition }
+  const title = task.title || '未命名'
+
+  const handleBlur = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false
+      onCancelEdit?.()
+      return
+    }
+    onTitleBlur()
+  }
 
   return (
     <div
       ref={setNodeRef}
       style={style}
+      data-completed={isCompleted ? 'true' : undefined}
       className={cn(
-        'flex items-center gap-3 rounded-lg py-2.5 pr-2 transition-colors',
-        isDragging && 'opacity-60 shadow-lg'
+        'group relative flex min-h-12 items-center gap-1 rounded-lg pr-1 transition-[background-color,opacity] md:min-h-10',
+        'hover:bg-muted/40 focus-within:bg-muted/40',
+        isDragging && 'bg-background z-10 opacity-80 shadow-lg',
+        isPending && 'opacity-60'
       )}
     >
       <button
         type="button"
         onClick={onToggle}
-        className="text-muted-foreground hover:text-foreground focus:ring-primary shrink-0 rounded-full p-0.5 outline-none focus:ring-2"
-        aria-label={isCompleted ? '标记未完成' : '标记完成'}
+        disabled={isPending}
+        className={cn(iconButtonClass, 'hover:text-foreground focus-visible:ring-primary -ml-2')}
+        aria-label={isCompleted ? `标记未完成：${title}` : `标记完成：${title}`}
+        aria-pressed={isCompleted}
       >
         {isCompleted ? (
-          <Check className="text-primary h-5 w-5" />
+          <span className="bg-primary text-primary-foreground animate-in zoom-in-50 inline-flex size-5 items-center justify-center rounded-full duration-200">
+            <Check className="size-3.5" strokeWidth={3} />
+          </span>
         ) : (
-          <Circle className="h-5 w-5" strokeWidth={2} />
+          <Circle className="size-5" strokeWidth={2} />
         )}
       </button>
       <div className="min-w-0 flex-1">
@@ -64,47 +97,71 @@ export function TodoItemRow({
             type="text"
             value={editTitle}
             onChange={event => onEditTitleChange(event.target.value)}
-            onBlur={onTitleBlur}
-            onKeyDown={event => event.key === 'Enter' && onTitleBlur()}
-            className="w-full bg-transparent py-0.5 text-sm focus:ring-0 focus:outline-none"
+            onBlur={handleBlur}
+            onKeyDown={event => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              } else if (event.key === 'Escape') {
+                event.preventDefault()
+                cancelledRef.current = true
+                event.currentTarget.blur()
+              }
+            }}
+            className="w-full bg-transparent py-1.5 text-base outline-none md:text-sm"
             autoFocus
+            maxLength={1000}
             aria-label="编辑任务"
           />
         ) : (
           <button
             type="button"
             onClick={onStartEdit}
+            disabled={isPending}
+            title="点击编辑"
             className={cn(
-              'w-full rounded py-0.5 text-left text-sm outline-none focus:ring-0',
-              isCompleted && 'text-muted-foreground line-through'
+              'focus-visible:ring-primary w-full rounded py-1.5 text-left text-base break-words outline-none transition-colors focus-visible:ring-2 md:text-sm',
+              isCompleted && 'text-muted-foreground line-through decoration-1'
             )}
           >
-            {task.title || '未命名'}
+            {title}
           </button>
         )}
       </div>
-      {onDelete ? (
+      {onDelete && !isEditing ? (
         <button
           type="button"
           onClick={onDelete}
-          disabled={isDeleting}
-          className="text-muted-foreground hover:text-destructive focus:ring-destructive/40 shrink-0 rounded p-1 outline-none hover:bg-destructive/10 focus:ring-2 disabled:opacity-50"
-          aria-label={`删除任务 ${task.title || '未命名'}`}
+          disabled={isDeleting || isPending}
+          className={cn(
+            iconButtonClass,
+            'hover:text-destructive hover:bg-destructive/10 focus-visible:ring-destructive/40 disabled:opacity-50',
+            'md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100'
+          )}
+          aria-label={`删除任务 ${title}`}
           title="删除任务"
         >
-          <Trash2 className="h-4 w-4" />
+          <Trash2 className="size-4" />
         </button>
       ) : null}
-      <button
-        type="button"
-        className="text-muted-foreground hover:text-foreground -ml-1 cursor-grab touch-none rounded p-1 outline-none active:cursor-grabbing"
-        aria-label="拖动排序"
-        title="拖动排序"
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
+      {sortable && !isEditing ? (
+        <button
+          type="button"
+          className={cn(
+            iconButtonClass,
+            'hover:text-foreground focus-visible:ring-primary cursor-grab touch-none active:cursor-grabbing',
+            'md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100'
+          )}
+          aria-label={`拖动排序 ${title}`}
+          title="拖动排序"
+          disabled={isPending}
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="size-4" />
+        </button>
+      ) : null}
     </div>
   )
 }

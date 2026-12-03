@@ -63,7 +63,7 @@ describe('TodoItemRow', () => {
     const onToggle = vi.fn()
     render(<TodoItemRow {...defaultProps} onToggle={onToggle} />)
 
-    const toggleBtn = screen.getByRole('button', { name: '标记完成' })
+    const toggleBtn = screen.getByRole('button', { name: '标记完成：Test Todo' })
     fireEvent.click(toggleBtn)
     expect(onToggle).toHaveBeenCalledTimes(1)
   })
@@ -71,7 +71,7 @@ describe('TodoItemRow', () => {
   it('shows completed state with Check icon and line-through', () => {
     render(<TodoItemRow {...defaultProps} isCompleted={true} />)
 
-    expect(screen.getByRole('button', { name: '标记未完成' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '标记未完成：Test Todo' })).toBeTruthy()
     const titleBtn = screen.getByText('Test Todo')
     expect(titleBtn.className).toContain('line-through')
   })
@@ -125,14 +125,47 @@ describe('TodoItemRow', () => {
     )
 
     const input = screen.getByRole('textbox')
+    input.focus()
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(onTitleBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancels instead of committing when Escape is pressed', () => {
+    const onTitleBlur = vi.fn()
+    const onCancelEdit = vi.fn()
+    render(
+      <TodoItemRow
+        {...defaultProps}
+        isEditing={true}
+        editTitle="test"
+        onTitleBlur={onTitleBlur}
+        onCancelEdit={onCancelEdit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    input.focus()
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(onCancelEdit).toHaveBeenCalledTimes(1)
+    expect(onTitleBlur).not.toHaveBeenCalled()
+  })
+
+  it('hides the drag handle when not sortable', () => {
+    render(<TodoItemRow {...defaultProps} sortable={false} />)
+    expect(screen.queryByRole('button', { name: /拖动排序/ })).toBeNull()
+    expect(mockUseSortable).toHaveBeenLastCalledWith({ id: 1, disabled: true })
+  })
+
+  it('disables actions for a pending (unsaved) task', () => {
+    render(<TodoItemRow {...defaultProps} isPending onDelete={vi.fn()} />)
+    expect(screen.getByRole('button', { name: '标记完成：Test Todo' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '删除任务 Test Todo' })).toBeDisabled()
   })
 
   it('renders drag handle button', () => {
     render(<TodoItemRow {...defaultProps} />)
 
-    const dragBtn = screen.getByRole('button', { name: '拖动排序' })
+    const dragBtn = screen.getByRole('button', { name: '拖动排序 Test Todo' })
     expect(dragBtn).toBeTruthy()
   })
 
@@ -161,7 +194,7 @@ describe('TodoItemRow', () => {
 
     const { container } = render(<TodoItemRow {...defaultProps} />)
 
-    const row = container.querySelector('.opacity-60')
+    const row = container.querySelector('.opacity-80')
     expect(row).toBeTruthy()
   })
 })
