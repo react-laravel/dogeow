@@ -35,4 +35,13 @@ describe('holiday ornaments', () => {
     expect(scenes.every(markup => markup.length > 0)).toBe(true)
     expect(new Set(scenes).size).toBe(THEMES.length)
   })
+
+  it('draws a shaded, glowing jack-o’-lantern for Halloween', () => {
+    const { container } = render(<FestivalOrnament theme="halloween" year={2027} />)
+
+    expect(container.querySelector('#pumpkin-lobe')).toBeInTheDocument()
+    expect(container.querySelectorAll('ellipse[fill="url(#pumpkin-lobe)"]')).toHaveLength(3)
+    expect(container.querySelector('[fill="url(#pumpkin-glow)"]')).toBeInTheDocument()
+    expect(container.querySelector('[fill="url(#pumpkin-stem)"]')).toBeInTheDocument()
+  })
 })

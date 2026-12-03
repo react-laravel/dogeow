@@ -2,7 +2,9 @@
 
 import { RouteAwareAiLauncher } from '@/components/app/RouteAwareAiLauncher'
 import { ScrollButton } from '@/components/display/ScrollButton'
+import { usePathname } from 'next/navigation'
 import { FestivalLights } from '@/components/festival/FestivalLights'
+import { FestivalHangers, FestivalPageDecor } from '@/components/festival/FestivalPageDecor'
 import { FestivalSurprise } from '@/components/festival/FestivalSurprise'
 import { useFestivalMotionPause } from '@/hooks/useFestivalMotionPause'
 import { useApplyFestivalSkin, useFestivalSkin } from '@/hooks/useFestivalSkin'
@@ -14,6 +16,10 @@ import { useApplyFestivalSkin, useFestivalSkin } from '@/hooks/useFestivalSkin'
 export function LayoutRenderer({ children }: { children: React.ReactNode }) {
   const festival = useFestivalSkin()
   const { skin } = festival
+  const pathname = usePathname()
+  const festive = skin.id !== 'default'
+  // 首页有节日横幅，其余内页用装饰层
+  const showPageDecor = festive && pathname !== '/'
   useApplyFestivalSkin(festival)
   useFestivalMotionPause()
 
@@ -23,7 +29,8 @@ export function LayoutRenderer({ children }: { children: React.ReactNode }) {
         id="header-container"
         className="safe-area-header border-border/60 bg-background/82 supports-[backdrop-filter]:bg-background/72 sticky top-0 z-30 w-full flex-none border-b backdrop-blur-xl"
       >
-        <div className="mx-auto flex h-full w-full max-w-[var(--content-max-width)] items-center pr-[max(var(--page-gutter),env(safe-area-inset-right))] pl-[max(var(--page-gutter),env(safe-area-inset-left))]">
+        {festive && <FestivalHangers />}
+        <div className="relative mx-auto flex h-full w-full max-w-[var(--content-max-width)] items-center pr-[max(var(--page-gutter),env(safe-area-inset-right))] pl-[max(var(--page-gutter),env(safe-area-inset-left))]">
           <RouteAwareAiLauncher />
         </div>
         {skin.id === 'christmas' && <FestivalLights />}
@@ -32,8 +39,9 @@ export function LayoutRenderer({ children }: { children: React.ReactNode }) {
       <main
         id="main-scroll"
         data-scroll-container
-        className="mx-auto flex min-h-0 w-full max-w-[var(--content-max-width)] flex-1 flex-col overflow-x-hidden overflow-y-auto"
+        className="relative isolate mx-auto flex min-h-0 w-full max-w-[var(--content-max-width)] flex-1 flex-col overflow-x-hidden overflow-y-auto"
       >
+        {showPageDecor && <FestivalPageDecor effects={festival.effectsEnabled} />}
         {children}
       </main>
 

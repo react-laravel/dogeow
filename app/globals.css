@@ -355,6 +355,7 @@ html[data-theme-transition='true'] body {
   --festival-button: linear-gradient(135deg, var(--primary), var(--primary));
   --festival-pattern: none;
   --festival-emblem: none;
+  --festival-badge: none;
 }
 [data-festival='christmas'] {
   --festival-ribbon: repeating-linear-gradient(
@@ -720,7 +721,7 @@ html[data-theme-transition='true'] body {
   --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l8 15H4z' fill='%233a8c58'/%3E%3Cpath d='M7 13h10M9 9h6' stroke='%23c8e6b8' stroke-width='1.3'/%3E%3C/svg%3E");
 }
 [data-festival='midautumn'] {
-  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='%23f6cf6b'/%3E%3Ccircle cx='15' cy='9' r='1.5' fill='%23e2a93a' opacity='.6'/%3E%3Ccircle cx='9.5' cy='14' r='1' fill='%23e2a93a' opacity='.6'/%3E%3C/svg%3E");
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23fff2c2' fill-opacity='.35'/%3E%3Ccircle cx='12' cy='12' r='8.5' fill='%23ffe9a6'/%3E%3Ccircle cx='15' cy='9' r='1.8' fill='%23f3cf6a'/%3E%3Ccircle cx='9.5' cy='14' r='1.2' fill='%23f3cf6a'/%3E%3Ccircle cx='14' cy='15' r='.9' fill='%23f3cf6a'/%3E%3C/svg%3E");
 }
 [data-festival='midautumn-day'] {
   --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='%23e0a84a'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='%23fff3d6' stroke-width='1.2'/%3E%3Cpath d='M12 8.5v7M8.5 12h7' stroke='%23fff3d6' stroke-width='1.2'/%3E%3C/svg%3E");
@@ -732,7 +733,7 @@ html[data-theme-transition='true'] body {
   --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v3' stroke='%23f29a2e' stroke-width='1.5'/%3E%3Cellipse cx='12' cy='12' rx='6.5' ry='7' fill='%23e8553b'/%3E%3Cpath d='M12 5v14M8 6.5q-2 5.5 0 11M16 6.5q2 5.5 0 11' stroke='%23f2b33c' stroke-width='1'/%3E%3Cpath d='M12 19v3' stroke='%23f29a2e' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 [data-festival='qixi'] {
-  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5.5' cy='14' r='2.5' fill='%23ff8fc0'/%3E%3Ccircle cx='18.5' cy='14' r='2.5' fill='%239b6bd0'/%3E%3Cpath d='M5.5 14q6.5-9 13 0' stroke='%23c9b8ee' stroke-width='1.4' fill='none' stroke-dasharray='1.5 1.5'/%3E%3C/svg%3E");
+  --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 16q7-11 14 0' stroke='%23e6d6ff' stroke-width='1.3' fill='none' stroke-dasharray='1.6 1.6'/%3E%3Cpath d='M5 11.5l1.3 2.8 3 .3-2.3 2 .7 3L5 18.1l-2.7 1.5.7-3-2.3-2 3-.3z' fill='%23ff8fc0'/%3E%3Cpath d='M19 11.5l1.3 2.8 3 .3-2.3 2 .7 3-2.7-1.5-2.7 1.5.7-3-2.3-2 3-.3z' fill='%23b48cf0'/%3E%3C/svg%3E");
 }
 [data-festival='chongyang'] {
   --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23e2a93a'%3E%3Cellipse cx='12' cy='6' rx='2' ry='4'/%3E%3Cellipse cx='12' cy='18' rx='2' ry='4'/%3E%3Cellipse cx='6' cy='12' rx='4' ry='2'/%3E%3Cellipse cx='18' cy='12' rx='4' ry='2'/%3E%3Cellipse cx='7.8' cy='7.8' rx='2' ry='4' transform='rotate(-45 7.8 7.8)'/%3E%3Cellipse cx='16.2' cy='16.2' rx='2' ry='4' transform='rotate(-45 16.2 16.2)'/%3E%3Cellipse cx='16.2' cy='7.8' rx='2' ry='4' transform='rotate(45 16.2 7.8)'/%3E%3Cellipse cx='7.8' cy='16.2' rx='2' ry='4' transform='rotate(45 7.8 16.2)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.5' fill='%23b5541c'/%3E%3C/svg%3E");
@@ -768,6 +769,178 @@ html[data-theme-transition='true'] body {
   --festival-emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%234a6c96' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7'/%3E%3Cpath d='M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5'/%3E%3C/g%3E%3C/svg%3E");
 }
 
+/* 每个节日的第二种图案：底部导航选中项上立着的小摆件，和顶栏挂饰不重复 */
+[data-festival='christmas'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h7v9l-1 1c2 1 3 3 3 5a5 5 0 0 1-9 3l-3-4c-1-2 0-4 2-5l1-1z' fill='%23c93a36'/%3E%3Crect x='8.5' y='1.5' width='8' height='3.5' rx='1.5' fill='%23fff'/%3E%3Ccircle cx='12' cy='14' r='1' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='15.5' cy='8' r='1.3' fill='%23d9a21b'/%3E%3C/svg%3E");
+}
+[data-festival='newyear'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L5 21h14z' fill='%2323315e'/%3E%3Cpath d='M8.3 13h7.4M6.9 17h10.2M9.7 9h4.6' stroke='%23d9a21b' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='2.5' r='2' fill='%23d9a21b'/%3E%3C/svg%3E");
+}
+[data-festival='spring'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1q3 2 0 4' stroke='%23d9a21b' stroke-width='1.3' fill='none'/%3E%3Cg fill='%23c4161c'%3E%3Crect x='9' y='5' width='6' height='4.5' rx='1'/%3E%3Crect x='9' y='10.5' width='6' height='4.5' rx='1'/%3E%3Crect x='9' y='16' width='6' height='4.5' rx='1'/%3E%3C/g%3E%3Cg fill='%23e7b53c'%3E%3Crect x='9' y='6.5' width='6' height='1'/%3E%3Crect x='9' y='12' width='6' height='1'/%3E%3Crect x='9' y='17.5' width='6' height='1'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-festival='lantern'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11h18a9 8 0 0 1-18 0z' fill='%23e8553b'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='9' cy='10' r='2.6'/%3E%3Ccircle cx='14' cy='9.5' r='2.6'/%3E%3Ccircle cx='11.5' cy='7.5' r='2.4'/%3E%3C/g%3E%3Cpath d='M3 11h18' stroke='%23b5321e' stroke-width='1'/%3E%3C/svg%3E");
+}
+[data-festival='valentine'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='6' width='18' height='13' rx='1.5' fill='%23fff' stroke='%23e0457c' stroke-width='1.2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6' stroke='%23e0457c' stroke-width='1.2' fill='none'/%3E%3Cpath d='M12 17s-3.5-2-3.5-4.2c0-1.2 1-2 2-2 .7 0 1.2.4 1.5.9.3-.5.8-.9 1.5-.9 1 0 2 .8 2 2C15.5 15 12 17 12 17z' fill='%23d6336c'/%3E%3C/svg%3E");
+}
+[data-festival='mother'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-9-5.5-9-11.5C3 6 5.5 4 8 4c1.8 0 3.2 1 4 2.3C12.8 5 14.2 4 16 4c2.5 0 5 2 5 5.5C21 15.5 12 21 12 21z' fill='%23e0668e'/%3E%3Cpath d='M7 8.5q1-2 3-2' stroke='%23fff' stroke-width='1.3' fill='none' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E");
+}
+[data-festival='children'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12V2l5 5z' fill='%23ff6b6b'/%3E%3Cpath d='M12 12h10l-5 5z' fill='%23ffd23f'/%3E%3Cpath d='M12 12v10l-5-5z' fill='%234cc9a0'/%3E%3Cpath d='M12 12H2l5-5z' fill='%233a9ae8'/%3E%3Ccircle cx='12' cy='12' r='1.3' fill='%23fff'/%3E%3C/svg%3E");
+}
+[data-festival='father'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z' fill='%233a6ca0'/%3E%3Cpath d='M16 11h1.5a2.5 2.5 0 0 1 0 5H16' stroke='%233a6ca0' stroke-width='1.6' fill='none'/%3E%3Cpath d='M9 3q1 1.5 0 3M12 3q1 1.5 0 3' stroke='%23c9a227' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Crect x='5' y='12' width='11' height='1.4' fill='%23c9a227'/%3E%3C/svg%3E");
+}
+[data-festival='dragonboat'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 14h18l2-4-1 6c-1 2-3 3-5 3H7c-2 0-4-1-5-5z' fill='%23c8652a'/%3E%3Cpath d='M22 10l-3-2 1 3z' fill='%233a8c58'/%3E%3Cg stroke='%2324603b' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M7 14l-2 5M11 14l-2 5M15 14l-2 5'/%3E%3C/g%3E%3Cpath d='M2 20q2-1.5 4 0t4 0 4 0 4 0 4 0' stroke='%233a8c58' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='qixi'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 18q10-12 20 0' stroke='%239b6bd0' stroke-width='2.2' fill='none'/%3E%3Cpath d='M4 17q8-8 16 0' stroke='%23ff8fc0' stroke-width='1' fill='none' stroke-dasharray='1.5 1.5'/%3E%3Cpath d='M9 7l3-2 1 2 3-1-2 3h-4z' fill='%231c2148'/%3E%3Cpath d='M12 5.5l1 1' stroke='%23fff' stroke-width='.8'/%3E%3C/svg%3E");
+}
+[data-festival='midautumn'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15' rx='6.5' ry='5' fill='%23fff7e6'/%3E%3Cellipse cx='9.5' cy='6.5' rx='1.6' ry='4.5' fill='%23fff7e6' transform='rotate%28-12 9.5 6.5%29'/%3E%3Cellipse cx='13' cy='6.5' rx='1.6' ry='4.5' fill='%23fff7e6' transform='rotate%2810 13 6.5%29'/%3E%3Ccircle cx='9.5' cy='14' r='.9' fill='%23d6336c'/%3E%3Ccircle cx='18.5' cy='16' r='1.5' fill='%23fff'/%3E%3C/svg%3E");
+}
+[data-festival='midautumn-day'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 20q8-6 18-16' stroke='%237a5a2b' stroke-width='1.3' fill='none'/%3E%3Cg fill='%235e8c3a'%3E%3Cellipse cx='8' cy='14' rx='3.5' ry='1.5' transform='rotate%28-35 8 14%29'/%3E%3Cellipse cx='15' cy='8' rx='3.5' ry='1.5' transform='rotate%28-35 15 8%29'/%3E%3C/g%3E%3Cg fill='%23f2b33c'%3E%3Ccircle cx='11' cy='14' r='1.5'/%3E%3Ccircle cx='13' cy='12' r='1.3'/%3E%3Ccircle cx='17' cy='11' r='1.5'/%3E%3Ccircle cx='10' cy='10.5' r='1.2'/%3E%3Ccircle cx='18.5' cy='5.5' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-festival='halloween'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 21V11a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z' fill='%23f5ede3'/%3E%3Cellipse cx='9.5' cy='11' rx='1.2' ry='1.7' fill='%231a1020'/%3E%3Cellipse cx='14.5' cy='11' rx='1.2' ry='1.7' fill='%231a1020'/%3E%3Cellipse cx='12' cy='15' rx='1.3' ry='1' fill='%231a1020'/%3E%3C/svg%3E");
+}
+[data-festival='chongyang'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 21l7-12 4 6 3-4 8 10z' fill='%239a4416'/%3E%3Cpath d='M8 9l2 3.5-2-1-1.5 1.5z' fill='%23fff3d6'/%3E%3Ccircle cx='18' cy='5' r='2.5' fill='%23e2a93a'/%3E%3C/svg%3E");
+}
+[data-festival='laba'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v4' stroke='%235e8c3a' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M12 7c-5 1-7 5-6 9 1 3 4 4 6 4s5-1 6-4c1-4-1-8-6-9z' fill='%238cc084'/%3E%3Cpath d='M12 8q-3 5 0 12M12 8q3 5 0 12' stroke='%235e8c3a' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='xiaonian'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='13' r='7.5' fill='%23e8b04a'/%3E%3Cpath d='M12 5.5q-4 7.5 0 15M12 5.5q4 7.5 0 15' stroke='%23b8752a' stroke-width='1' fill='none'/%3E%3Cpath d='M12 3v3' stroke='%23b5211f' stroke-width='1.6' stroke-linecap='round'/%3E%3Cellipse cx='9' cy='10' rx='1.5' ry='2.5' fill='%23fff' opacity='.45'/%3E%3C/svg%3E");
+}
+[data-festival='national'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 12V3M12 12l6.4-6.4M12 12h9M12 12l6.4 6.4M12 12v9M12 12l-6.4 6.4M12 12H3M12 12L5.6 5.6' stroke='%23ffd700'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.5' fill='%23d6263f'/%3E%3Cg fill='%23d6263f'%3E%3Ccircle cx='12' cy='3' r='1.2'/%3E%3Ccircle cx='21' cy='12' r='1.2'/%3E%3Ccircle cx='12' cy='21' r='1.2'/%3E%3Ccircle cx='3' cy='12' r='1.2'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-festival='term-spring'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l6 7-6 9-6-9z' fill='%23f0a3b5'/%3E%3Cpath d='M12 2v16M6 9h12' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M12 18q-2 2 0 3t0 3' stroke='%234fa06a' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='term-summer'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9a10 10 0 0 0 20 0z' fill='%2326958f'/%3E%3Cpath d='M3.5 9a8.5 8.5 0 0 0 17 0z' fill='%23ff6b7a'/%3E%3Cg fill='%231a2a2a'%3E%3Cellipse cx='8' cy='12' rx='.7' ry='1'/%3E%3Cellipse cx='12' cy='14' rx='.7' ry='1'/%3E%3Cellipse cx='16' cy='12' rx='.7' ry='1'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-festival='term-autumn'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='14' r='8' fill='%23f07a1a'/%3E%3Cpath d='M12 7l-4-2 2 3-4 1 4 1 2 2 2-2 4-1-4-1 2-3z' fill='%234f7a2c'/%3E%3Cellipse cx='9' cy='13' rx='1.5' ry='2.5' fill='%23fff' opacity='.35'/%3E%3C/svg%3E");
+}
+[data-festival='term-winter'] {
+  --festival-badge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 15c0-5 4.5-9 10-9s10 4 10 9c0 1-1 2-2 2H4c-1 0-2-1-2-2z' fill='%23f7f3ea' stroke='%23c9bfae' stroke-width='1'/%3E%3Cpath d='M5 8l1 2M8 6.5l.7 2.2M12 6v2.3M16 6.5l-.7 2.2M19 8l-1 2' stroke='%23c9bfae' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* 底部导航各按钮的节日图案：第 1 个用 --festival-badge，第 2–4 个依次用下面三种，每个按钮都不一样 */
+[data-festival='christmas'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='14' cy='14' rx='6' ry='3.5' fill='%238b5a2b'/%3E%3Cpath d='M10 16v6M12 17v5M16 17v5M18.5 15.5v6.5' stroke='%236b4220' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M9.5 13L7 8h2.6l2.4 4z' fill='%238b5a2b'/%3E%3Cellipse cx='7' cy='7.6' rx='2.7' ry='1.9' fill='%238b5a2b'/%3E%3Ccircle cx='4.4' cy='8.1' r='1.2' fill='%23e03131'/%3E%3Ccircle cx='7.4' cy='7' r='.45' fill='%23222'/%3E%3Cpath d='M7 6L6 2M6.3 3.3L4.6 2.3M7.8 6l1.6-3.6M8.9 3.6l1.6-.6' stroke='%23d8b27a' stroke-width='.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M20 13l1.5-1' stroke='%238b5a2b' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12q-2.5-3.5 1-5' stroke='%23c93a36' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3Crect x='9' y='6' width='5' height='5' fill='%232f7d4a'/%3E%3Crect x='11' y='6' width='1.2' height='5' fill='%23f2d16b'/%3E%3Cpath d='M4.5 11H18a3 3 0 0 1 3 3v3H8a3.5 3.5 0 0 1-3.5-3.5z' fill='%23c93a36'/%3E%3Cpath d='M8 17v3.5M16 17v3.5' stroke='%23d9a21b' stroke-width='1.3'/%3E%3Cpath d='M2.5 20.5H18q3.5 0 3.5-3' stroke='%23d9a21b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M7 13.5h11' stroke='%23f2d16b' stroke-width='.8'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='17' r='5.5' fill='%23fff' stroke='%23c7d3e2' stroke-width='.7'/%3E%3Ccircle cx='12' cy='9' r='3.6' fill='%23fff' stroke='%23c7d3e2' stroke-width='.7'/%3E%3Crect x='9.5' y='2.5' width='5' height='3.5' fill='%232b2b33'/%3E%3Crect x='8.3' y='5.6' width='7.4' height='1.2' fill='%232b2b33'/%3E%3Cpath d='M12 9.2l3.4.8-3.4.6z' fill='%23f08a24'/%3E%3Ccircle cx='10.8' cy='8.2' r='.5' fill='%232b2b33'/%3E%3Ccircle cx='13.2' cy='8.2' r='.5' fill='%232b2b33'/%3E%3Crect x='8.8' y='11.6' width='6.4' height='1.5' rx='.7' fill='%23c93a36'/%3E%3Ccircle cx='12' cy='16' r='.6' fill='%232b2b33'/%3E%3Ccircle cx='12' cy='18.5' r='.6' fill='%232b2b33'/%3E%3C/svg%3E");
+}
+[data-festival='newyear'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6' cy='5.5' r='2.3' fill='%23d9a21b'/%3E%3Ccircle cx='18' cy='5.5' r='2.3' fill='%23d9a21b'/%3E%3Ccircle cx='12' cy='13' r='8' fill='%23fff' stroke='%2323315e' stroke-width='1.6'/%3E%3Cpath d='M12 13V7.5' stroke='%23d9a21b' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M12 13l-.8-3.6' stroke='%2323315e' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='13' r='1' fill='%2323315e'/%3E%3Cpath d='M7 21l1.5-2M17 21l-1.5-2' stroke='%2323315e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 3h9l-1.2 7.5a3.3 3.3 0 0 1-6.6 0z' fill='%23f5d77a' stroke='%23b88a1c' stroke-width='.8'/%3E%3Cpath d='M12 13.8V21M8.5 21.5h7' stroke='%23b88a1c' stroke-width='1.3' stroke-linecap='round'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='11' cy='8' r='.7'/%3E%3Ccircle cx='13' cy='6' r='.6'/%3E%3Ccircle cx='12' cy='10' r='.5'/%3E%3C/g%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 22l5-11 6.5 6.5z' fill='%2323315e'/%3E%3Cpath d='M5.2 17.2l4.3 2.3M6.7 13.8l5.2 3.3' stroke='%23d9a21b' stroke-width='1.1'/%3E%3Cg fill='%23d9a21b'%3E%3Crect x='15' y='3' width='2' height='2' transform='rotate%2820 16 4%29'/%3E%3Ccircle cx='20' cy='8' r='1.1'/%3E%3C/g%3E%3Cg fill='%23e0457c'%3E%3Crect x='11' y='5' width='2' height='2' transform='rotate%28-25 12 6%29'/%3E%3Ccircle cx='19' cy='13' r='1'/%3E%3C/g%3E%3Cpath d='M15 9l3-3M16 11l4-1M13 8l.5-4' stroke='%233a9ae8' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-festival='spring'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l9.5 9.5L12 21 2.5 11.5z' fill='%23c4161c'/%3E%3Cpath d='M12 4l7.5 7.5L12 19l-7.5-7.5z' fill='none' stroke='%23e7b53c' stroke-width='.7'/%3E%3Ctext x='12' y='14.6' font-size='8.5' font-weight='700' text-anchor='middle' fill='%23f6d26b'%3E%E7%A6%8F%3C/text%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='3' width='14' height='19' rx='1.6' fill='%23d62828'/%3E%3Cpath d='M5 4.6q7 6.5 14 0V4.5a1.5 1.5 0 0 0-1.5-1.5h-11A1.5 1.5 0 0 0 5 4.5z' fill='%23b5121b'/%3E%3Ccircle cx='12' cy='10' r='2.4' fill='%23f2c14e'/%3E%3Cpath d='M8.5 16h7M8.5 18.5h7' stroke='%23f2c14e' stroke-width='.8' opacity='.7'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='14.5' r='7.5' fill='%23f39a1e'/%3E%3Cpath d='M12 7V5' stroke='%236b4a2b' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M12 6c2-3 5-3 6-2-1 2-4 3-6 2z' fill='%233f8f4a'/%3E%3Cellipse cx='9' cy='12' rx='1.6' ry='2.4' fill='%23fff' opacity='.4'/%3E%3Ccircle cx='12' cy='7.6' r='.8' fill='%23c46b10'/%3E%3C/svg%3E");
+}
+[data-festival='lantern'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='8.6' cy='7.5' rx='1.4' ry='4' fill='%23fff' stroke='%23e8553b' stroke-width='.7' transform='rotate%28-15 8.6 7.5%29'/%3E%3Cellipse cx='11.6' cy='7.5' rx='1.4' ry='4' fill='%23fff' stroke='%23e8553b' stroke-width='.7' transform='rotate%2810 11.6 7.5%29'/%3E%3Cellipse cx='13' cy='15' rx='8' ry='4.8' fill='%23fff' stroke='%23e8553b' stroke-width='.8'/%3E%3Cpath d='M9 14q4 3 8 0' stroke='%23e8553b' stroke-width='.8' fill='none'/%3E%3Ccircle cx='7.6' cy='13.6' r='.9' fill='%23e8553b'/%3E%3Ccircle cx='8.5' cy='21.5' r='1.7' fill='%23e8553b'/%3E%3Ccircle cx='17.5' cy='21.5' r='1.7' fill='%23e8553b'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v4.5' stroke='%23b5321e' stroke-width='1.1'/%3E%3Crect x='6.5' y='6' width='11' height='15.5' rx='1' fill='%23e8553b'/%3E%3Crect x='7.8' y='7.3' width='8.4' height='12.9' rx='.6' fill='none' stroke='%23f6d26b' stroke-width='.6'/%3E%3Ctext x='12' y='17' font-size='9' font-weight='700' text-anchor='middle' fill='%23fff8e6'%3E%3F%3C/text%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21c-4 0-8-3-8-7 3 1 5 3 8 7zM12 21c4 0 8-3 8-7-3 1-5 3-8 7z' fill='%23f28aa8'/%3E%3Cpath d='M12 21c-3-3-3-9 0-13 3 4 3 10 0 13z' fill='%23f7a8c0'/%3E%3Crect x='11.2' y='8' width='1.6' height='3.5' fill='%23fff3c4'/%3E%3Ccircle cx='12' cy='6.8' r='1.4' fill='%23ffd76a'/%3E%3C/svg%3E");
+}
+[data-festival='valentine'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V11' stroke='%233a8c58' stroke-width='1.5'/%3E%3Cpath d='M12 17c-3 0-5-2-5-4 3 0 5 2 5 4zM12 15c3 0 4.5-1.5 4.5-3.5-2.5 0-4.5 1.5-4.5 3.5z' fill='%233a8c58'/%3E%3Ccircle cx='12' cy='7.5' r='5' fill='%23d6336c'/%3E%3Cpath d='M12 5.5a2 2 0 1 1-2 2.5M9 5.5q3-3 6 0' stroke='%23a61e4d' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22s-9.5-5.8-9.5-12C2.5 6.5 5 4.5 7.6 4.5c1.9 0 3.4 1 4.4 2.4 1-1.4 2.5-2.4 4.4-2.4 2.6 0 5.1 2 5.1 5.5 0 6.2-9.5 12-9.5 12z' fill='%238a1f3d'/%3E%3Cpath d='M12 18s-6-3.6-6-7.3c0-1.8 1.3-3 2.8-3 1.4 0 2.6.9 3.2 2 .6-1.1 1.8-2 3.2-2 1.5 0 2.8 1.2 2.8 3 0 3.7-6 7.3-6 7.3z' fill='%23c4566f'/%3E%3Cg fill='%235a1426'%3E%3Ccircle cx='9.5' cy='11' r='1.1'/%3E%3Ccircle cx='14.5' cy='11' r='1.1'/%3E%3Ccircle cx='12' cy='14.3' r='1.1'/%3E%3C/g%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-8-10c0-2.8 2-4.5 4.3-4.5 1.6 0 3 .8 3.7 2 .7-1.2 2.1-2 3.7-2C18 6.5 20 8.2 20 11c0 5-8 10-8 10z' fill='%23e0457c'/%3E%3Cpath d='M2.5 20L21 4' stroke='%239a6b3a' stroke-width='1.3'/%3E%3Cpath d='M21.5 3.5l-4 .7 1.3 1.4z' fill='%239a6b3a'/%3E%3Cpath d='M2.5 20l-.5-2.5M2.5 20l2.4.5M4 18.7l-.4-2.4M4 18.7l2.4.5' stroke='%23f28aa8' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-festival='mother'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22v-9' stroke='%235e8c3a' stroke-width='1.4'/%3E%3Cpath d='M12 19c-3-.5-4.5-2.5-5-4 2.5 0 4.5 1.5 5 4z' fill='%235e8c3a'/%3E%3Cpath d='M10.3 11.5h3.4l-.9 2.5h-1.6z' fill='%235e8c3a'/%3E%3Cpath d='M6.5 10l1.5-5 1.5 2 1.2-3.5 1.3 3 1.3-3 1.2 3.5 1.5-2 1.5 5z' fill='%23e0668e'/%3E%3Cellipse cx='12' cy='10.3' rx='5.6' ry='2.2' fill='%23c94d77'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='10.5' width='16' height='11' rx='.8' fill='%23e0668e'/%3E%3Crect x='3' y='8' width='18' height='3.5' rx='.8' fill='%23c94d77'/%3E%3Crect x='10.8' y='8' width='2.4' height='13.5' fill='%23fff'/%3E%3Cpath d='M12 8C9 4 6 5 7 7.5 8 8.5 10 8 12 8zM12 8c3-4 6-3 5-.5C16 8.5 14 8 12 8z' fill='%23fff'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 16V8.5' stroke='%234f9a52' stroke-width='1.3'/%3E%3Cpath d='M12 14c2.5-.3 4-2 4.5-4-2.5.3-4 2-4.5 4z' fill='%234f9a52'/%3E%3Cpath d='M8.5 3.5l1.6 2L12 2.5l1.9 3 1.6-2v3.5a3.5 3.5 0 0 1-7 0z' fill='%23f28aa8'/%3E%3Cpath d='M6.5 15.5h11l-1.6 6.5H8.1z' fill='%23c8773d'/%3E%3Crect x='6' y='15' width='12' height='1.8' rx='.5' fill='%23a85e2a'/%3E%3C/svg%3E");
+}
+[data-festival='children'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22.5V13' stroke='%23e9dcc4' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='8' r='6' fill='%23ff6b6b'/%3E%3Cpath d='M12 8a1.5 1.5 0 0 1 3 0 3 3 0 0 1-6 0 4.5 4.5 0 0 1 9 0' stroke='%23fff' stroke-width='1.2' fill='none'/%3E%3Crect x='10.5' y='13' width='3' height='1.6' rx='.5' fill='%233a9ae8'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v11H5.5z' fill='%23ffd23f'/%3E%3Cpath d='M12 6.5l5 8.5h-5z' fill='%23fff'/%3E%3Cpath d='M2 15h20l-3.5 6h-13z' fill='%233a9ae8'/%3E%3Cpath d='M4 20.5q2-1.5 4 0t4 0 4 0 4 0' stroke='%234cc9a0' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='14' width='8' height='8' rx='.8' fill='%23ff6b6b'/%3E%3Crect x='13' y='14' width='8' height='8' rx='.8' fill='%233a9ae8'/%3E%3Crect x='8' y='5.5' width='8' height='8' rx='.8' fill='%23ffd23f'/%3E%3Ctext x='7' y='20.5' font-size='6' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3Ctext x='17' y='20.5' font-size='6' font-weight='700' text-anchor='middle' fill='%23fff'%3EB%3C/text%3E%3Ctext x='12' y='12' font-size='6' font-weight='700' text-anchor='middle' fill='%23fff'%3EC%3C/text%3E%3C/svg%3E");
+}
+[data-festival='father'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.8 2.5h4.4l-1.1 3.3h-2.2z' fill='%232c5580'/%3E%3Cpath d='M10.9 5.8h2.2l3.3 11.5L12 22l-4.4-4.7z' fill='%233a6ca0'/%3E%3Cpath d='M10 10l4-2M9.3 13.5l5.8-3M8.8 17l7-3.6' stroke='%23c9a227' stroke-width='1'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='18' rx='10.5' ry='2.8' fill='%232d3e50'/%3E%3Cpath d='M6 18c0-6.5 2.2-10 6-10s6 3.5 6 10z' fill='%233a4f66'/%3E%3Cpath d='M9.5 9q2.5 2 5 0' stroke='%232d3e50' stroke-width='1' fill='none'/%3E%3Crect x='6' y='14' width='12' height='2.2' fill='%23c9a227'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 2.5a5 5 0 0 0-4.6 6.9L2.8 16.5 6 19.7l7.1-7.1A5 5 0 0 0 20 8l-3 3-3.2-.9L12.9 7l3-3a5 5 0 0 0-1.4-1.5z' fill='%238a98a8'/%3E%3Ccircle cx='5' cy='17.5' r='.9' fill='%235b6774'/%3E%3C/svg%3E");
+}
+[data-festival='dragonboat'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3L21.5 20.5h-19z' fill='%235e9c4a'/%3E%3Cpath d='M12 3l-3 17.5M12 3l4 17.5' stroke='%233d7a32' stroke-width='.9'/%3E%3Cpath d='M6.2 13.5h11.6M4.5 17h15' stroke='%23e2c27a' stroke-width='1.4'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5V6' stroke='%23c4161c' stroke-width='1.2'/%3E%3Cpath d='M7 7h10l1 8.5a6 6 0 0 1-12 0z' fill='%23d63a2f'/%3E%3Ccircle cx='12' cy='13' r='2.6' fill='none' stroke='%23f2c14e' stroke-width='1.1'/%3E%3Cpath d='M12 11.4v3.2M10.4 13h3.2' stroke='%23f2c14e' stroke-width='.9'/%3E%3Cpath d='M10.5 21l-1 2.5M12 21.5v2M13.5 21l1 2.5' stroke='%23d9a21b' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 22q1-9-2-18M12 22q0-10 1-19M16 22q-1-8 3-16' stroke='%233a8c58' stroke-width='1.2' fill='none'/%3E%3Cg fill='%235fae6e'%3E%3Cellipse cx='6.5' cy='9' rx='2.6' ry='1' transform='rotate%28-55 6.5 9%29'/%3E%3Cellipse cx='9' cy='12.5' rx='2.6' ry='1' transform='rotate%2840 9 12.5%29'/%3E%3Cellipse cx='11' cy='7' rx='2.6' ry='1' transform='rotate%28-50 11 7%29'/%3E%3Cellipse cx='14.5' cy='10' rx='2.6' ry='1' transform='rotate%2845 14.5 10%29'/%3E%3Cellipse cx='17.5' cy='8' rx='2.6' ry='1' transform='rotate%28-40 17.5 8%29'/%3E%3C/g%3E%3Crect x='7' y='16' width='10' height='2' rx='.6' fill='%23d63a2f'/%3E%3C/svg%3E");
+}
+[data-festival='qixi'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 12.5l7-3.5-1 3.3 1 1.4-7 .8z' fill='%232b3a7a'/%3E%3Cellipse cx='11' cy='13.5' rx='6' ry='3.6' fill='%231c2148'/%3E%3Cellipse cx='10.5' cy='15.4' rx='3.6' ry='1.9' fill='%23fff'/%3E%3Cpath d='M9 12q4-2.5 7 0-3 1.5-7 0z' fill='%233c4fa0'/%3E%3Ccircle cx='5.6' cy='10.6' r='2.9' fill='%231c2148'/%3E%3Cpath d='M3 10.3l-2.6.6L3 11.5z' fill='%23666'/%3E%3Ccircle cx='5' cy='10' r='.55' fill='%23fff'/%3E%3Cpath d='M10 17v4.5M13 17v4.5' stroke='%23555' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 15.5V22.5' stroke='%234f9a52' stroke-width='1.3'/%3E%3Cpath d='M12 20c2-.2 4-1.6 4.2-3.8-2.2 0-4 1.6-4.2 3.8z' fill='%234f9a52'/%3E%3Ccircle cx='12' cy='9' r='7' fill='%239b6bd0'/%3E%3Cpath d='M12 9V2.2M12 9l6.5 2M12 9l4 5.5M12 9l-4 5.5M12 9l-6.5 2' stroke='%23cdb2f0' stroke-width='.9'/%3E%3Ccircle cx='12' cy='9' r='2' fill='%23fff'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='3' width='12' height='2.6' rx='1' fill='%23b5835a'/%3E%3Crect x='6' y='19.4' width='12' height='2.6' rx='1' fill='%23b5835a'/%3E%3Crect x='8' y='5.6' width='8' height='13.8' fill='%23e0457c'/%3E%3Cpath d='M8 8h8M8 10.5h8M8 13h8M8 15.5h8' stroke='%23b8325f' stroke-width='.6'/%3E%3Cpath d='M16 12q4.5 2 2.5 7' stroke='%23e0457c' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='midautumn'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='14' r='8.5' fill='%23d9963a'/%3E%3Ccircle cx='12' cy='14' r='8.5' fill='none' stroke='%23b87526' stroke-width='1.4' stroke-dasharray='2.2 1.2'/%3E%3Ccircle cx='12' cy='14' r='5' fill='none' stroke='%23b87526'/%3E%3Cpath d='M12 10.5v7M8.5 14h7' stroke='%23b87526' stroke-width='1.2'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v3.5' stroke='%23d9a21b' stroke-width='1.2'/%3E%3Crect x='9' y='5' width='6' height='1.6' fill='%23d9a21b'/%3E%3Cellipse cx='12' cy='12' rx='6.5' ry='5.5' fill='%23d6263f'/%3E%3Cpath d='M12 6.5q-4 5.5 0 11M12 6.5q4 5.5 0 11' stroke='%23a3121f' fill='none'/%3E%3Crect x='9' y='17.4' width='6' height='1.6' fill='%23d9a21b'/%3E%3Cpath d='M12 19v4' stroke='%23d9a21b' stroke-width='1.6'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5q1 1.5 0 3M12 4q1 1.5 0 3' stroke='%23fff' stroke-width='1' fill='none' opacity='.6' stroke-linecap='round'/%3E%3Cellipse cx='12' cy='15.5' rx='7' ry='5.5' fill='%235b8c7a'/%3E%3Cellipse cx='12' cy='10.2' rx='3.6' ry='1.3' fill='%23477565'/%3E%3Ccircle cx='12' cy='8.8' r='1' fill='%23477565'/%3E%3Cpath d='M5.3 14.5L1.8 11.3l.6 2.8 2.9 3.5z' fill='%235b8c7a'/%3E%3Cpath d='M18.8 12.5q4 3 0 6.5' stroke='%235b8c7a' stroke-width='1.7' fill='none'/%3E%3C/svg%3E");
+}
+[data-festival='midautumn-day'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='14' r='8.5' fill='%23d9963a'/%3E%3Ccircle cx='12' cy='14' r='8.5' fill='none' stroke='%23b87526' stroke-width='1.4' stroke-dasharray='2.2 1.2'/%3E%3Ccircle cx='12' cy='14' r='5' fill='none' stroke='%23b87526'/%3E%3Cpath d='M12 10.5v7M8.5 14h7' stroke='%23b87526' stroke-width='1.2'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.5' rx='6.5' ry='5' fill='%23fff' stroke='%23d8c39a' stroke-width='.7'/%3E%3Cellipse cx='9.5' cy='7' rx='1.6' ry='4.5' fill='%23fff' stroke='%23d8c39a' stroke-width='.7' transform='rotate%28-12 9.5 7%29'/%3E%3Cellipse cx='13' cy='7' rx='1.6' ry='4.5' fill='%23fff' stroke='%23d8c39a' stroke-width='.7' transform='rotate%2810 13 7%29'/%3E%3Ccircle cx='9.5' cy='14.5' r='.9' fill='%23d6336c'/%3E%3Ccircle cx='18.5' cy='16.5' r='1.5' fill='%23fff' stroke='%23d8c39a' stroke-width='.6'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5v3.5' stroke='%23d9a21b' stroke-width='1.2'/%3E%3Crect x='9' y='5' width='6' height='1.6' fill='%23d9a21b'/%3E%3Cellipse cx='12' cy='12' rx='6.5' ry='5.5' fill='%23d6263f'/%3E%3Cpath d='M12 6.5q-4 5.5 0 11M12 6.5q4 5.5 0 11' stroke='%23a3121f' fill='none'/%3E%3Crect x='9' y='17.4' width='6' height='1.6' fill='%23d9a21b'/%3E%3Cpath d='M12 19v4' stroke='%23d9a21b' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+[data-festival='halloween'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 15c-2-3-6-4-10.5-3 2.2 1 3.3 2.2 3.3 4.2 1.6-1 3.2-1 4.4 0 .6-1 1.7-1.5 2.8-1.2 1.1-.3 2.2.2 2.8 1.2 1.2-1 2.8-1 4.4 0 0-2 1.1-3.2 3.3-4.2C18 11 14 12 12 15z' fill='%232a1a3a'/%3E%3Ccircle cx='12' cy='13.5' r='2.3' fill='%232a1a3a'/%3E%3Cpath d='M10.4 12l.2-2.4 1.2 1.5M13.6 12l-.2-2.4-1.2 1.5' fill='%232a1a3a' stroke='%232a1a3a' stroke-width='.6'/%3E%3Ccircle cx='11.2' cy='13.3' r='.5' fill='%23ffb703'/%3E%3Ccircle cx='12.8' cy='13.3' r='.5' fill='%23ffb703'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='19.5' rx='10.5' ry='2.7' fill='%233a2252'/%3E%3Cpath d='M6.5 19.5L12.5 3l1.5 4.5 3.5 12z' fill='%234b2c6b'/%3E%3Cpath d='M7.2 16.5h10.3l.4 2H6.6z' fill='%23f07a1a'/%3E%3Crect x='11' y='16.3' width='2.6' height='2.4' fill='none' stroke='%23ffd166' stroke-width='.8'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='6.5' r='1.6' fill='%238ef08e'/%3E%3Ccircle cx='14' cy='4' r='1.1' fill='%238ef08e'/%3E%3Cpath d='M4 12h16a8 7.5 0 0 1-16 0z' fill='%232a2a33'/%3E%3Cellipse cx='12' cy='11' rx='8.2' ry='1.8' fill='%236bd36b'/%3E%3Crect x='3' y='10.5' width='18' height='2' rx='1' fill='%23454552'/%3E%3Cpath d='M7 18.5l-1.5 3.5M17 18.5l1.5 3.5' stroke='%232a2a33' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-festival='chongyang'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 22q4-6 8-9t8-10' stroke='%236b3d1a' stroke-width='1.4' fill='none'/%3E%3Cg fill='%235e8c3a'%3E%3Cellipse cx='8' cy='14' rx='3' ry='1.3' transform='rotate%28-60 8 14%29'/%3E%3Cellipse cx='16' cy='6' rx='3' ry='1.3' transform='rotate%2820 16 6%29'/%3E%3C/g%3E%3Cg fill='%23d6263f'%3E%3Ccircle cx='11' cy='15.5' r='1.6'/%3E%3Ccircle cx='13.5' cy='14.5' r='1.6'/%3E%3Ccircle cx='12' cy='12.6' r='1.5'/%3E%3Ccircle cx='18' cy='9' r='1.5'/%3E%3Ccircle cx='19.5' cy='6.8' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3.5' y='16' width='17' height='5.5' rx='1' fill='%23e9c27a'/%3E%3Crect x='5.5' y='11.5' width='13' height='4.5' rx='1' fill='%23f3dca5'/%3E%3Crect x='7.5' y='7' width='9' height='4.5' rx='1' fill='%23e9c27a'/%3E%3Cg fill='%23c4161c'%3E%3Ccircle cx='8' cy='18.7' r='.7'/%3E%3Ccircle cx='12' cy='18.7' r='.7'/%3E%3Ccircle cx='16' cy='18.7' r='.7'/%3E%3Ccircle cx='12' cy='9.3' r='.7'/%3E%3C/g%3E%3Cpath d='M12 7V1.5' stroke='%239a4416' stroke-width='.9'/%3E%3Cpath d='M12 1.5h5l-1.4 1.5 1.4 1.5h-5z' fill='%23d6263f'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4.5V2.2' stroke='%236b3d1a' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='8' r='3.6' fill='%23e2a93a'/%3E%3Ccircle cx='12' cy='16' r='6' fill='%23e2a93a'/%3E%3Crect x='9.8' y='10.6' width='4.4' height='1.6' rx='.5' fill='%239a4416'/%3E%3Cpath d='M14 11.4q3.5 1 2.5 5.5' stroke='%23d6263f' stroke-width='1.1' fill='none'/%3E%3Cellipse cx='9.5' cy='15' rx='1.4' ry='2.4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E");
+}
+[data-festival='laba'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 22q6-4 9-10t9-9' stroke='%235a3a2a' stroke-width='1.5' fill='none'/%3E%3Cg fill='%23f08aa8'%3E%3Ccircle cx='7.5' cy='17' r='2.6'/%3E%3Ccircle cx='13' cy='10' r='2.6'/%3E%3Ccircle cx='18.5' cy='4.5' r='2.3'/%3E%3C/g%3E%3Cg fill='%23ffd76a'%3E%3Ccircle cx='7.5' cy='17' r='.9'/%3E%3Ccircle cx='13' cy='10' r='.9'/%3E%3Ccircle cx='18.5' cy='4.5' r='.8'/%3E%3C/g%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23a3261f'%3E%3Cellipse cx='8' cy='16' rx='3.4' ry='4.6' transform='rotate%28-25 8 16%29'/%3E%3Cellipse cx='16' cy='16' rx='3.4' ry='4.6' transform='rotate%2825 16 16%29'/%3E%3Cellipse cx='12' cy='10' rx='3.4' ry='4.6'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.4'%3E%3Cellipse cx='7' cy='14.5' rx='.8' ry='1.6' transform='rotate%28-25 7 14.5%29'/%3E%3Cellipse cx='11' cy='8.5' rx='.8' ry='1.6'/%3E%3Cellipse cx='15' cy='14.5' rx='.8' ry='1.6' transform='rotate%2825 15 14.5%29'/%3E%3C/g%3E%3Cpath d='M12 5.5V3.5' stroke='%236b4a2b' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10v2.2c3 1 4 4 4 6.8 0 4-3 6-9 6s-9-2-9-6c0-2.8 1-5.8 4-6.8z' fill='%238a5a32'/%3E%3Cpath d='M5.5 7.5q6.5-5 13 0z' fill='%23d6263f'/%3E%3Crect x='6.5' y='7.3' width='11' height='1.4' rx='.5' fill='%23f2c14e'/%3E%3Crect x='9.5' y='12' width='5' height='5.5' rx='.6' fill='%23f3e2bf'/%3E%3C/svg%3E");
+}
+[data-festival='xiaonian'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 2L11.5 12.5' stroke='%23b8752a' stroke-width='1.7' stroke-linecap='round'/%3E%3Cpath d='M9.5 11l5 3.2L11 22H3z' fill='%23e1b860'/%3E%3Cpath d='M10.3 13l3 2' stroke='%23b5211f' stroke-width='1.3'/%3E%3Cpath d='M6 21l3-6M8.5 21.5l2.5-5.5' stroke='%23c39a3e' stroke-width='.7'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12.5' r='9.5' fill='%23c4161c'/%3E%3Cg fill='%23f6e0b5'%3E%3Cellipse cx='12' cy='7.3' rx='1.6' ry='3'/%3E%3Cellipse cx='12' cy='17.7' rx='1.6' ry='3'/%3E%3Cellipse cx='6.8' cy='12.5' rx='3' ry='1.6'/%3E%3Cellipse cx='17.2' cy='12.5' rx='3' ry='1.6'/%3E%3C/g%3E%3Ccircle cx='12' cy='12.5' r='2' fill='none' stroke='%23f6e0b5' stroke-width='1'/%3E%3Ccircle cx='12' cy='12.5' r='8' fill='none' stroke='%23f6e0b5' stroke-width='.6' stroke-dasharray='1.4 1.4'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5q1 1.5 0 3M14 4.5q1 1.5 0 3' stroke='%23c9bfae' stroke-width='1' fill='none' stroke-linecap='round'/%3E%3Cpath d='M5 10.5h14a7 3 0 0 1-14 0z' fill='%233a3a40'/%3E%3Crect x='3' y='12.5' width='18' height='9.5' rx='1' fill='%23b8752a'/%3E%3Cpath d='M9 22v-3.5a3 3 0 0 1 6 0V22z' fill='%233a2312'/%3E%3Cpath d='M12 21.8c-1.4 0-2-1-1.4-2.3l1.4-1.7 1.4 1.7c.6 1.3 0 2.3-1.4 2.3z' fill='%23f2b33c'/%3E%3C/svg%3E");
+}
+[data-festival='national'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2v20.5' stroke='%23b8860b' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M5.6 3h15v10.5H5.6z' fill='%23de2910'/%3E%3Cpath d='M9 4.6l.7 2.1h2.2l-1.8 1.3.7 2.1L9 8.8l-1.8 1.3.7-2.1-1.8-1.3h2.2z' fill='%23ffde00'/%3E%3Cg fill='%23ffde00'%3E%3Ccircle cx='13' cy='5.2' r='.6'/%3E%3Ccircle cx='14.2' cy='7' r='.6'/%3E%3Ccircle cx='14.2' cy='9.2' r='.6'/%3E%3Ccircle cx='13' cy='11' r='.6'/%3E%3C/g%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1.5 22v-8h2v-2h2v2h2v-2h2v2h2V8h1.5V6h2v2h2V6h2v2H19v6h1.5v-2h2v10z' fill='%23c9a26b'/%3E%3Cpath d='M1.5 17.5h21M11.5 11h7.5M7 20v2M15 13.5v4M5 15.5v2M18 19.5v2.5' stroke='%239a7646' stroke-width='.7'/%3E%3Crect x='13.6' y='15' width='2.4' height='3.5' rx='1.2' fill='%237a5a34'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 14c3-1 6-4.5 10.5-4.5 3 0 5 2 7 1.2-1 2-3 3-5 3l-3 4.2c-3.2 1-7.5-.2-9.5-3.9z' fill='%23fff' stroke='%23c9d3e0' stroke-width='.7'/%3E%3Cpath d='M8 13q3-6 8-8-1 5-5 7.5z' fill='%23eef2f7' stroke='%23c9d3e0' stroke-width='.7'/%3E%3Cpath d='M20.8 10.6l2-.6-1.8 1.3z' fill='%23f2a33c'/%3E%3Cpath d='M18 13.5q2 3 4.5 3' stroke='%234f9a52' stroke-width='.9' fill='none'/%3E%3Cg fill='%234f9a52'%3E%3Cellipse cx='20' cy='15.5' rx='1.2' ry='.6' transform='rotate%2830 20 15.5%29'/%3E%3Cellipse cx='21.8' cy='16.3' rx='1.2' ry='.6' transform='rotate%28-20 21.8 16.3%29'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-festival='term-spring'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 11c-3-2.5-7-3-10.5-1.5 3 .3 5.3 1.8 6.5 4L12 15l4-1.5c1.2-2.2 3.5-3.7 6.5-4C19 8 15 8.5 12 11z' fill='%2322304a'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%2322304a'/%3E%3Cpath d='M11 14.5L9 22l3-4.5 3 4.5-2-7.5z' fill='%2322304a'/%3E%3Cellipse cx='12' cy='14' rx='1.4' ry='1.8' fill='%23fff'/%3E%3Cpath d='M11.2 10.6h1.6' stroke='%23d6263f' stroke-width='.9'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3.5q9-3 18 .5' stroke='%236b4a2b' stroke-width='1.4' fill='none'/%3E%3Cpath d='M7 3q-1.5 9 .5 18.5M12 2.3q-.5 9 1 17.5M17 3q.5 8 2 14' stroke='%237cb85a' stroke-width='1' fill='none'/%3E%3Cg fill='%238fd06a'%3E%3Cellipse cx='6.5' cy='8' rx='.7' ry='1.6' transform='rotate%28-20 6.5 8%29'/%3E%3Cellipse cx='6.8' cy='14' rx='.7' ry='1.6' transform='rotate%2820 6.8 14%29'/%3E%3Cellipse cx='12.2' cy='7' rx='.7' ry='1.6' transform='rotate%2820 12.2 7%29'/%3E%3Cellipse cx='12.6' cy='13' rx='.7' ry='1.6' transform='rotate%28-20 12.6 13%29'/%3E%3Cellipse cx='17.4' cy='8' rx='.7' ry='1.6' transform='rotate%28-20 17.4 8%29'/%3E%3Cellipse cx='18.3' cy='13' rx='.7' ry='1.6' transform='rotate%2820 18.3 13%29'/%3E%3C/g%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v1.5' stroke='%238a5a32' stroke-width='1.2'/%3E%3Cpath d='M2 12.5a10 9 0 0 1 20 0q-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0z' fill='%23f0a3b5'/%3E%3Cpath d='M12 3.5q-3 4-5 9M12 3.5q3 4 5 9M12 3.5v9' stroke='%23d97d93' stroke-width='.6' fill='none'/%3E%3Cpath d='M12 12.5v7.5a2 2 0 0 1-4 0' stroke='%238a5a32' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-festival='term-summer'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14.5v8' stroke='%238a5a32' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='9' r='7.5' fill='%23d9c27a'/%3E%3Cpath d='M12 14.5V1.5M12 14.5L6 4M12 14.5l6-10.5M12 14.5L4.6 8M12 14.5l7.4-6.5' stroke='%23b8a050' stroke-width='.7'/%3E%3Ccircle cx='12' cy='9' r='7.5' fill='none' stroke='%23a88d3c' stroke-width='.9'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='11' y='16' width='2' height='7' rx='1' fill='%23d9b380'/%3E%3Cpath d='M7 6a5 5 0 0 1 10 0v11H7z' fill='%235ec9d0'/%3E%3Cpath d='M7 6a5 5 0 0 1 10 0v3H7z' fill='%23ff8fa3'/%3E%3Crect x='8.5' y='9.5' width='1.4' height='5.5' rx='.7' fill='%23fff' opacity='.5'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='20.5' rx='10.5' ry='2.6' fill='%233f9a5a'/%3E%3Cpath d='M12 20.5l3-2.4' stroke='%232f7a46' stroke-width='.7'/%3E%3Cpath d='M12 18c-4 0-8-3-8-7 3 1 5 3 8 7zM12 18c4 0 8-3 8-7-3 1-5 3-8 7z' fill='%23f28aa8'/%3E%3Cpath d='M12 18c-3-3-3-8 0-13 3 4 3 10 0 13z' fill='%23f7a8c0'/%3E%3C/svg%3E");
+}
+[data-festival='term-autumn'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.6 4 3.2-1.2-.8 4 4.5-.8-2.5 3.2 3 1.8-4.8.8.6 3.6-4-2 .2 6.6h-2l.2-6.6-4 2 .6-3.6L3 13l3-1.8L3.5 8l4.5.8-.8-4L10.4 6z' fill='%23d9542b'/%3E%3Cpath d='M12 21.5V9M12 13l-3.5-2.5M12 13l3.5-2.5' stroke='%23a33a1a' stroke-width='.6'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22.5V5' stroke='%23c9a03a' stroke-width='1.2'/%3E%3Cg fill='%23e2b850'%3E%3Cellipse cx='12' cy='4' rx='1.1' ry='2'/%3E%3Cellipse cx='10.3' cy='7.5' rx='1.1' ry='2' transform='rotate%28-30 10.3 7.5%29'/%3E%3Cellipse cx='13.7' cy='7.5' rx='1.1' ry='2' transform='rotate%2830 13.7 7.5%29'/%3E%3Cellipse cx='10.3' cy='11' rx='1.1' ry='2' transform='rotate%28-30 10.3 11%29'/%3E%3Cellipse cx='13.7' cy='11' rx='1.1' ry='2' transform='rotate%2830 13.7 11%29'/%3E%3Cellipse cx='10.3' cy='14.5' rx='1.1' ry='2' transform='rotate%28-30 10.3 14.5%29'/%3E%3Cellipse cx='13.7' cy='14.5' rx='1.1' ry='2' transform='rotate%2830 13.7 14.5%29'/%3E%3C/g%3E%3Cpath d='M12 19c-2-1-3.5-1-5 0M12 18c2-1 3.5-1 5 0' stroke='%23c9a03a' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5.5V3' stroke='%236b4a2b' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M5 10.5a7 5 0 0 1 14 0z' fill='%237a5230'/%3E%3Cpath d='M6 10.5h12c0 6-3 10.5-6 11.5-3-1-6-5.5-6-11.5z' fill='%23c88a3a'/%3E%3Cpath d='M6.5 8.5h11' stroke='%235e3d22' stroke-width='.7'/%3E%3Cellipse cx='9.5' cy='14' rx='1.1' ry='2.4' fill='%23fff' opacity='.35'/%3E%3C/svg%3E");
+}
+[data-festival='term-winter'] {
+  --festival-badge-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 21.5V10.5a5 5 0 0 1 10 0v11z' fill='%23c93a36'/%3E%3Cpath d='M7 13a2.5 2.5 0 0 1-2.8-2.7 2.5 2.5 0 0 1 2.8-2.3' stroke='%23c93a36' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Crect x='6.3' y='18' width='11.4' height='4' rx='1' fill='%23fff' stroke='%23d7dee8' stroke-width='.6'/%3E%3Cpath d='M9 12l3 2 3-2M9 15l3 2 3-2' stroke='%23fff' stroke-width='.9' fill='none'/%3E%3C/svg%3E");
+  --festival-badge-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='17' r='5.5' fill='%23fff' stroke='%23c7d3e2' stroke-width='.7'/%3E%3Ccircle cx='12' cy='9' r='3.6' fill='%23fff' stroke='%23c7d3e2' stroke-width='.7'/%3E%3Crect x='9.5' y='2.5' width='5' height='3.5' fill='%232b2b33'/%3E%3Crect x='8.3' y='5.6' width='7.4' height='1.2' fill='%232b2b33'/%3E%3Cpath d='M12 9.2l3.4.8-3.4.6z' fill='%23f08a24'/%3E%3Ccircle cx='10.8' cy='8.2' r='.5' fill='%232b2b33'/%3E%3Ccircle cx='13.2' cy='8.2' r='.5' fill='%232b2b33'/%3E%3Crect x='8.8' y='11.6' width='6.4' height='1.5' rx='.7' fill='%23c93a36'/%3E%3Ccircle cx='12' cy='16' r='.6' fill='%232b2b33'/%3E%3Ccircle cx='12' cy='18.5' r='.6' fill='%232b2b33'/%3E%3C/svg%3E");
+  --festival-badge-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 22q6-4 9-10t9-9' stroke='%235a3a2a' stroke-width='1.5' fill='none'/%3E%3Cg fill='%23f08aa8'%3E%3Ccircle cx='7.5' cy='17' r='2.6'/%3E%3Ccircle cx='13' cy='10' r='2.6'/%3E%3Ccircle cx='18.5' cy='4.5' r='2.3'/%3E%3C/g%3E%3Cg fill='%23ffd76a'%3E%3Ccircle cx='7.5' cy='17' r='.9'/%3E%3Ccircle cx='13' cy='10' r='.9'/%3E%3Ccircle cx='18.5' cy='4.5' r='.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 /* 节日皮肤下的全站元素。放在 components 层：调用方传入的 utility 类（自定义背景等）仍然优先；
    主按钮与徽章只在保留 bg-primary 时换渐变，卡片只在保留边框时加饰条。 */
 @layer components {
@@ -778,7 +951,16 @@ html[data-theme-transition='true'] body {
         color-mix(in oklab, var(--primary) 12%, transparent),
         transparent 34rem
       ),
-      var(--festival-pattern);
+      var(--festival-pattern), var(--festival-pattern);
+    /* 同一张底纹铺两层：尺寸不成整数倍、再错开起点，叠出来就不像整齐的格子 */
+    background-size:
+      auto,
+      140px 140px,
+      203px 203px;
+    background-position:
+      0 0,
+      0 0,
+      57px 91px;
     scrollbar-color: color-mix(in oklab, var(--primary) 45%, transparent) transparent;
   }
   [data-festival] ::selection {
@@ -861,6 +1043,34 @@ html[data-theme-transition='true'] body {
     background-repeat: no-repeat;
   }
 
+  /* 卡片、徽章边框带一点节日色；下拉与选择项高亮用节日色 */
+  [data-festival] [data-slot='card'][class~='border'] {
+    border-color: color-mix(in oklab, var(--primary) 22%, var(--border));
+  }
+  [data-festival] [data-slot='badge']:is([data-variant='outline'], [data-variant='secondary']) {
+    border-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  [data-festival]
+    :is(
+      [data-slot='dropdown-menu-item'],
+      [data-slot='dropdown-menu-checkbox-item'],
+      [data-slot='dropdown-menu-radio-item'],
+      [data-slot='select-item']
+    )[data-highlighted] {
+    background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+    color: var(--primary);
+  }
+  [data-festival] [data-slot='radio-group-item'][data-state='checked'] {
+    border-color: var(--primary);
+  }
+  [data-festival] [data-slot='separator-root'] {
+    background-image: var(--festival-ribbon);
+    opacity: 0.55;
+  }
+  [data-festival] [data-slot='scroll-area-thumb'] {
+    background-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+
   /* 表头、底部导航 */
   [data-festival] [data-slot='table-header'] {
     background-color: color-mix(in oklab, var(--primary) 6%, transparent);
@@ -870,12 +1080,114 @@ html[data-theme-transition='true'] body {
     background-size: 100% 2px;
     background-repeat: no-repeat;
   }
-  [data-festival] [data-slot='bottom-nav'] [aria-current='page'] {
-    background-image: var(--festival-ribbon);
-    background-position: center top;
-    background-size: 1.5rem 2px;
-    background-repeat: no-repeat;
+  /* 底部导航每一项：底部一小片「地面」，节日的第二种图案（--festival-badge）立在右下角，
+     和顶栏挂着的标志不重复。未选中的小一点、淡一点，选中项再加节日色光晕 */
+  [data-festival] [data-slot='bottom-nav'] li > * {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
   }
+  [data-festival] [data-slot='bottom-nav'] li > *::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 0.35rem;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+  [data-festival] [data-slot='bottom-nav'] li > *::after {
+    content: '';
+    position: absolute;
+    right: 0.15rem;
+    bottom: 0.15rem;
+    z-index: -1;
+    width: 1.5rem;
+    height: 1.5rem;
+    opacity: 0.8;
+    background: var(--festival-badge) center bottom / contain no-repeat;
+  }
+  /* 每个按钮各立一种图案（如圣诞：袜子、麋鹿、雪橇、雪人），超过四个时循环 */
+  [data-festival] [data-slot='bottom-nav'] li:nth-child(4n + 2) > *::after {
+    background-image: var(--festival-badge-2, var(--festival-badge));
+  }
+  [data-festival] [data-slot='bottom-nav'] li:nth-child(4n + 3) > *::after {
+    background-image: var(--festival-badge-3, var(--festival-badge));
+  }
+  [data-festival] [data-slot='bottom-nav'] li:nth-child(4n + 4) > *::after {
+    background-image: var(--festival-badge-4, var(--festival-badge));
+  }
+  [data-festival] [data-slot='bottom-nav'] [aria-current='page'] {
+    background-image: radial-gradient(
+      ellipse 80% 90% at 50% 0%,
+      color-mix(in oklab, var(--primary) 22%, transparent),
+      transparent 75%
+    );
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  [data-festival] [data-slot='bottom-nav'] [aria-current='page']::before {
+    height: 0.4rem;
+    background: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  [data-festival] [data-slot='bottom-nav'] [aria-current='page']::after {
+    right: 0.1rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    opacity: 1;
+  }
+  /* 圣诞、小雪、大雪：地面是一层积雪 */
+  :is(
+      body[data-festival][data-festival-skin='christmas'],
+      body[data-festival][data-festival-skin='term-xiaoxue'],
+      body[data-festival][data-festival-skin='term-daxue']
+    )
+    [data-slot='bottom-nav']
+    li
+    > *::before {
+    height: 0.55rem;
+    border-radius: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V6Q10 1 22 5T46 4T70 6T94 3T120 5V12Z' fill='%23ffffff'/%3E%3C/svg%3E")
+      center bottom / 100% 100% no-repeat;
+    filter: drop-shadow(0 -1px 1px rgb(40 60 90 / 0.15));
+  }
+  [data-festival] [data-slot='bottom-nav'] a:not([aria-current='page']):hover {
+    color: var(--primary);
+  }
+}
+
+/* 内页装饰层（FestivalPageDecor）：顶部晕染、挂饰与飘落的小标志 */
+.festival-page-wash {
+  background:
+    radial-gradient(
+      ellipse 70% 100% at 15% 0%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 80% at 95% 0%,
+      color-mix(in oklab, var(--primary) 12%, transparent),
+      transparent 70%
+    );
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.festival-emblem {
+  background: var(--festival-emblem) center / contain no-repeat;
+}
+.festival-rope {
+  background: color-mix(in oklab, var(--primary) 45%, transparent);
+}
+@keyframes festival-swing {
+  0%,
+  100% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+.festival-swing {
+  transform-origin: top center;
+  animation: festival-swing 3.6s ease-in-out infinite;
 }
 
 /* 原生复选框、单选框、进度条跟随节日主色 */
@@ -918,27 +1230,28 @@ body[data-festival] [data-home-intro] > * {
 
 /* 页面在后台或电量低时暂停节日动画 */
 body[data-festival-paused]
-  :is(.festival-particle, .festival-bulb, .festival-bat, .festival-burst-piece) {
+  :is(.festival-particle, .festival-bulb, .festival-bat, .festival-burst-piece, .festival-swing) {
   animation-play-state: paused;
 }
 
-/* 圣诞、小雪、大雪：首页卡片顶上积雪 */
+/* 圣诞、小雪、大雪：首页图标与卡片顶上积雪 */
+/* 图标：积雪画在图标本体里，被圆角裁切，顺着图标顶边的弧度盖住，悬停上浮时跟着动 */
 :is(
     body[data-festival-skin='christmas'],
     body[data-festival-skin='term-xiaoxue'],
     body[data-festival-skin='term-daxue']
   )
-  :is([data-tile-icon], [data-tile-card])::before {
+  [data-tile-icon]
+  > :first-child::after {
   content: '';
   position: absolute;
-  z-index: 6;
-  left: 6%;
-  right: 6%;
-  top: -6px;
-  height: 14px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='30' viewBox='0 0 140 30'%3E%3Cpath d='M0 14 Q0 2 12 2 H128 Q140 2 140 14 Q132 14 130 20 Q126 26 122 18 Q116 12 104 16 Q96 30 90 16 Q80 10 66 16 Q60 26 54 16 Q40 10 28 16 Q22 24 18 16 Q10 12 0 14 Z' fill='%23ffffff'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-  filter: drop-shadow(0 1px 1px rgb(40 60 90 / 0.18));
+  /* 盖在封面图上，但在线框图标（z-index 1）之下 */
+  z-index: 0;
+  inset: 0 0 auto;
+  height: 30%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='30' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V13Q95 20 90 14Q84 26 77 15Q70 10 62 16Q56 28 49 16Q41 10 33 15Q27 24 20 14Q12 9 0 15Z' fill='%23ffffff'/%3E%3C/svg%3E")
+    center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 1.5px 1px rgb(40 60 90 / 0.22));
   pointer-events: none;
 }
 :is(
@@ -947,9 +1260,17 @@ body[data-festival-paused]
     body[data-festival-skin='term-daxue']
   )
   [data-tile-card]::before {
+  content: '';
+  position: absolute;
+  z-index: 6;
   top: 0;
   left: 0;
   right: 0;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='30' viewBox='0 0 140 30'%3E%3Cpath d='M0 14 Q0 2 12 2 H128 Q140 2 140 14 Q132 14 130 20 Q126 26 122 18 Q116 12 104 16 Q96 30 90 16 Q80 10 66 16 Q60 26 54 16 Q40 10 28 16 Q22 24 18 16 Q10 12 0 14 Z' fill='%23ffffff'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(40 60 90 / 0.18));
+  pointer-events: none;
 }
 
 /* 节日横幅的飘落元素、彩灯闪烁与蝙蝠扑翅 */
@@ -1009,10 +1330,12 @@ body[data-festival-paused]
   }
   .festival-particle,
   .festival-bulb,
-  .festival-bat {
+  .festival-bat,
+  .festival-swing {
     animation: none;
   }
-  .festival-burst-piece {
+  .festival-burst-piece,
+  [data-festival-fall] {
     display: none;
   }
 }

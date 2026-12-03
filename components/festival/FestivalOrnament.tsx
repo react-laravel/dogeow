@@ -323,16 +323,96 @@ function Pumpkin() {
             <path d="M-6 -8 L6 8" stroke="#ffffff" strokeWidth="3" opacity="0.6" />
           </g>
         ))}
-        <rect x="170" y="104" width="14" height="28" rx="4" fill="#4d7c3a" />
-        <ellipse cx="140" cy="188" rx="58" ry="62" fill="#e8650f" />
-        <ellipse cx="214" cy="188" rx="58" ry="62" fill="#e8650f" />
-        <ellipse cx="177" cy="186" rx="50" ry="66" fill="#ff7a1a" />
-        <polygon points="146,170 166,170 156,152" fill="#2a1405" />
-        <polygon points="188,170 208,170 198,152" fill="#2a1405" />
-        <path
-          d="M134 200 L148 212 L160 200 L174 214 L188 200 L202 214 L216 200 L222 206 Q177 240 128 206 Z"
-          fill="#2a1405"
+        <defs>
+          {/* 南瓜瓣：左上受光，边缘压暗 */}
+          <radialGradient id="pumpkin-lobe" cx="38%" cy="30%" r="75%">
+            <stop offset="0" stopColor="#ffb347" />
+            <stop offset="0.45" stopColor="#f47a12" />
+            <stop offset="1" stopColor="#b3440a" />
+          </radialGradient>
+          <radialGradient id="pumpkin-lobe-back" cx="40%" cy="30%" r="80%">
+            <stop offset="0" stopColor="#f0862a" />
+            <stop offset="1" stopColor="#8f3507" />
+          </radialGradient>
+          {/* 刻出来的脸：里面点着蜡烛 */}
+          <radialGradient id="pumpkin-glow" cx="50%" cy="45%" r="65%">
+            <stop offset="0" stopColor="#fff3b0" />
+            <stop offset="0.55" stopColor="#ffc53d" />
+            <stop offset="1" stopColor="#f28a12" />
+          </radialGradient>
+          <linearGradient id="pumpkin-stem" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#6b8f3a" />
+            <stop offset="1" stopColor="#3b5a22" />
+          </linearGradient>
+          <filter id="pumpkin-blur" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+        </defs>
+
+        {/* 地面阴影 */}
+        <ellipse
+          cx="180"
+          cy="238"
+          rx="88"
+          ry="7"
+          fill="#000"
+          opacity="0.45"
+          filter="url(#pumpkin-blur)"
         />
+
+        {/* 藤蔓和叶子 */}
+        <path
+          d="M190 120 q22 -14 34 -2 q10 12 -4 18 q-10 2 -8 -8"
+          stroke="#4f7a2c"
+          strokeWidth="2.5"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path d="M168 122 q-30 -22 -52 -8 q18 4 26 18 q14 -2 26 -10z" fill="#4f7a2c" />
+        <path d="M120 116 q22 2 44 6" stroke="#2f5018" strokeWidth="1.5" fill="none" />
+
+        {/* 瓣：先画后面的暗瓣，再画前面的亮瓣 */}
+        <ellipse cx="120" cy="184" rx="40" ry="52" fill="url(#pumpkin-lobe-back)" />
+        <ellipse cx="240" cy="184" rx="40" ry="52" fill="url(#pumpkin-lobe-back)" />
+        <ellipse cx="148" cy="182" rx="44" ry="58" fill="url(#pumpkin-lobe)" />
+        <ellipse cx="212" cy="182" rx="44" ry="58" fill="url(#pumpkin-lobe)" />
+        <ellipse cx="180" cy="180" rx="42" ry="61" fill="url(#pumpkin-lobe)" />
+        {/* 瓣之间的凹槽 */}
+        <g stroke="#8f3507" strokeWidth="2" fill="none" opacity="0.55" strokeLinecap="round">
+          <path d="M150 126 q-14 54 0 112" />
+          <path d="M210 126 q14 54 0 112" />
+          <path d="M120 140 q-10 44 2 92" />
+          <path d="M240 140 q10 44 -2 92" />
+        </g>
+        {/* 高光 */}
+        <path
+          d="M160 138 q-10 20 -8 44"
+          stroke="#ffe2a8"
+          strokeWidth="5"
+          fill="none"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
+
+        {/* 弯弯的瓜蒂 */}
+        <path
+          d="M172 126 q-2 -16 6 -26 q6 -6 12 -2 q-6 8 -6 28z"
+          fill="url(#pumpkin-stem)"
+          stroke="#2f4a1a"
+          strokeWidth="1"
+        />
+
+        {/* 脸：先画一层模糊的光，再画刻痕和发光的内部 */}
+        <g fill="#ffb020" filter="url(#pumpkin-blur)" opacity="0.8">
+          <path d="M146 176 l14 -22 l12 22z M188 176 l12 -22 l14 22z" />
+          <path d="M138 196 q42 34 84 0 q-42 14 -84 0z" />
+        </g>
+        <g fill="url(#pumpkin-glow)" stroke="#6b2603" strokeWidth="2.5" strokeLinejoin="round">
+          <path d="M145 177 q2 -14 15 -24 q10 12 13 24 q-14 -4 -28 0z" />
+          <path d="M187 177 q3 -12 13 -24 q13 10 15 24 q-14 -4 -28 0z" />
+          <path d="M174 190 l6 -10 l6 10z" />
+          <path d="M134 196 q46 18 92 0 q-4 22 -22 30 l-6 -10 l-8 12 l-10 -12 l-10 12 l-8 -12 l-6 10 q-18 -8 -22 -30z" />
+        </g>
       </svg>
     </>
   )

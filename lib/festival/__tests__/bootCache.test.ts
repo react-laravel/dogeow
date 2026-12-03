@@ -73,13 +73,18 @@ describe('FESTIVAL_BOOT_SCRIPT', () => {
     runBootScript()
     expect(document.body).not.toHaveAttribute('data-festival')
 
-    // 旧版缓存（每天一个 [主题, 深色, 底色]）直接跳过
-    localStorage.setItem(
-      FESTIVAL_BOOT_KEY,
-      JSON.stringify({ days: { [dayKey(new Date())]: ['christmas', 0, '#1d4a34'] } })
-    )
-    runBootScript()
-    expect(document.body).not.toHaveAttribute('data-festival')
+    // 旧版缓存（每天一个 [主题, 深色, 底色]）直接跳过，白天和夜里都要跳过
+    vi.useFakeTimers()
+    for (const hour of [12, 20]) {
+      vi.setSystemTime(new Date(2026, 11, 25, hour))
+      localStorage.setItem(
+        FESTIVAL_BOOT_KEY,
+        JSON.stringify({ days: { [dayKey(new Date())]: ['christmas', 0, '#1d4a34'] } })
+      )
+      runBootScript()
+      expect(document.body).not.toHaveAttribute('data-festival')
+    }
+    vi.useRealTimers()
 
     localStorage.setItem(FESTIVAL_BOOT_KEY, '{not json')
     expect(runBootScript).not.toThrow()

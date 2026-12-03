@@ -36,7 +36,7 @@ export const FESTIVAL_BOOT_SCRIPT = `
     var hour = now.getHours()
     var look = hour >= 18 || hour < 6 ? entry[2] : entry[1]
     // 旧版缓存格式不同，跳过，等应用加载后重写
-    if (!look || typeof look[0] !== 'string') return
+    if (!Array.isArray(look) || typeof look[0] !== 'string') return
     var body = document.body
     body.dataset.festivalSkin = entry[0]
     body.dataset.festival = look[0]

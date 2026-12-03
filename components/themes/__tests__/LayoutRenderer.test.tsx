@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import { usePathname } from 'next/navigation'
 import { afterEach, vi } from 'vitest'
 import { useFestivalSkinStore } from '@/stores/festivalSkinStore'
 import { LayoutRenderer } from '../LayoutRenderer'
@@ -14,6 +15,7 @@ vi.mock('@/components/display/ScrollButton', () => ({
 describe('LayoutRenderer', () => {
   afterEach(() => {
     useFestivalSkinStore.setState({ mode: 'auto', manualSkin: 'default' })
+    vi.mocked(usePathname).mockReturnValue('/')
   })
 
   it('renders the default shell on regular routes', () => {
@@ -71,6 +73,48 @@ describe('LayoutRenderer', () => {
     await waitFor(() => expect(document.body).not.toHaveAttribute('data-festival'))
     expect(document.body).not.toHaveClass('dark')
     expect(localStorage.getItem('festival-skin-boot')).not.toBeNull()
+  })
+
+  it('adds the festival decor layer on inner pages only', async () => {
+    useFestivalSkinStore.setState({ mode: 'manual', manualSkin: 'christmas' })
+    vi.mocked(usePathname).mockReturnValue('/note')
+    const { unmount } = render(
+      <LayoutRenderer>
+        <div>content</div>
+      </LayoutRenderer>
+    )
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-festival-page-decor]')).toBeInTheDocument()
+    )
+    expect(document.getElementById('main-scroll')).toHaveClass('relative', 'isolate')
+    expect(
+      document.getElementById('header-container')?.querySelector('[data-festival-hangers]')
+    ).toBeInTheDocument()
+    unmount()
+
+    vi.mocked(usePathname).mockReturnValue('/')
+    render(
+      <LayoutRenderer>
+        <div>content</div>
+      </LayoutRenderer>
+    )
+    await waitFor(() => expect(document.body).toHaveAttribute('data-festival', 'christmas'))
+    expect(document.querySelector('[data-festival-page-decor]')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-festival-hangers]')).toBeInTheDocument()
+  })
+
+  it('has no decor layer with the default skin', async () => {
+    vi.mocked(usePathname).mockReturnValue('/note')
+    render(
+      <LayoutRenderer>
+        <div>content</div>
+      </LayoutRenderer>
+    )
+
+    await waitFor(() => expect(screen.getByText('content')).toBeInTheDocument())
+    expect(document.querySelector('[data-festival-page-decor]')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-festival-hangers]')).not.toBeInTheDocument()
   })
 
   it('leaves body untouched with the default skin', async () => {
