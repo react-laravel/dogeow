@@ -41,6 +41,10 @@ interface ReaderToolbarProps extends ReaderNarrationControls {
   onNextChapter?: () => void
   hasPrevChapter?: boolean
   hasNextChapter?: boolean
+  /** 沉浸模式：点击正文隐藏工具栏 */
+  hidden?: boolean
+  /** 本章阅读进度 0–1；章节加载中不传 */
+  chapterProgress?: number
 }
 
 export function ReaderToolbar(props: ReaderToolbarProps) {
@@ -67,7 +71,11 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
     narrationPairIndex,
     narrationPairCount = 0,
     chapterSelectPlaceholder = '选择章节',
+    hidden = false,
+    chapterProgress,
   } = props
+  const progressPercent =
+    chapterProgress == null ? null : Math.round(Math.min(1, Math.max(0, chapterProgress)) * 100)
   const [panel, setPanel] = useState<'chapters' | 'narration' | null>(null)
   const allChapters = chapterGroups?.length
     ? chapterGroups.flatMap(group => group.chapters)
@@ -117,7 +125,13 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
       <footer
         data-reader-toolbar
         aria-label="阅读工具栏"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] text-foreground sm:inset-x-4 sm:bottom-3 sm:mx-auto sm:max-w-3xl sm:rounded-2xl sm:border sm:pb-0 sm:shadow-lg"
+        aria-hidden={hidden || undefined}
+        inert={hidden}
+        data-hidden={hidden ? '' : undefined}
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] text-foreground transition-transform duration-200 ease-out motion-reduce:transition-none sm:inset-x-4 sm:bottom-3 sm:mx-auto sm:max-w-3xl sm:rounded-2xl sm:border sm:pb-0 sm:shadow-lg',
+          hidden && 'translate-y-[calc(100%+1rem)]'
+        )}
         style={getReaderUiStyle(settings.theme)}
       >
         <div className="mx-auto max-w-3xl px-2 pt-1.5 sm:px-3">
@@ -186,7 +200,7 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
                 <span className="block truncate text-sm font-medium">{chapterTitle}</span>
                 <span className="mt-0.5 block text-[10px] tabular-nums text-muted-foreground">
                   {chapterIndex >= 0
-                    ? `${chapterIndex + 1} / ${allChapters.length} 章`
+                    ? `${chapterIndex + 1} / ${allChapters.length} 章${progressPercent == null ? '' : ` · ${progressPercent}%`}`
                     : chapterSelectPlaceholder}
                 </span>
               </button>

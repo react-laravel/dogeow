@@ -12,7 +12,8 @@ import {
   VOLUME_BOOK_DEFAULTS,
 } from '@/app/book/utils/registry'
 import { NarrationHighlightedText } from '@/app/book/components/NarrationHighlightedText'
-import { splitVolumeParagraphs } from '@/app/book/utils/volumeParagraphs'
+import { getVolumeParagraphDisplay, splitVolumeParagraphs } from '@/app/book/utils/volumeParagraphs'
+import { ReaderSkeleton, ReaderLoadingScreen } from '@/app/book/components/ReaderSkeleton'
 import { cn } from '@/lib/helpers'
 
 interface Volume {
@@ -190,7 +191,7 @@ export function VolumeBookReader({
       } | null
     }) => (
       <>
-        {!chapterContent && <p className="text-sm opacity-70">正在加载章节…</p>}
+        {!chapterContent && <ReaderSkeleton />}
 
         {chapterContent && (
           <>
@@ -206,10 +207,16 @@ export function VolumeBookReader({
             </header>
             <div style={{ color: themeColor }}>
               {contentParagraphs.map((paragraph, index) => {
+                const display = getVolumeParagraphDisplay(paragraph, index, currentCh?.name)
+                if (!display) return null
+
                 const isNarrating = activePairIndex === index
                 const highlight =
                   activeHighlight?.pairIndex === index && activeHighlight.role === 'original'
-                    ? activeHighlight
+                    ? {
+                        start: activeHighlight.start - display.offset,
+                        end: activeHighlight.end - display.offset,
+                      }
                     : null
 
                 return (
@@ -217,12 +224,12 @@ export function VolumeBookReader({
                     key={index}
                     data-pair-index={index}
                     className={cn(
-                      'mb-4 whitespace-pre-wrap last:mb-0',
+                      'mb-[0.9em] indent-[2em] text-justify whitespace-pre-line break-words last:mb-0',
                       isNarrating && 'rounded-sm bg-amber-200/40 px-1.5 py-0.5 transition-colors'
                     )}
                   >
                     <NarrationHighlightedText
-                      text={paragraph}
+                      text={display.text}
                       highlight={highlight}
                       theme={readerSettings.theme}
                     />
@@ -296,13 +303,7 @@ export function VolumeBookReader({
   )
 
   if (!index) {
-    return (
-      <div
-        className={`flex h-full items-center justify-center p-6 text-sm ${indexError ? 'text-destructive' : 'text-muted-foreground'}`}
-      >
-        {indexError ?? '正在加载书目…'}
-      </div>
-    )
+    return <ReaderLoadingScreen theme={settings.theme} error={indexError} />
   }
 
   return <BookReader config={config} />

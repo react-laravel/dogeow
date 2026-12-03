@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // ─── Types ────────────────────────────────────────────────────────────
 
@@ -294,53 +294,166 @@ export function scheduleBookJump<ChapterId>(
   }
 }
 
-// ─── Session storage for scroll positions ────────────────────────────
+// ─── Persistent reading positions ───────────────────────────────────
 
 const SCROLL_STORAGE_PREFIX = 'dogeow-book-scroll'
+/** Keep only the most recently read chapters per book so storage stays small. */
+const MAX_SAVED_CHAPTERS = 50
+
+export interface SavedReadingPosition {
+  scrollTop: number
+  /** Paragraph near the reading anchor; survives font-size / line-height changes. */
+  pairIndex: number | null
+}
+
+type SavedPositionMap = Record<string, SavedReadingPosition & { savedAt: number }>
+
+function positionsKey(storageKey: string): string {
+  return `${SCROLL_STORAGE_PREFIX}:${storageKey}`
+}
+
+function readPositions(storageKey: string): SavedPositionMap {
+  try {
+    const raw = localStorage.getItem(positionsKey(storageKey))
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    return parsed && typeof parsed === 'object' ? (parsed as SavedPositionMap) : {}
+  } catch {
+    return {}
+  }
+}
 
 export function saveScrollPosition(
   storageKey: string,
   chapterId: string | number,
-  scrollTop: number
+  scrollTop: number,
+  pairIndex: number | null = null
 ): void {
   if (typeof window === 'undefined') return
   try {
-    sessionStorage.setItem(`${SCROLL_STORAGE_PREFIX}:${storageKey}:${chapterId}`, String(scrollTop))
+    const positions = readPositions(storageKey)
+    positions[String(chapterId)] = { scrollTop, pairIndex, savedAt: Date.now() }
+    const entries = Object.entries(positions)
+      .sort(([, a], [, b]) => (b.savedAt ?? 0) - (a.savedAt ?? 0))
+      .slice(0, MAX_SAVED_CHAPTERS)
+    localStorage.setItem(positionsKey(storageKey), JSON.stringify(Object.fromEntries(entries)))
   } catch {
     // ignore
   }
 }
 
-export function getSavedScrollPosition(storageKey: string, chapterId: string | number): number {
-  if (typeof window === 'undefined') return 0
+export function getSavedReadingPosition(
+  storageKey: string,
+  chapterId: string | number
+): SavedReadingPosition | null {
+  if (typeof window === 'undefined') return null
+  const saved = readPositions(storageKey)[String(chapterId)]
+  if (saved && typeof saved.scrollTop === 'number') {
+    return {
+      scrollTop: Math.max(0, saved.scrollTop),
+      pairIndex: typeof saved.pairIndex === 'number' ? saved.pairIndex : null,
+    }
+  }
+
+  // Older builds kept positions in sessionStorage, one key per chapter.
   try {
-    const saved = sessionStorage.getItem(`${SCROLL_STORAGE_PREFIX}:${storageKey}:${chapterId}`)
-    return saved ? Number(saved) || 0 : 0
+    const legacy = sessionStorage.getItem(`${SCROLL_STORAGE_PREFIX}:${storageKey}:${chapterId}`)
+    const scrollTop = legacy ? Number(legacy) : NaN
+    return Number.isFinite(scrollTop) && scrollTop > 0 ? { scrollTop, pairIndex: null } : null
   } catch {
-    return 0
+    return null
+  }
+}
+
+export function getSavedScrollPosition(storageKey: string, chapterId: string | number): number {
+  return getSavedReadingPosition(storageKey, chapterId)?.scrollTop ?? 0
+}
+
+const MAX_RESTORE_ATTEMPTS = 30
+/** Timers (not rAF) so restoring also works when the page loads in a background tab. */
+const RESTORE_RETRY_MS = 32
+
+/**
+ * Restore a saved position once the chapter has rendered.
+ * Uses the exact scrollTop when the layout is unchanged; if the reader changed font size
+ * or line height meanwhile, falls back to putting the saved paragraph at the reading anchor.
+ */
+export function restoreReadingPosition(
+  container: HTMLElement,
+  saved: SavedReadingPosition,
+  onComplete?: () => void
+): () => void {
+  let attempts = 0
+  let handle: ReturnType<typeof setTimeout> | null = null
+
+  const attempt = () => {
+    handle = null
+    attempts++
+    const scrollContainer = findScrollingAncestor(container) ?? container
+    const maxScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight
+    const pair =
+      saved.pairIndex != null
+        ? container.querySelector<HTMLElement>(`[data-pair-index="${saved.pairIndex}"]`)
+        : null
+    const ready = saved.pairIndex != null ? pair !== null : maxScroll >= saved.scrollTop
+
+    if (!ready && attempts < MAX_RESTORE_ATTEMPTS) {
+      handle = setTimeout(attempt, RESTORE_RETRY_MS)
+      return
+    }
+
+    scrollContainer.scrollTop = saved.scrollTop
+    if (pair && findNearestPairIndex(container) !== saved.pairIndex) {
+      const viewportRect = scrollContainer.getBoundingClientRect()
+      const rect = pair.getBoundingClientRect()
+      const anchorY = viewportRect.top + scrollContainer.clientHeight * READING_ANCHOR_RATIO
+      scrollContainer.scrollTop = Math.max(
+        0,
+        Math.round(scrollContainer.scrollTop + rect.top + rect.height / 2 - anchorY)
+      )
+    }
+    onComplete?.()
+  }
+
+  handle = setTimeout(attempt, 0)
+  return () => {
+    if (handle !== null) clearTimeout(handle)
   }
 }
 
 // ─── Auto-save scroll on scroll events ───────────────────────────────
 
+/**
+ * Persist the reading position while the reader scrolls.
+ * `enabled` should be false while a chapter is loading, otherwise the scroll reset caused by
+ * clearing the old chapter would overwrite the new chapter's saved position.
+ */
 export function useScrollSaver(
   contentRef: React.RefObject<HTMLDivElement | null>,
   storageKey: string,
   chapterId: string | number,
+  enabled = true,
   debounceMs = 200
 ): void {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const enabledRef = useRef(enabled)
+
+  useEffect(() => {
+    enabledRef.current = enabled
+  }, [enabled])
 
   useEffect(() => {
     const onScroll = () => {
       if (!contentRef.current) return
       if (timerRef.current) clearTimeout(timerRef.current)
       timerRef.current = setTimeout(() => {
-        const scrollEl = findScrollingAncestor(contentRef.current)
+        const content = contentRef.current
+        if (!content || !enabledRef.current) return
+        const scrollEl = findScrollingAncestor(content)
         saveScrollPosition(
           storageKey,
           chapterId,
-          scrollEl?.scrollTop ?? contentRef.current?.scrollTop ?? 0
+          scrollEl?.scrollTop ?? content.scrollTop,
+          findNearestPairIndex(content)
         )
       }, debounceMs)
     }
@@ -353,4 +466,42 @@ export function useScrollSaver(
       if (timerRef.current) clearTimeout(timerRef.current)
     }
   }, [contentRef, storageKey, chapterId, debounceMs])
+}
+
+// ─── Chapter progress ────────────────────────────────────────────────
+
+/** 0–1 scroll progress of the reading container. */
+export function getScrollProgress(el: HTMLElement): number {
+  const max = el.scrollHeight - el.clientHeight
+  if (max <= 0) return 1
+  return Math.min(1, Math.max(0, el.scrollTop / max))
+}
+
+/** Tracks chapter scroll progress, throttled to one update per frame. */
+export function useScrollProgress(
+  contentRef: React.RefObject<HTMLDivElement | null>,
+  resetKey: unknown
+): number {
+  const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    const node = contentRef.current
+    if (!node) return
+    let frame: number | null = null
+    const update = () => {
+      frame = null
+      setProgress(getScrollProgress(node))
+    }
+    const onScroll = () => {
+      if (frame === null) frame = requestAnimationFrame(update)
+    }
+    node.addEventListener('scroll', onScroll, { passive: true })
+    update()
+    return () => {
+      node.removeEventListener('scroll', onScroll)
+      if (frame !== null) cancelAnimationFrame(frame)
+    }
+  }, [contentRef, resetKey])
+
+  return progress
 }

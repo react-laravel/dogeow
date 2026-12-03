@@ -204,4 +204,15 @@ describe('ReaderToolbar', () => {
     expect(collection).toHaveBeenCalledOnce()
     expect(settings).toHaveBeenCalledOnce()
   })
+  it('shows chapter progress next to the chapter count', () => {
+    render(<ReaderToolbar {...props} chapterProgress={0.324} />)
+    expect(screen.getByText('1 / 2 章 · 32%')).toBeInTheDocument()
+  })
+  it('slides away and becomes inert in immersive mode', () => {
+    const { container } = render(<ReaderToolbar {...props} hidden />)
+    const footer = container.querySelector('[data-reader-toolbar]')
+    expect(footer).toHaveAttribute('data-hidden')
+    expect(footer).toHaveAttribute('inert')
+    expect(footer).toHaveClass('translate-y-[calc(100%+1rem)]')
+  })
 })

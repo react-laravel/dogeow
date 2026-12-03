@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ReaderToolbar } from '@/app/book/components/ReaderToolbar'
 import { ReaderSettingsPanel } from '@/app/book/components/ReaderSettingsPanel'
@@ -10,10 +10,19 @@ import {
   findNearestPairIndex,
   findScrollingAncestor,
   getReadingPosition,
-  getSavedScrollPosition,
+  getSavedReadingPosition,
+  restoreReadingPosition,
   scheduleBookJump,
+  useScrollProgress,
   useScrollSaver,
 } from '@/app/book/utils/scroll'
+import { ChapterEndNav } from '@/app/book/components/ChapterEndNav'
+import {
+  hasActiveTextSelection,
+  shouldToggleReaderChrome,
+  useChapterKeyboardNav,
+} from '@/app/book/hooks/useReaderShortcuts'
+import { cn } from '@/lib/helpers'
 import { TextSelectionToolbar } from '@/app/book/components/TextSelectionToolbar'
 import { BookAiChatPanel } from '@/app/book/components/BookAiChatPanel'
 import { useBookTextSelectionActions } from '@/app/book/hooks/useBookTextSelectionActions'
@@ -70,8 +79,13 @@ export function BookReader<
   const canAskAi = canUseAi(aiUser)
   const requestOpenAiDialog = useAiDialogStore(state => state.requestOpen)
 
+  const [chromeHidden, setChromeHidden] = useState(false)
+
   const contentRef = useRef<HTMLDivElement>(null)
   const pendingJumpRef = useRef<BookJumpTarget | null>(null)
+  /** Chapter whose saved position should be restored once its content renders. */
+  const pendingRestoreRef = useRef<{ chapterId: ChapterId } | null>(null)
+  const selectionOnPointerDownRef = useRef(false)
 
   const {
     loadChapter: loadChapterFromConfig,
@@ -143,7 +157,8 @@ export function BookReader<
       hasAiNarrationAudio(aiNarration.bookId, String(aiNarration.chapterId), narrationVoice))
   )
 
-  useScrollSaver(contentRef, scrollStorageKey ?? 'book-reader', currentChapterId)
+  useScrollSaver(contentRef, scrollStorageKey ?? 'book-reader', currentChapterId, !loading)
+  const chapterProgress = useScrollProgress(contentRef, loading)
 
   const loadChapter = useCallback(
     async (chapterId: ChapterId) => {
@@ -151,33 +166,41 @@ export function BookReader<
       setError(null)
       try {
         await loadChapterFromConfig(chapterId)
-
-        requestAnimationFrame(() => {
-          const scrollEl = contentRef.current ? findScrollingAncestor(contentRef.current) : null
-          if (!scrollEl) return
-
-          // 跨章跳书签时由 scheduleBookJump 负责定位，避免先恢复旧 scroll 再跳
-          if (pendingJumpRef.current) return
-
-          if (scrollStorageKey) {
-            scrollEl.scrollTop = getSavedScrollPosition(scrollStorageKey, chapterId)
-          } else {
-            scrollEl.scrollTop = 0
-          }
-        })
+        // 跨章跳书签时由 scheduleBookJump 负责定位，避免先恢复旧 scroll 再跳
+        pendingRestoreRef.current = pendingJumpRef.current ? null : { chapterId }
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : '加载失败')
       } finally {
         setLoading(false)
       }
     },
-    [loadChapterFromConfig, scrollStorageKey]
+    [loadChapterFromConfig]
   )
 
   useEffect(() => {
     if (!hydrated) return
     void loadChapter(currentChapterId)
   }, [hydrated, currentChapterId, loadChapter])
+
+  useEffect(() => {
+    const pending = pendingRestoreRef.current
+    if (!pending || loading) return
+
+    const container = contentRef.current
+    if (!container) return
+    // 在完成时才清除，StrictMode 重跑 effect 时取消的恢复还能再执行一次
+    const done = () => {
+      if (pendingRestoreRef.current === pending) pendingRestoreRef.current = null
+    }
+    const saved = scrollStorageKey
+      ? getSavedReadingPosition(scrollStorageKey, pending.chapterId)
+      : null
+    if (saved) return restoreReadingPosition(container, saved, done)
+
+    const scrollEl = findScrollingAncestor(container)
+    if (scrollEl) scrollEl.scrollTop = 0
+    done()
+  }, [loading, scrollStorageKey])
 
   useEffect(() => {
     const pending = pendingJumpRef.current
@@ -306,6 +329,36 @@ export function BookReader<
     [chapters, currentChapterId, onChapterIdChange, narration]
   )
 
+  const goPrevChapter = useMemo(
+    () =>
+      onPrevChapter && hasPrevChapter
+        ? () => {
+            narration.stop()
+            onPrevChapter()
+          }
+        : undefined,
+    [hasPrevChapter, narration, onPrevChapter]
+  )
+
+  const goNextChapter = useMemo(
+    () =>
+      onNextChapter && hasNextChapter
+        ? () => {
+            narration.stop()
+            onNextChapter()
+          }
+        : undefined,
+    [hasNextChapter, narration, onNextChapter]
+  )
+
+  useChapterKeyboardNav(goPrevChapter, goNextChapter)
+
+  const currentChapterIndex = chapters.findIndex(c => String(c.id) === String(currentChapterId))
+  const prevChapterTitle = chapters[currentChapterIndex - 1]?.title
+  const nextChapterTitle = chapters[currentChapterIndex + 1]?.title
+  // 听书时保留迷你播放条，不进入沉浸模式
+  const toolbarHidden = chromeHidden && narration.status === 'idle'
+
   const positionBookmarks = marks.filter(mark => mark.kind === 'position')
   const collections = marks.filter(mark => mark.kind === 'collection')
 
@@ -326,6 +379,18 @@ export function BookReader<
       {error ? (
         <div className="text-destructive border-destructive/20 bg-destructive/5 shrink-0 border-b px-4 py-2 text-sm">
           {error}
+        </div>
+      ) : null}
+      {chapters.length > 0 && !loading ? (
+        <div
+          aria-hidden
+          data-reader-progress
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5"
+        >
+          <div
+            className="h-full origin-left bg-current opacity-30 transition-transform duration-150"
+            style={{ transform: `scaleX(${chapterProgress})` }}
+          />
         </div>
       ) : null}
       {chapters.length > 0 && (
@@ -385,25 +450,13 @@ export function BookReader<
           }
           hideNarration={!hasNarration}
           narrationOriginalOnly={narrationOriginalOnly}
-          onPrevChapter={
-            onPrevChapter
-              ? () => {
-                  narration.stop()
-                  onPrevChapter()
-                }
-              : undefined
-          }
-          onNextChapter={
-            onNextChapter
-              ? () => {
-                  narration.stop()
-                  onNextChapter()
-                }
-              : undefined
-          }
+          onPrevChapter={goPrevChapter}
+          onNextChapter={goNextChapter}
           hasPrevChapter={hasPrevChapter}
           hasNextChapter={hasNextChapter}
           chapterSelectPlaceholder={chapterSelectPlaceholder}
+          hidden={toolbarHidden}
+          chapterProgress={loading ? undefined : chapterProgress}
         />
       )}
 
@@ -440,10 +493,25 @@ export function BookReader<
 
       <div
         ref={contentRef}
-        className="min-h-0 flex-1 overflow-y-auto pb-[calc(9rem+env(safe-area-inset-bottom,0px))]"
+        data-scroll-container
+        data-reader-content
+        onPointerDown={() => {
+          selectionOnPointerDownRef.current = hasActiveTextSelection()
+        }}
+        onClick={event => {
+          if (shouldToggleReaderChrome(event.target, selectionOnPointerDownRef.current)) {
+            setChromeHidden(hidden => !hidden)
+          }
+        }}
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain transition-[padding] duration-200',
+          toolbarHidden
+            ? 'pb-[calc(4rem+env(safe-area-inset-bottom,0px))]'
+            : 'pb-[calc(9rem+env(safe-area-inset-bottom,0px))]'
+        )}
       >
         <article
-          className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8"
+          className="mx-auto max-w-3xl px-5 py-6 [font-kerning:normal] [text-rendering:optimizeLegibility] sm:px-8 sm:py-10"
           style={{
             fontSize: `${settings.fontSize}px`,
             lineHeight: settings.lineHeight,
@@ -459,6 +527,15 @@ export function BookReader<
             activeHighlight: narration.activeHighlight,
           })}
         </article>
+
+        {!loading && !error && chapters.length > 0 ? (
+          <ChapterEndNav
+            prevTitle={prevChapterTitle}
+            nextTitle={nextChapterTitle}
+            onPrev={goPrevChapter}
+            onNext={goNextChapter}
+          />
+        ) : null}
 
         {hasTextSelection ? (
           <TextSelectionToolbar

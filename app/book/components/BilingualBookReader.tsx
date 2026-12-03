@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BookReader } from '@/app/book/components/BookReader'
 import { ChapterHeading } from '@/app/book/components/ChapterHeading'
+import { ReaderSkeleton, ReaderLoadingScreen } from '@/app/book/components/ReaderSkeleton'
 import { SentencePairBlock } from '@/app/book/components/SentencePairBlock'
 import type { BookReaderConfig } from '@/app/book/types'
 import type { ReaderSettings } from '@/app/book/types/reader'
@@ -125,7 +126,7 @@ export function BilingualBookReader({
 
       return (
         <>
-          {!chapter && <p className="text-sm opacity-70">正在加载章节…</p>}
+          {!chapter && <ReaderSkeleton />}
 
           {chapter && (
             <>
@@ -222,13 +223,7 @@ export function BilingualBookReader({
   )
 
   if (!index) {
-    return (
-      <div
-        className={`flex h-full items-center justify-center p-6 text-sm ${indexError ? 'text-destructive' : 'text-muted-foreground'}`}
-      >
-        {indexError ?? '正在加载书目…'}
-      </div>
-    )
+    return <ReaderLoadingScreen theme={settings.theme} error={indexError} />
   }
 
   return <BookReader config={config} />
