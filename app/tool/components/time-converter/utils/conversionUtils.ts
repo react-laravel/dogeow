@@ -1,4 +1,11 @@
-import { ERROR_MESSAGES, MIN_YEAR, MAX_YEAR, MILLISECOND_THRESHOLD } from '../constants'
+import {
+  ERROR_MESSAGES,
+  ERROR_MESSAGE_LIST,
+  OUT_OF_RANGE_PREFIX,
+  MIN_YEAR,
+  MAX_YEAR,
+  MILLISECOND_THRESHOLD,
+} from '../constants'
 
 /**
  * 验证年份是否在有效范围内
@@ -27,3 +34,13 @@ export const standardizeDateTime = (input: string): string => {
  */
 export const isValidOutput = (output: string, errorMessageList: readonly string[]): boolean =>
   Boolean(output && !errorMessageList.includes(output as (typeof errorMessageList)[number]))
+
+/**
+ * 判断输出是否为错误/警告提示（含年份越界提示），用于以错误样式展示而非当作结果
+ */
+export const isErrorOutput = (output: string): boolean =>
+  Boolean(
+    output &&
+    ((ERROR_MESSAGE_LIST as readonly string[]).includes(output) ||
+      output.startsWith(OUT_OF_RANGE_PREFIX))
+  )

@@ -1,4 +1,5 @@
 import { ComponentType } from 'react'
+import { Clock, FileDiff, Globe, ImageIcon, type LucideIcon } from 'lucide-react'
 
 type AnyComponent = ComponentType<any>
 import TimeConverter from './components/TimeConverter'
@@ -18,7 +19,7 @@ export interface Tool {
   component: AnyComponent
   category: ToolCategory
   tags: string[]
-  icon?: string
+  icon?: LucideIcon
   route?: string // 添加路由字段
 }
 
@@ -26,6 +27,7 @@ export interface Tool {
 export const tools: Tool[] = [
   {
     id: 'time-converter',
+    icon: Clock,
     title: '时间转换器',
     description: '时间戳与日期时间相互转换',
     component: TimeConverter,
@@ -34,6 +36,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'world-clock',
+    icon: Globe,
     title: '世界时钟',
     description: '查看多个城市的当前时间',
     component: WorldClock,
@@ -42,6 +45,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'text-diff',
+    icon: FileDiff,
     title: '文本对比',
     description: '左右对比两段文本，高亮删除（红）与新增（绿）',
     component: TextDiff,
@@ -50,6 +54,7 @@ export const tools: Tool[] = [
   },
   {
     id: 'base64-image',
+    icon: ImageIcon,
     title: '图片 Base64',
     description: '拖放文件生成 Base64，或粘贴 Base64 生成图片，可复制',
     component: Base64Image,
@@ -82,4 +87,36 @@ export const searchTools = (query: string): Tool[] => {
       tool.description.toLowerCase().includes(lowerQuery) ||
       tool.tags.some(tag => tag.toLowerCase().includes(lowerQuery))
   )
+}
+
+// 默认工具
+export const DEFAULT_TOOL_ID = 'time-converter'
+
+// 记住上次使用的工具
+export const LAST_TOOL_STORAGE_KEY = 'tool:last-used'
+
+export const isValidToolId = (id: string | null | undefined): id is string =>
+  Boolean(id && tools.some(tool => tool.id === id))
+
+export const loadLastToolId = (): string | null => {
+  try {
+    const saved = window.localStorage.getItem(LAST_TOOL_STORAGE_KEY)
+    return isValidToolId(saved) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+export const saveLastToolId = (id: string): void => {
+  try {
+    window.localStorage.setItem(LAST_TOOL_STORAGE_KEY, id)
+  } catch {
+    // 隐私模式等场景下 localStorage 不可用，忽略
+  }
+}
+
+/** 初始工具：URL ?tool= 优先，其次上次使用的工具，最后默认工具 */
+export const resolveInitialToolId = (fromUrl: string | null): string => {
+  if (isValidToolId(fromUrl)) return fromUrl
+  return loadLastToolId() ?? DEFAULT_TOOL_ID
 }

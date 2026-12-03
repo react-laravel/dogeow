@@ -5,9 +5,16 @@ import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
-import { Copy, ImagePlus, FileText } from 'lucide-react'
+import { Copy, ImagePlus, FileText, Download, Eraser, Upload, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/helpers'
+import {
+  MAX_FILE_SIZE,
+  formatBytes,
+  getExtensionFromDataUrl,
+  parseBase64Input,
+  stripDataUrlPrefix,
+} from './base64-image/base64Utils'
 
 const writeToClipboard = async (text: string): Promise<boolean> => {
   if (navigator.clipboard?.writeText) {
@@ -33,22 +40,15 @@ const writeToClipboard = async (text: string): Promise<boolean> => {
   }
 }
 
-/** 从粘贴的字符串中提取纯 base64 或 data URL */
-function parseBase64Input(raw: string): string | null {
-  const trimmed = raw.trim()
-  if (!trimmed) return null
-  const dataUrlMatch = trimmed.match(/^data:([^;]+);base64,(.+)$/s)
-  if (dataUrlMatch) return trimmed
-  if (/^[A-Za-z0-9+/=]+$/.test(trimmed)) return `data:image/png;base64,${trimmed}`
-  return null
-}
-
 export default function Base64Image() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [fileBase64, setFileBase64] = useState('')
   const [fileName, setFileName] = useState('')
+  const [fileSize, setFileSize] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
   const [pasteRaw, setPasteRaw] = useState('')
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null)
+  const [imageLoadFailed, setImageLoadFailed] = useState(false)
   const [copyBusy, setCopyBusy] = useState(false)
 
   const handleCopy = useCallback(
@@ -63,47 +63,73 @@ export default function Base64Image() {
     [copyBusy]
   )
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    const file = e.dataTransfer.files[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = reader.result as string
-      setFileBase64(result)
-      setFileName(file.name)
+  const readFile = useCallback((file: File) => {
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error(
+        `文件过大（${formatBytes(file.size)}），请选择 ${formatBytes(MAX_FILE_SIZE)} 以内的文件`
+      )
+      return
     }
-    reader.readAsDataURL(file)
-  }, [])
-
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-  }, [])
-
-  const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
       setFileBase64(reader.result as string)
       setFileName(file.name)
+      setFileSize(file.size)
     }
+    reader.onerror = () => toast.error('读取文件失败，请重试')
     reader.readAsDataURL(file)
-    e.target.value = ''
+  }, [])
+
+  const openFilePicker = useCallback(() => fileInputRef.current?.click(), [])
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setIsDragging(false)
+      const file = e.dataTransfer.files[0]
+      if (file) readFile(file)
+    },
+    [readFile]
+  )
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(true)
+  }, [])
+
+  const handleDragLeave = useCallback(() => setIsDragging(false), [])
+
+  const handleFileInput = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (file) readFile(file)
+      e.target.value = ''
+    },
+    [readFile]
+  )
+
+  const clearFile = useCallback(() => {
+    setFileBase64('')
+    setFileName('')
+    setFileSize(0)
   }, [])
 
   const handlePasteChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const v = e.target.value
     setPasteRaw(v)
-    const dataUrl = parseBase64Input(v)
-    if (dataUrl) {
-      setImagePreviewUrl(dataUrl)
-    } else {
-      setImagePreviewUrl(null)
-    }
+    setImageLoadFailed(false)
+    setImagePreviewUrl(parseBase64Input(v))
   }, [])
+
+  const clearPaste = useCallback(() => {
+    setPasteRaw('')
+    setImagePreviewUrl(null)
+    setImageLoadFailed(false)
+  }, [])
+
+  const showPasteError = Boolean(pasteRaw.trim()) && (!imagePreviewUrl || imageLoadFailed)
 
   return (
     <div className="space-y-6">
@@ -122,23 +148,35 @@ export default function Base64Image() {
         <TabsContent value="file-to-base64" className="space-y-5">
           <Card className="border-border/60 bg-muted/10">
             <CardContent className="p-4">
+              {/* 整个区域可点击选择文件，也可拖放 */}
               <div
                 role="button"
                 tabIndex={0}
+                aria-label="选择或拖放文件"
+                onClick={openFilePicker}
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
-                    fileInputRef.current?.click()
+                    openFilePicker()
                   }
                 }}
+                data-dragging={isDragging || undefined}
                 className={cn(
-                  'border-border/60 flex min-h-[160px] flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors',
-                  'hover:border-primary/50 hover:bg-muted/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+                  'border-border/60 flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition-colors',
+                  'hover:border-primary/50 hover:bg-muted/20 focus-visible:outline-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
+                  isDragging && 'border-primary bg-primary/10'
                 )}
               >
-                <p className="text-muted-foreground text-sm">拖放文件到此处，或点击选择文件</p>
+                <Upload className="text-muted-foreground h-6 w-6" aria-hidden="true" />
+                <p className="text-muted-foreground text-sm">
+                  {isDragging ? '松开即可读取文件' : '点击选择文件，或拖放到此处'}
+                </p>
+                <p className="text-muted-foreground/80 text-xs">
+                  最大 {formatBytes(MAX_FILE_SIZE)}
+                </p>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -147,49 +185,62 @@ export default function Base64Image() {
                   onChange={handleFileInput}
                   aria-label="选择文件"
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  选择文件
-                </Button>
               </div>
 
               {fileBase64 && (
                 <div className="mt-4 space-y-3">
-                  {fileName && <p className="text-muted-foreground text-xs">已加载: {fileName}</p>}
-                  <div className="flex flex-wrap items-start gap-3">
+                  <p className="text-muted-foreground text-xs break-all">
+                    已加载: {fileName} · {formatBytes(fileSize)} → Base64{' '}
+                    {formatBytes(fileBase64.length)}
+                  </p>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                     {fileBase64.startsWith('data:image') && (
-                      <div className="overflow-hidden rounded-md border border-border/60 bg-muted/30">
+                      <div className="border-border/60 bg-muted/30 self-start overflow-hidden rounded-md border">
                         <Image
                           src={fileBase64}
                           alt="预览"
                           width={192}
                           height={128}
-                          className="max-h-32 max-w-48 object-contain"
+                          unoptimized
+                          className="h-auto max-h-32 w-auto max-w-48 object-contain"
                         />
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
                       <textarea
                         readOnly
+                        aria-label="Base64 结果"
                         className="border-input bg-muted/20 h-32 w-full resize-y rounded-md border px-3 py-2 font-mono text-xs"
                         value={fileBase64}
                         rows={6}
+                        onFocus={e => e.target.select()}
                       />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="mt-2"
-                        onClick={() => handleCopy(fileBase64)}
-                        disabled={copyBusy}
-                      >
-                        <Copy className="mr-2 h-4 w-4" />
-                        复制 Base64
-                      </Button>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-9"
+                          onClick={() => handleCopy(fileBase64)}
+                          disabled={copyBusy}
+                        >
+                          <Copy className="mr-2 h-4 w-4" />
+                          复制 Base64
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-9"
+                          onClick={() => handleCopy(stripDataUrlPrefix(fileBase64))}
+                          disabled={copyBusy}
+                        >
+                          <Copy className="mr-2 h-4 w-4" />
+                          复制纯 Base64
+                        </Button>
+                        <Button type="button" variant="ghost" className="h-9" onClick={clearFile}>
+                          <Eraser className="mr-2 h-4 w-4" />
+                          清空
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -201,45 +252,73 @@ export default function Base64Image() {
         <TabsContent value="base64-to-image" className="space-y-5">
           <Card className="border-border/60 bg-muted/10">
             <CardContent className="p-4">
-              <p className="text-muted-foreground mb-2 text-sm">
+              <label htmlFor="base64-paste" className="text-muted-foreground mb-2 block text-sm">
                 粘贴 Base64 字符串（可带{' '}
-                <code className="rounded bg-muted px-1">data:...;base64,</code> 前缀）
-              </p>
+                <code className="bg-muted rounded px-1">data:...;base64,</code> 前缀）
+              </label>
               <textarea
+                id="base64-paste"
                 className="border-input bg-muted/20 h-32 w-full resize-y rounded-md border px-3 py-2 font-mono text-xs"
                 placeholder="data:image/png;base64,iVBORw0KGgo... 或直接粘贴纯 base64"
                 value={pasteRaw}
                 onChange={handlePasteChange}
+                aria-invalid={showPasteError || undefined}
+                spellCheck={false}
                 rows={6}
               />
-              {imagePreviewUrl && (
+              {showPasteError && (
+                <p role="alert" className="text-destructive mt-2 flex items-center gap-1 text-sm">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  无法识别为有效的 Base64 图片数据
+                </p>
+              )}
+              {!pasteRaw.trim() && (
+                <p className="text-muted-foreground mt-2 text-xs">粘贴后会立即显示图片预览</p>
+              )}
+              {imagePreviewUrl && !imageLoadFailed && (
                 <div className="mt-4 space-y-2">
                   <p className="text-muted-foreground text-xs">预览</p>
-                  <div className="flex flex-wrap items-start gap-3">
-                    <div className="overflow-hidden rounded-md border border-border/60 bg-muted/30">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <div className="border-border/60 bg-muted/30 self-start overflow-hidden rounded-md border">
                       <Image
                         src={imagePreviewUrl}
                         alt="Base64 解码预览"
                         width={400}
                         height={256}
-                        className="max-h-64 max-w-full object-contain"
+                        unoptimized
+                        onError={() => setImageLoadFailed(true)}
+                        className="h-auto max-h-64 w-auto max-w-full object-contain"
                       />
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleCopy(pasteRaw.trim())}
-                      disabled={copyBusy}
-                    >
-                      <Copy className="mr-2 h-4 w-4" />
-                      复制 Base64
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" className="h-9" asChild>
+                        <a
+                          href={imagePreviewUrl}
+                          download={`image.${getExtensionFromDataUrl(imagePreviewUrl)}`}
+                        >
+                          <Download className="mr-2 h-4 w-4" />
+                          下载图片
+                        </a>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-9"
+                        onClick={() => handleCopy(imagePreviewUrl)}
+                        disabled={copyBusy}
+                      >
+                        <Copy className="mr-2 h-4 w-4" />
+                        复制 Data URL
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}
-              {pasteRaw.trim() && !imagePreviewUrl && (
-                <p className="text-destructive mt-2 text-sm">无法识别为有效的 Base64 图片数据</p>
+              {pasteRaw && (
+                <Button type="button" variant="ghost" className="mt-2 h-9" onClick={clearPaste}>
+                  <Eraser className="mr-2 h-4 w-4" />
+                  清空
+                </Button>
               )}
             </CardContent>
           </Card>

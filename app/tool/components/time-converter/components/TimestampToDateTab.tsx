@@ -1,12 +1,12 @@
 import React, { memo } from 'react'
-import { Copy, Check } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
-import { ERROR_MESSAGE_LIST } from '../constants'
-import { isValidOutput } from '../utils/conversionUtils'
+import { cn } from '@/lib/helpers'
+import { FORMAT_PRESETS } from '../constants'
 import type { CopyType } from '../constants'
+import { ResultField } from './ResultField'
 
 interface TimestampToDateTabProps {
   timestamp: string
@@ -43,10 +43,12 @@ export const TimestampToDateTab = memo<TimestampToDateTabProps>(
                   id="timestamp"
                   value={timestamp}
                   onChange={e => onTimestampChange(e.target.value)}
-                  placeholder="输入时间戳（支持秒级和毫秒级）"
-                  className="flex-1"
+                  placeholder="秒或毫秒时间戳"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className="flex-1 font-mono"
                 />
-                <Button onClick={onUseCurrent} variant="outline" className="whitespace-nowrap">
+                <Button onClick={onUseCurrent} variant="outline" className="h-10 whitespace-nowrap">
                   使用当前
                 </Button>
               </div>
@@ -61,35 +63,38 @@ export const TimestampToDateTab = memo<TimestampToDateTabProps>(
                 placeholder="yyyy-MM-dd HH:mm:ss"
                 value={dateFormat}
                 onChange={e => onDateFormatChange(e.target.value)}
+                autoComplete="off"
+                className="font-mono"
               />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="datetime" className="text-sm font-medium">
-                转换结果
-              </Label>
-              <div className="flex">
-                <Input
-                  id="datetime"
-                  readOnly
-                  value={dateTime}
-                  className="bg-muted/40 rounded-r-none"
-                  placeholder="输入时间戳自动转换"
-                />
-                <Button
-                  variant="outline"
-                  className="rounded-l-none border-l-0 px-3"
-                  onClick={() => onCopy(dateTime, 'dateTime')}
-                  disabled={!isValidOutput(dateTime, ERROR_MESSAGE_LIST)}
-                >
-                  {copyStates.dateTime ? (
-                    <Check className="h-4 w-4" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="常用格式">
+                {FORMAT_PRESETS.map(preset => (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => onDateFormatChange(preset.value)}
+                    aria-pressed={dateFormat === preset.value}
+                    title={preset.value}
+                    className={cn(
+                      'h-8 rounded-full border px-3 text-xs transition-colors',
+                      dateFormat === preset.value
+                        ? 'border-primary/50 bg-primary/10 text-foreground'
+                        : 'border-border/60 text-muted-foreground hover:bg-muted/60'
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
             </div>
+
+            <ResultField
+              id="datetime"
+              label="转换结果"
+              value={dateTime}
+              placeholder="输入时间戳自动转换"
+              copied={copyStates.dateTime}
+              onCopy={() => onCopy(dateTime, 'dateTime')}
+            />
           </div>
         </CardContent>
       </Card>

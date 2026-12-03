@@ -1,12 +1,10 @@
 import React, { memo } from 'react'
-import { Copy, Check } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
-import { ERROR_MESSAGE_LIST } from '../constants'
-import { isValidOutput } from '../utils/conversionUtils'
 import type { CopyType } from '../constants'
+import { ResultField } from './ResultField'
 
 interface DateToTimestampTabProps {
   inputDateTime: string
@@ -30,43 +28,27 @@ export const DateToTimestampTab = memo<DateToTimestampTabProps>(
               <div className="flex gap-2">
                 <Input
                   id="input-datetime"
-                  placeholder="yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss"
+                  placeholder="2026-01-31 08:00:00"
                   value={inputDateTime}
                   onChange={e => onInputDateTimeChange(e.target.value)}
-                  className="flex-1"
+                  autoComplete="off"
+                  className="flex-1 font-mono"
                 />
-                <Button onClick={onUseCurrent} variant="outline" className="whitespace-nowrap">
+                <Button onClick={onUseCurrent} variant="outline" className="h-10 whitespace-nowrap">
                   使用当前
                 </Button>
               </div>
+              <p className="text-muted-foreground text-xs">支持 yyyy-M-d 或 yyyy-MM-dd HH:mm:ss</p>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="output-timestamp" className="text-sm font-medium">
-                时间戳结果（秒）
-              </Label>
-              <div className="flex">
-                <Input
-                  id="output-timestamp"
-                  readOnly
-                  value={outputTimestamp}
-                  className="bg-muted/40 rounded-r-none"
-                  placeholder="输入日期自动转换"
-                />
-                <Button
-                  variant="outline"
-                  className="rounded-l-none border-l-0 px-3"
-                  onClick={() => onCopy(outputTimestamp, 'timestamp')}
-                  disabled={!isValidOutput(outputTimestamp, ERROR_MESSAGE_LIST)}
-                >
-                  {copyStates.timestamp ? (
-                    <Check className="h-4 w-4" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
+            <ResultField
+              id="output-timestamp"
+              label="时间戳结果（秒）"
+              value={outputTimestamp}
+              placeholder="输入日期自动转换"
+              copied={copyStates.timestamp}
+              onCopy={() => onCopy(outputTimestamp, 'timestamp')}
+            />
           </div>
         </CardContent>
       </Card>

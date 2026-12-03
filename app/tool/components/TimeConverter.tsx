@@ -51,10 +51,15 @@ const TimeConverterContent: React.FC<TimeConverterProps> = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground h-6 w-6 hover:bg-muted/60 hover:text-foreground"
+              className="text-muted-foreground h-8 w-8 hover:bg-muted/60 hover:text-foreground"
+              aria-label="复制当前时间戳"
               onClick={() => copyToClipboard(currentTimestamp.toString(), 'timestamp' as CopyType)}
             >
-              {copyStates.timestamp ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              {copyStates.timestamp ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
             </Button>
           </div>
           <div className="flex items-center gap-1.5">
@@ -63,17 +68,22 @@ const TimeConverterContent: React.FC<TimeConverterProps> = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground h-6 w-6 hover:bg-muted/60 hover:text-foreground"
+              className="text-muted-foreground h-8 w-8 hover:bg-muted/60 hover:text-foreground"
+              aria-label="复制当前日期"
               onClick={() => copyToClipboard(currentDateTime, 'dateTime' as CopyType)}
             >
-              {copyStates.dateTime ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              {copyStates.dateTime ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
             </Button>
           </div>
         </div>
       </div>
 
       <Tabs defaultValue="timestamp-to-date" className="space-y-4">
-        <TabsList className="bg-muted/40 grid h-9 w-full grid-cols-2 p-1">
+        <TabsList className="bg-muted/40 grid h-10 w-full grid-cols-2 p-1">
           <TabsTrigger value="timestamp-to-date" className="flex items-center gap-1.5 text-xs">
             <Clock className="h-3.5 w-3.5" />
             时间戳转日期

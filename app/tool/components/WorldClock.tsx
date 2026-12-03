@@ -37,27 +37,57 @@ const POPULAR_CITIES: City[] = [
   { name: 'Taipei', timezone: 'Asia/Taipei', label: '台北' },
 ]
 
-const STORAGE_KEY = 'world-clock-cities'
+export const STORAGE_KEY = 'world-clock-cities'
 
+const DEFAULT_CITIES: City[] = [
+  { name: 'Beijing', timezone: 'Asia/Shanghai', label: '北京' },
+  { name: 'New York', timezone: 'America/New_York', label: '纽约' },
+  { name: 'London', timezone: 'Europe/London', label: '伦敦' },
+]
+
+const LOCAL_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+/** 读取已保存的城市；用户主动清空（保存了空数组）时保持为空，不再回退到默认城市 */
 const loadSavedCities = (): City[] => {
-  if (typeof window === 'undefined') return POPULAR_CITIES.slice(0, 4)
+  if (typeof window === 'undefined') return DEFAULT_CITIES
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) {
+    if (saved !== null) {
       const parsed = JSON.parse(saved) as City[]
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      if (Array.isArray(parsed)) return parsed
     }
   } catch {}
-  return [
-    { name: 'Beijing', timezone: 'Asia/Shanghai', label: '北京' },
-    { name: 'New York', timezone: 'America/New_York', label: '纽约' },
-    { name: 'London', timezone: 'Europe/London', label: '伦敦' },
-  ]
+  return DEFAULT_CITIES
 }
 
 const saveCities = (cities: City[]) => {
   if (typeof window === 'undefined') return
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cities))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cities))
+  } catch {
+    // localStorage 不可用时忽略
+  }
+}
+
+/** 计算某时区相对本地时区的偏移（分钟） */
+export function getOffsetMinutes(date: Date, timezone: string, localTimezone = LOCAL_TIMEZONE) {
+  try {
+    const toMs = (tz: string) => Date.parse(date.toLocaleString('en-US', { timeZone: tz }))
+    const diff = Math.round((toMs(timezone) - toMs(localTimezone)) / 60000)
+    return Number.isNaN(diff) ? 0 : diff
+  } catch {
+    return 0
+  }
+}
+
+/** 偏移文案：同本地 / 快 13 小时 / 慢 5 小时 30 分 */
+export function formatOffset(minutes: number): string {
+  if (minutes === 0) return '与本地相同'
+  const abs = Math.abs(minutes)
+  const h = Math.floor(abs / 60)
+  const m = abs % 60
+  const text = [h ? `${h} 小时` : '', m ? `${m} 分` : ''].filter(Boolean).join(' ')
+  return `${minutes > 0 ? '快' : '慢'} ${text}`
 }
 
 interface CityCardProps {
@@ -76,21 +106,24 @@ const CityCard = memo<CityCardProps>(({ city, onRemove }) => {
   }, [city.timezone])
 
   const { date, timeStr } = time
+  const offset = formatOffset(getOffsetMinutes(new Date(), city.timezone))
 
   return (
-    <div className="border-border/60 bg-muted/20 relative rounded-lg border px-4 py-3">
+    <div className="group border-border/60 bg-muted/20 relative rounded-lg border px-4 py-3">
+      {/* 触屏设备没有 hover，手机端常显移除按钮；桌面端悬停/聚焦时显示 */}
       <button
         type="button"
         onClick={() => onRemove(city)}
-        className="text-muted-foreground hover:text-foreground absolute right-2 top-2 rounded-xs p-1 opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
+        className="text-muted-foreground hover:text-foreground hover:bg-muted absolute top-1 right-1 flex h-8 w-8 items-center justify-center rounded-md transition-opacity focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
         aria-label={`移除 ${city.label}`}
       >
-        <X className="h-3 w-3" />
+        <X className="h-3.5 w-3.5" />
       </button>
-      <div className="pr-5">
+      <div className="pr-6">
         <div className="text-muted-foreground mb-1 text-xs">{city.label}</div>
         <div className="font-mono text-xl font-bold tracking-tight">{timeStr}</div>
         <div className="text-muted-foreground mt-0.5 text-xs">{date}</div>
+        <div className="text-muted-foreground/80 text-[11px]">{offset}</div>
       </div>
     </div>
   )
@@ -146,6 +179,11 @@ const WorldClockContent: React.FC = () => {
       )
     : availableCities
 
+  const closePicker = useCallback(() => {
+    setSearch('')
+    setShowPicker(false)
+  }, [])
+
   const handleAdd = useCallback((city: City) => {
     setCities(prev => [...prev, city])
     setSearch('')
@@ -163,12 +201,10 @@ const WorldClockContent: React.FC = () => {
         <CardContent className="p-4">
           <div className="flex items-center gap-2">
             <Globe className="text-muted-foreground h-4 w-4" />
-            <span className="text-muted-foreground text-xs">
-              本地时间 · {Intl.DateTimeFormat().resolvedOptions().timeZone}
-            </span>
+            <span className="text-muted-foreground text-xs">本地时间 · {LOCAL_TIMEZONE}</span>
           </div>
           <div className="mt-1 font-mono text-3xl font-bold tracking-tight">
-            {formatTime(now, Intl.DateTimeFormat().resolvedOptions().timeZone).timeStr}
+            {formatTime(now, LOCAL_TIMEZONE).timeStr}
           </div>
         </CardContent>
       </Card>
@@ -180,8 +216,9 @@ const WorldClockContent: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            className="h-7 gap-1 text-xs"
-            onClick={() => setShowPicker(v => !v)}
+            className="h-9 gap-1 text-xs"
+            onClick={() => (showPicker ? closePicker() : setShowPicker(true))}
+            aria-expanded={showPicker}
           >
             <Plus className="h-3 w-3" />
             添加城市
@@ -198,7 +235,15 @@ const WorldClockContent: React.FC = () => {
                   placeholder="搜索城市..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="h-8 pl-8 text-xs"
+                  onKeyDown={e => {
+                    if (e.key === 'Escape') closePicker()
+                    if (e.key === 'Enter' && filteredCities[0]) {
+                      e.preventDefault()
+                      handleAdd(filteredCities[0])
+                    }
+                  }}
+                  aria-label="搜索城市"
+                  className="h-10 pl-8 text-sm"
                   autoFocus
                 />
               </div>
@@ -211,7 +256,7 @@ const WorldClockContent: React.FC = () => {
                       key={`${city.name}-${city.timezone}`}
                       type="button"
                       onClick={() => handleAdd(city)}
-                      className="hover:bg-muted w-full rounded-md px-3 py-1.5 text-left text-xs transition-colors"
+                      className="hover:bg-muted w-full rounded-md px-3 py-2.5 text-left text-sm transition-colors"
                     >
                       <span className="font-medium">{city.label}</span>
                       <span className="text-muted-foreground ml-1.5">{city.name}</span>
@@ -224,11 +269,17 @@ const WorldClockContent: React.FC = () => {
         )}
 
         {/* 城市卡片列表 */}
-        <div className="group grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-          {cities.map(city => (
-            <CityCard key={`${city.name}-${city.timezone}`} city={city} onRemove={handleRemove} />
-          ))}
-        </div>
+        {cities.length === 0 ? (
+          <div className="border-border/60 text-muted-foreground rounded-lg border border-dashed px-4 py-8 text-center text-sm">
+            还没有添加城市，点击「添加城市」开始
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            {cities.map(city => (
+              <CityCard key={`${city.name}-${city.timezone}`} city={city} onRemove={handleRemove} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
