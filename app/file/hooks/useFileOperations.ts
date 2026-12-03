@@ -1,11 +1,11 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
 import useSWRMutation from 'swr/mutation'
-import { post, patch, del, uploadFile, handleApiError } from '@/lib/api'
+import { post, patch, del, handleApiError } from '@/lib/api'
 import useFileStore from '../store/useFileStore'
 import { isCloudFileCacheKey } from '../services/cache'
-import { UPLOAD_CONFIG } from '../constants'
+import useUploadStore from '../store/useUploadStore'
 
 // 自定义 Hook: 文件夹创建
 export function useCreateFolder() {
@@ -78,11 +78,28 @@ export function useCreateFolder() {
 }
 
 // 自定义 Hook: 文件上传
+// 上传交给 useUploadStore 排队执行（逐文件进度、失败原因与重试见 UploadPanel）。
+// 本地校验不通过的文件单独标记失败，不再拦截整批上传。
 export function useFileUpload() {
-  const [isUploading, setIsUploading] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({})
-  const { mutate } = useSWRConfig()
   const { currentFolderId } = useFileStore()
+  const enqueue = useUploadStore(state => state.enqueue)
+  const tasks = useUploadStore(state => state.tasks)
+
+  const isUploading = tasks.some(t => t.status === 'uploading' || t.status === 'pending')
+  const uploadProgress = useMemo(
+    () =>
+      Object.fromEntries(
+        tasks
+          .filter(t => t.status === 'uploading' || t.status === 'pending')
+          .map(t => [t.file.name, t.progress])
+      ) as Record<string, number>,
+    [tasks]
+  )
+
+  const uploadFiles = useCallback(
+    (files: File[]) => enqueue(files, currentFolderId),
+    [enqueue, currentFolderId]
+  )
 
   const handleFileUpload = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,95 +107,16 @@ export function useFileUpload() {
       if (!files || files.length === 0) {
         return
       }
-
-      const fileArray = Array.from(files)
-      const { maxFileSize, allowedTypes } = UPLOAD_CONFIG
-
-      // 验证文件
-      const invalidFiles = fileArray.filter(file => {
-        const isValidSize = file.size <= maxFileSize
-        const isValidType = allowedTypes.some(type => file.type.startsWith(type))
-        return !isValidSize || !isValidType
-      })
-
-      if (invalidFiles.length > 0) {
-        const oversizedFiles = invalidFiles.filter(file => file.size > maxFileSize)
-        const invalidTypeFiles = invalidFiles.filter(
-          file => !allowedTypes.some(type => file.type.startsWith(type))
-        )
-
-        let errorMessage = ''
-        if (oversizedFiles.length > 0) {
-          errorMessage += `文件大小超过限制 (100MB): ${oversizedFiles.map(f => f.name).join(', ')}`
-        }
-        if (invalidTypeFiles.length > 0) {
-          if (errorMessage) errorMessage += '; '
-          errorMessage += `不支持的文件类型: ${invalidTypeFiles.map(f => f.name).join(', ')}`
-        }
-
-        toast.error(errorMessage)
-        event.target.value = ''
-        return
-      }
-
-      setIsUploading(true)
-      setUploadProgress({})
-
-      try {
-        const uploadPromises = fileArray.map(async file => {
-          const formData = new FormData()
-          formData.append('file', file)
-          formData.append('parent_id', currentFolderId ? currentFolderId.toString() : '')
-
-          // 初始化进度
-          setUploadProgress(prev => ({ ...prev, [file.name]: 0 }))
-
-          try {
-            await uploadFile('/cloud/files', formData)
-            setUploadProgress(prev => ({ ...prev, [file.name]: 100 }))
-            return { success: true, fileName: file.name }
-          } catch (error) {
-            setUploadProgress(prev => ({ ...prev, [file.name]: -1 }))
-            return { success: false, fileName: file.name, error }
-          }
-        })
-
-        const results = await Promise.allSettled(uploadPromises)
-        const successful = results.filter(
-          result => result.status === 'fulfilled' && result.value.success
-        ).length
-        const failed = results.length - successful
-
-        // 刷新文件列表
-        void mutate(isCloudFileCacheKey)
-
-        if (successful > 0) {
-          toast.success(
-            failed > 0
-              ? `${successful} 个文件上传成功，${failed} 个失败`
-              : successful > 1
-                ? `${successful} 个文件上传成功`
-                : '文件上传成功'
-          )
-        }
-
-        if (failed > 0 && successful === 0) {
-          toast.error('文件上传失败')
-        }
-      } catch (error) {
-        handleApiError(error)
-      } finally {
-        setIsUploading(false)
-        setUploadProgress({})
-        // 清空文件输入
-        event.target.value = ''
-      }
+      uploadFiles(Array.from(files))
+      // 清空文件输入，允许再次选择同一文件
+      event.target.value = ''
     },
-    [currentFolderId, mutate]
+    [uploadFiles]
   )
 
   return {
     handleFileUpload,
+    uploadFiles,
     isUploading,
     uploadProgress,
   }
@@ -190,57 +128,65 @@ export function useDeleteFiles() {
   const { mutate } = useSWRConfig()
   const { selectedFiles, setSelectedFiles } = useFileStore()
 
-  const deleteSelectedFiles = useCallback(async () => {
-    if (selectedFiles.length === 0) return
+  const deleteFiles = useCallback(
+    async (ids: number[]) => {
+      if (ids.length === 0) return
 
-    setIsDeleting(true)
-    try {
-      // 并行删除所有选中的文件
-      const deletePromises = selectedFiles.map(async id => {
-        try {
-          await del(`/cloud/files/${id}`)
-          return { success: true, id }
-        } catch (error) {
-          return { success: false, id, error }
+      setIsDeleting(true)
+      try {
+        // 并行删除所有选中的文件
+        const deletePromises = ids.map(async id => {
+          try {
+            await del(`/cloud/files/${id}`)
+            return { success: true, id }
+          } catch (error) {
+            return { success: false, id, error }
+          }
+        })
+
+        const results = await Promise.allSettled(deletePromises)
+        const successful = results.filter(
+          result => result.status === 'fulfilled' && result.value.success
+        ).length
+        const failed = results.length - successful
+
+        // 刷新文件列表
+        void mutate(isCloudFileCacheKey)
+
+        if (successful > 0) {
+          toast.success(
+            failed > 0
+              ? `已删除 ${successful} 个项目，${failed} 个失败`
+              : successful > 1
+                ? `已删除 ${successful} 个项目`
+                : '删除成功'
+          )
         }
-      })
 
-      const results = await Promise.allSettled(deletePromises)
-      const successful = results.filter(
-        result => result.status === 'fulfilled' && result.value.success
-      ).length
-      const failed = results.length - successful
+        if (failed > 0 && successful === 0) {
+          toast.error('删除失败')
+        }
 
-      // 刷新文件列表
-      void mutate(isCloudFileCacheKey)
-
-      if (successful > 0) {
-        toast.success(
-          failed > 0
-            ? `已删除 ${successful} 个项目，${failed} 个失败`
-            : successful > 1
-              ? `已删除 ${successful} 个项目`
-              : '删除成功'
+        // 只取消成功删除的项目，保留失败项和请求期间用户新选中的项目。
+        const deletedIds = new Set(
+          results.flatMap(result =>
+            result.status === 'fulfilled' && result.value.success ? [result.value.id] : []
+          )
         )
+        setSelectedFiles(useFileStore.getState().selectedFiles.filter(id => !deletedIds.has(id)))
+      } catch (error) {
+        handleApiError(error)
+      } finally {
+        setIsDeleting(false)
       }
+    },
+    [mutate, setSelectedFiles]
+  )
 
-      if (failed > 0 && successful === 0) {
-        toast.error('删除失败')
-      }
-
-      // 只取消成功删除的项目，保留失败项和请求期间用户新选中的项目。
-      const deletedIds = new Set(
-        results.flatMap(result =>
-          result.status === 'fulfilled' && result.value.success ? [result.value.id] : []
-        )
-      )
-      setSelectedFiles(useFileStore.getState().selectedFiles.filter(id => !deletedIds.has(id)))
-    } catch (error) {
-      handleApiError(error)
-    } finally {
-      setIsDeleting(false)
-    }
-  }, [selectedFiles, mutate, setSelectedFiles])
+  const deleteSelectedFiles = useCallback(
+    () => deleteFiles(selectedFiles),
+    [deleteFiles, selectedFiles]
+  )
 
   const deleteFile = useCallback(
     async (fileId: number) => {
@@ -257,6 +203,7 @@ export function useDeleteFiles() {
   )
 
   return {
+    deleteFiles,
     deleteSelectedFiles,
     deleteFile,
     isDeleting,

@@ -24,6 +24,12 @@ export const UPLOAD_CONFIG = {
     'application/zip',
     'application/x-rar-compressed',
     'application/x-7z-compressed',
+    'application/x-zip-compressed',
+    'application/gzip',
+    'application/x-tar',
+    'application/json',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   ],
 }
 

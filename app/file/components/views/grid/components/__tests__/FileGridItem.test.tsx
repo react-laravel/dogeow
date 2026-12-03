@@ -26,9 +26,6 @@ function renderItem(overrides: Partial<React.ComponentProps<typeof FileGridItem>
     isSelected: false,
     onSelect: vi.fn(),
     onClick: vi.fn(),
-    onDownload: vi.fn(),
-    onEdit: vi.fn(),
-    onDelete: vi.fn(),
     ...overrides,
   }
 

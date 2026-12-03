@@ -20,23 +20,37 @@ export default function BreadcrumbNav() {
     }
   }, [navigateToFolder])
 
-  // 渲染面包屑项
+  // 渲染面包屑项：最后一项是当前位置，不可点击
   const renderBreadcrumbItems = useMemo(() => {
     if (!breadcrumbs.length) return null
 
-    return breadcrumbs.map((crumb: Breadcrumb) => (
-      <div key={crumb.id} className="flex items-center">
-        <ChevronRight className="text-muted-foreground mx-1 h-4 w-4" />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="hover:bg-muted/50 h-7 px-2 transition-colors"
-          onClick={() => handleNavigate(crumb.id)}
-        >
-          {crumb.name}
-        </Button>
-      </div>
-    ))
+    return breadcrumbs.map((crumb: Breadcrumb, index: number) => {
+      const isCurrent = index === breadcrumbs.length - 1
+      return (
+        <li key={crumb.id} className="flex shrink-0 items-center">
+          <ChevronRight className="text-muted-foreground mx-0.5 h-4 w-4" aria-hidden />
+          {isCurrent ? (
+            <span
+              className="text-foreground max-w-[12rem] truncate px-2 font-medium"
+              aria-current="page"
+              title={crumb.name}
+            >
+              {crumb.name}
+            </span>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hover:bg-muted/50 h-9 max-w-[8rem] px-2 transition-colors"
+              onClick={() => handleNavigate(crumb.id)}
+              title={crumb.name}
+            >
+              <span className="truncate">{crumb.name}</span>
+            </Button>
+          )}
+        </li>
+      )
+    })
   }, [breadcrumbs, handleNavigate])
 
   // 加载状态显示
@@ -48,7 +62,7 @@ export default function BreadcrumbNav() {
   if (error) {
     return (
       <div className="text-destructive mt-4 flex items-center text-sm">
-        <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => handleNavigate(null)}>
+        <Button variant="ghost" size="sm" className="h-9 px-2" onClick={() => handleNavigate(null)}>
           <Home className="mr-1 h-4 w-4" />
           主目录
         </Button>
@@ -58,18 +72,29 @@ export default function BreadcrumbNav() {
   }
 
   return (
-    <div className="mt-4 flex items-center text-sm">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="hover:bg-muted/50 h-7 px-2 transition-colors"
-        onClick={() => handleNavigate(null)}
-      >
-        <Home className="mr-1 h-4 w-4" />
-        主目录
-      </Button>
-
-      {renderBreadcrumbItems}
-    </div>
+    <nav aria-label="文件路径" className="mt-3 text-sm">
+      {/* 路径过长时横向滚动，而不是撑破布局 */}
+      <ol className="flex items-center overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
+        <li className="flex shrink-0 items-center">
+          {breadcrumbs.length === 0 ? (
+            <span className="flex items-center px-2 font-medium" aria-current="page">
+              <Home className="mr-1 h-4 w-4" />
+              主目录
+            </span>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hover:bg-muted/50 h-9 px-2 transition-colors"
+              onClick={() => handleNavigate(null)}
+            >
+              <Home className="mr-1 h-4 w-4" />
+              主目录
+            </Button>
+          )}
+        </li>
+        {renderBreadcrumbItems}
+      </ol>
+    </nav>
   )
 }

@@ -17,13 +17,14 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { toast } from 'sonner'
 import { cn } from '@/lib/helpers'
 import { CloudFile, SortField } from '../../types'
 import useFileStore from '../../store/useFileStore'
-import { getFileStorageUrl, downloadCloudFile } from '../../services/api'
+import { getFileStorageUrl } from '../../services/api'
 import { formatFileSize } from '../../constants'
 import { useMoveFiles } from '@/app/file/hooks/useFileOperations'
+import { useItemActivation } from '@/app/file/hooks/useItemActivation'
+import { FileActionsMenu } from '../FileActionsMenu'
 
 interface ListViewProps {
   files: CloudFile[]
@@ -121,14 +122,8 @@ const formatDate = (dateString: string) => {
 }
 
 export default function ListView({ files }: ListViewProps) {
-  const {
-    navigateToFolder,
-    selectedFiles,
-    setSelectedFiles,
-    sortField,
-    sortDirection,
-    handleSort,
-  } = useFileStore()
+  const { selectedFiles, setSelectedFiles, sortField, sortDirection, handleSort } = useFileStore()
+  const { activate: handleItemClick, toggleSelection } = useItemActivation()
 
   const { moveFiles } = useMoveFiles()
   const [dragOverFolderId, setDragOverFolderId] = useState<number | null>(null)
@@ -147,12 +142,15 @@ export default function ListView({ files }: ListViewProps) {
   }, [])
 
   const handleDragOver = useCallback((event: React.DragEvent) => {
+    // 从系统拖入的文件交给外层的拖拽上传区域处理
+    if (event.dataTransfer.types.includes('Files')) return
     event.preventDefault()
     event.dataTransfer.dropEffect = 'move'
   }, [])
 
   const handleDrop = useCallback(
     async (targetFolder: CloudFile, event: React.DragEvent) => {
+      if (event.dataTransfer.types.includes('Files')) return
       event.preventDefault()
       setDragOverFolderId(null)
 
@@ -176,38 +174,10 @@ export default function ListView({ files }: ListViewProps) {
     [files.length, selectedFiles.length]
   )
 
-  // 切换选择文件
-  const toggleSelection = useCallback(
-    (fileId: number, event: React.MouseEvent) => {
-      event.stopPropagation()
-
-      if (selectedFiles.includes(fileId)) {
-        setSelectedFiles(selectedFiles.filter(id => id !== fileId))
-      } else {
-        setSelectedFiles([...selectedFiles, fileId])
-      }
-    },
-    [selectedFiles, setSelectedFiles]
-  )
-
   // 全选/取消全选
   const toggleSelectAll = useCallback(() => {
     setSelectedFiles(isAllSelected ? [] : files.map(file => file.id))
   }, [isAllSelected, files, setSelectedFiles])
-
-  // 处理文件/文件夹点击
-  const handleItemClick = useCallback(
-    (file: CloudFile) => {
-      if (file.is_folder) {
-        navigateToFolder(file.id)
-      } else {
-        void downloadCloudFile(file)
-          .then(() => toast.success('开始下载'))
-          .catch(() => toast.error('下载失败'))
-      }
-    },
-    [navigateToFolder]
-  )
 
   // 处理键盘事件
   const handleKeyDown = useCallback(
@@ -221,13 +191,13 @@ export default function ListView({ files }: ListViewProps) {
   )
 
   return (
-    <div className="overflow-auto">
+    <div className="overflow-x-auto">
       <table className="w-full text-sm" role="grid" aria-label="文件列表">
         <thead className="bg-muted/50">
           <tr>
             <th className="px-4 py-3 text-left font-medium" scope="col">
-              <div className="flex items-center space-x-2">
-                <label className="flex h-11 w-11 cursor-pointer items-center justify-center">
+              <div className="flex items-center gap-1">
+                <label className="-ml-3 flex h-11 w-11 cursor-pointer items-center justify-center">
                   <input
                     type="checkbox"
                     className="border-primary h-4 w-4 rounded-sm border"
@@ -263,7 +233,7 @@ export default function ListView({ files }: ListViewProps) {
                 <SortIcon field="size" currentField={sortField} direction={sortDirection} />
               </Button>
             </th>
-            <th className="px-4 py-3 text-left font-medium" scope="col">
+            <th className="hidden px-4 py-3 text-left font-medium sm:table-cell" scope="col">
               <Button
                 variant="ghost"
                 size="sm"
@@ -286,6 +256,9 @@ export default function ListView({ files }: ListViewProps) {
                 <span>修改时间</span>
                 <SortIcon field="updated_at" currentField={sortField} direction={sortDirection} />
               </Button>
+            </th>
+            <th className="w-12 px-1 py-3" scope="col">
+              <span className="sr-only">操作</span>
             </th>
           </tr>
         </thead>
@@ -310,10 +283,10 @@ export default function ListView({ files }: ListViewProps) {
               onDragLeave={file.is_folder ? handleDragLeave : undefined}
               onDrop={file.is_folder ? e => handleDrop(file, e) : undefined}
             >
-              <td className="px-4 py-3" role="gridcell">
-                <div className="flex items-center space-x-3">
+              <td className="py-1 pr-2 pl-4" role="gridcell">
+                <div className="flex min-w-0 items-center gap-1">
                   <label
-                    className="flex h-11 w-11 cursor-pointer items-center justify-center"
+                    className="-ml-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center"
                     onClick={e => e.stopPropagation()}
                   >
                     <input
@@ -325,11 +298,21 @@ export default function ListView({ files }: ListViewProps) {
                       aria-label={`选择文件 ${file.name}`}
                     />
                   </label>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <FileIcon file={file} />
-                    <span className="max-w-[200px] truncate" title={file.name}>
-                      {file.name}
-                    </span>
+                    <div className="min-w-0">
+                      <span
+                        className="block max-w-[50vw] truncate sm:max-w-[240px]"
+                        title={file.name}
+                      >
+                        {file.name}
+                      </span>
+                      {/* 手机上隐藏了大小和时间列，在名称下方补充显示 */}
+                      <span className="text-muted-foreground block text-xs sm:hidden">
+                        {file.is_folder ? '文件夹' : formatFileSize(file.size)} ·{' '}
+                        {formatDate(file.created_at)}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </td>
@@ -339,11 +322,19 @@ export default function ListView({ files }: ListViewProps) {
               <td className="text-muted-foreground hidden px-4 py-3 sm:table-cell" role="gridcell">
                 {file.is_folder ? '-' : formatFileSize(file.size)}
               </td>
-              <td className="text-muted-foreground px-4 py-3" role="gridcell">
+              <td className="text-muted-foreground hidden px-4 py-3 sm:table-cell" role="gridcell">
                 {formatDate(file.created_at)}
               </td>
               <td className="text-muted-foreground hidden px-4 py-3 lg:table-cell" role="gridcell">
                 {formatDate(file.updated_at)}
+              </td>
+              <td
+                className="px-1 py-1 text-right"
+                role="gridcell"
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => e.stopPropagation()}
+              >
+                <FileActionsMenu file={file} />
               </td>
             </tr>
           ))}

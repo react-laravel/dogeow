@@ -3,8 +3,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { cn } from '@/lib/helpers'
 import useFileStore from '../../store/useFileStore'
-import { toast } from 'sonner'
-import { downloadCloudFile } from '../../services/api'
+import useFileActionStore from '../../store/useFileActionStore'
 import { FolderTree } from './tree/components/FolderTree'
 import { FileList } from './tree/components/FileList'
 import { findNodePath, findNodeName } from './tree/utils/treeUtils'
@@ -19,6 +18,7 @@ interface TreeViewProps {
 
 export default function TreeView({ folderTree, files, isLoading = false }: TreeViewProps) {
   const { currentFolderId, navigateToFolder } = useFileStore()
+  const openPreview = useFileActionStore(state => state.openPreview)
   const [expandedNodes, setExpandedNodes] = useState<Record<number, boolean>>({})
 
   const toggleNode = useCallback((id: number) => {
@@ -55,12 +55,11 @@ export default function TreeView({ folderTree, files, isLoading = false }: TreeV
         navigateToFolder(file.id)
         expandToNode(file.id)
       } else {
-        void downloadCloudFile(file)
-          .then(() => toast.success('开始下载'))
-          .catch(() => toast.error('下载失败'))
+        // 与网格、列表视图一致：点击文件打开预览
+        openPreview(file)
       }
     },
-    [navigateToFolder, expandToNode]
+    [navigateToFolder, expandToNode, openPreview]
   )
 
   const handleRootFolderClick = useCallback(() => {

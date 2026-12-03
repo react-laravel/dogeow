@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import GridView from '../GridView'
 import useFileStore from '@/app/file/store/useFileStore'
+import useFileActionStore from '@/app/file/store/useFileActionStore'
 import type { CloudFile } from '@/app/file/types'
 
 vi.mock('@/lib/api', () => ({
@@ -47,5 +48,27 @@ describe('file grid selection', () => {
     fireEvent.click(checkbox)
     expect(checkbox).not.toBeChecked()
     expect(useFileStore.getState().selectedFiles).toEqual([])
+  })
+})
+
+describe('file grid activation', () => {
+  afterEach(() => {
+    act(() => {
+      useFileActionStore.setState({ previewTarget: null })
+    })
+  })
+
+  it('opens a preview when clicking a file', () => {
+    render(<GridView files={[file]} />)
+    fireEvent.click(screen.getByRole('button', { name: '预览文件：测试文件' }))
+    expect(useFileActionStore.getState().previewTarget?.id).toBe(1)
+  })
+
+  it('toggles selection instead of opening while in selection mode', () => {
+    useFileStore.setState({ selectedFiles: [99] })
+    render(<GridView files={[file]} />)
+    fireEvent.click(screen.getByRole('button', { name: '预览文件：测试文件' }))
+    expect(useFileActionStore.getState().previewTarget).toBeNull()
+    expect(useFileStore.getState().selectedFiles).toEqual([99, 1])
   })
 })

@@ -16,6 +16,7 @@ interface FileStore {
   navigateToFolder: (folderId: number | null) => void
   setSelectedFiles: (fileIds: number[]) => void
   handleSort: (field: SortField) => void
+  setSort: (field: SortField, direction: SortDirection) => void
 }
 
 const useFileStore = create<FileStore>(set => ({
@@ -47,6 +48,7 @@ const useFileStore = create<FileStore>(set => ({
         }
       }
     }),
+  setSort: (field, direction) => set({ sortField: field, sortDirection: direction }),
 }))
 
 export default useFileStore
