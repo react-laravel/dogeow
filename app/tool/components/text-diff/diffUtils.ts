@@ -28,8 +28,14 @@ function splitChangeLines(value: string): string[] {
 // 统一结尾换行，避免仅因最后一行有无换行而被判为修改
 const withTrailingNewline = (text: string) => (text && !text.endsWith('\n') ? `${text}\n` : text)
 
-export function buildSplitLines(oldText: string, newText: string): DiffLine[] {
-  const changes = diffLines(withTrailingNewline(oldText), withTrailingNewline(newText))
+export function buildSplitLines(
+  oldText: string,
+  newText: string,
+  options: { ignoreWhitespace?: boolean } = {}
+): DiffLine[] {
+  const changes = diffLines(withTrailingNewline(oldText), withTrailingNewline(newText), {
+    ignoreWhitespace: options.ignoreWhitespace ?? false,
+  })
   const lines: DiffLine[] = []
 
   for (let c = 0; c < changes.length; c++) {

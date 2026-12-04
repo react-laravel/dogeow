@@ -41,4 +41,4 @@ export const ERROR_MESSAGE_LIST = [
   ERROR_MESSAGES.INVALID_DATE,
 ] as const
 
-export type CopyType = 'timestamp' | 'dateTime'
+export type CopyType = 'timestamp' | 'dateTime' | 'milliseconds'

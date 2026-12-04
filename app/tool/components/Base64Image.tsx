@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -50,6 +50,8 @@ export default function Base64Image() {
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null)
   const [imageLoadFailed, setImageLoadFailed] = useState(false)
   const [copyBusy, setCopyBusy] = useState(false)
+  const [activeTab, setActiveTab] = useState('file-to-base64')
+  const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null)
 
   const handleCopy = useCallback(
     async (text: string) => {
@@ -120,6 +122,7 @@ export default function Base64Image() {
     const v = e.target.value
     setPasteRaw(v)
     setImageLoadFailed(false)
+    setImageSize(null)
     setImagePreviewUrl(parseBase64Input(v))
   }, [])
 
@@ -127,13 +130,29 @@ export default function Base64Image() {
     setPasteRaw('')
     setImagePreviewUrl(null)
     setImageLoadFailed(false)
+    setImageSize(null)
   }, [])
+
+  // 在「文件 → Base64」页直接粘贴剪贴板里的图片/文件（如截图）
+  useEffect(() => {
+    if (activeTab !== 'file-to-base64') return
+    const handlePaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return
+      const file = e.clipboardData?.files?.[0]
+      if (!file) return
+      e.preventDefault()
+      readFile(file)
+    }
+    document.addEventListener('paste', handlePaste)
+    return () => document.removeEventListener('paste', handlePaste)
+  }, [activeTab, readFile])
 
   const showPasteError = Boolean(pasteRaw.trim()) && (!imagePreviewUrl || imageLoadFailed)
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="file-to-base64" className="space-y-5">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
         <TabsList className="bg-muted/40 grid h-10 w-full grid-cols-2 p-1">
           <TabsTrigger value="file-to-base64" className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
@@ -176,6 +195,7 @@ export default function Base64Image() {
                 </p>
                 <p className="text-muted-foreground/80 text-xs">
                   最大 {formatBytes(MAX_FILE_SIZE)}
+                  <span className="hidden sm:inline"> · 也可以直接 Ctrl/⌘ + V 粘贴截图</span>
                 </p>
                 <input
                   ref={fileInputRef}
@@ -277,7 +297,18 @@ export default function Base64Image() {
               )}
               {imagePreviewUrl && !imageLoadFailed && (
                 <div className="mt-4 space-y-2">
-                  <p className="text-muted-foreground text-xs">预览</p>
+                  <p className="text-muted-foreground text-xs">
+                    预览
+                    {imageSize && (
+                      <span data-testid="image-size">
+                        {' '}
+                        · {imageSize.width} × {imageSize.height} px · 约{' '}
+                        {formatBytes(
+                          Math.floor((stripDataUrlPrefix(imagePreviewUrl).length * 3) / 4)
+                        )}
+                      </span>
+                    )}
+                  </p>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                     <div className="border-border/60 bg-muted/30 self-start overflow-hidden rounded-md border">
                       <Image
@@ -287,6 +318,12 @@ export default function Base64Image() {
                         height={256}
                         unoptimized
                         onError={() => setImageLoadFailed(true)}
+                        onLoad={e =>
+                          setImageSize({
+                            width: e.currentTarget.naturalWidth,
+                            height: e.currentTarget.naturalHeight,
+                          })
+                        }
                         className="h-auto max-h-64 w-auto max-w-full object-contain"
                       />
                     </div>

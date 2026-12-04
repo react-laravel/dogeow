@@ -10,7 +10,7 @@ const baseProps = {
   timestamp: '',
   dateTime: '',
   dateFormat: 'yyyy-MM-dd HH:mm:ss',
-  copyStates: { timestamp: false, dateTime: false },
+  copyStates: { timestamp: false, dateTime: false, milliseconds: false },
   onTimestampChange: vi.fn(),
   onDateFormatChange: vi.fn(),
   onUseCurrent: vi.fn(),
@@ -66,7 +66,7 @@ describe('DateToTimestampTab', () => {
       <DateToTimestampTab
         inputDateTime="xx"
         outputTimestamp={ERROR_MESSAGES.INVALID_DATE_FORMAT}
-        copyStates={{ timestamp: false, dateTime: false }}
+        copyStates={{ timestamp: false, dateTime: false, milliseconds: false }}
         onInputDateTimeChange={vi.fn()}
         onUseCurrent={vi.fn()}
         onCopy={vi.fn()}

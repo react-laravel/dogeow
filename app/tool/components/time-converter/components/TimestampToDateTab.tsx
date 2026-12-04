@@ -7,6 +7,7 @@ import { cn } from '@/lib/helpers'
 import { FORMAT_PRESETS } from '../constants'
 import type { CopyType } from '../constants'
 import { ResultField } from './ResultField'
+import { describeTimestamp } from '../utils/conversionUtils'
 
 interface TimestampToDateTabProps {
   timestamp: string
@@ -30,6 +31,8 @@ export const TimestampToDateTab = memo<TimestampToDateTabProps>(
     onUseCurrent,
     onCopy,
   }) => {
+    const description = describeTimestamp(timestamp)
+
     return (
       <Card className="border-border/60 bg-background/80 shadow-sm">
         <CardContent className="space-y-3 pt-4">
@@ -52,6 +55,11 @@ export const TimestampToDateTab = memo<TimestampToDateTabProps>(
                   使用当前
                 </Button>
               </div>
+              {description && (
+                <p className="text-muted-foreground text-xs" data-testid="timestamp-hint">
+                  识别为{description.unit}级 · {description.relative}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">

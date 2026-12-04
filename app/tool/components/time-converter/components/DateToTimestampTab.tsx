@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
 import type { CopyType } from '../constants'
 import { ResultField } from './ResultField'
+import { isErrorOutput } from '../utils/conversionUtils'
 
 interface DateToTimestampTabProps {
   inputDateTime: string
@@ -17,6 +18,9 @@ interface DateToTimestampTabProps {
 
 export const DateToTimestampTab = memo<DateToTimestampTabProps>(
   ({ inputDateTime, outputTimestamp, copyStates, onInputDateTimeChange, onUseCurrent, onCopy }) => {
+    const hasResult = Boolean(outputTimestamp) && !isErrorOutput(outputTimestamp)
+    const milliseconds = hasResult ? `${outputTimestamp}000` : ''
+
     return (
       <Card className="border-border/60 bg-background/80 shadow-sm">
         <CardContent className="space-y-3 pt-4">
@@ -49,6 +53,17 @@ export const DateToTimestampTab = memo<DateToTimestampTabProps>(
               copied={copyStates.timestamp}
               onCopy={() => onCopy(outputTimestamp, 'timestamp')}
             />
+
+            {hasResult && (
+              <ResultField
+                id="output-milliseconds"
+                label="毫秒"
+                value={milliseconds}
+                placeholder=""
+                copied={copyStates.milliseconds}
+                onCopy={() => onCopy(milliseconds, 'milliseconds')}
+              />
+            )}
           </div>
         </CardContent>
       </Card>

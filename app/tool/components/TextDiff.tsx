@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/helpers'
+import { useToolDraft } from '@/app/tool/hooks/useToolDraft'
 import {
   buildInlineLines,
   buildSplitLines,
@@ -96,9 +97,11 @@ const textareaClass =
   'border-input bg-background placeholder:text-muted-foreground focus-visible:ring-ring h-36 w-full resize-y rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2 md:h-52'
 
 const TextDiffContent: React.FC = () => {
-  const [oldValue, setOldValue] = useState('')
-  const [newValue, setNewValue] = useState('')
+  // 输入保存为草稿，切换到其他工具再回来不会丢失
+  const [oldValue, setOldValue] = useToolDraft('text-diff:old', '')
+  const [newValue, setNewValue] = useToolDraft('text-diff:new', '')
   const [addSpace, setAddSpace] = useState(false)
+  const [ignoreWhitespace, setIgnoreWhitespace] = useToolDraft('text-diff:ignore-ws', false)
   const [viewMode, setViewMode] = useState<ViewMode>(getDefaultViewMode)
 
   const handleOldChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -129,12 +132,17 @@ const TextDiffContent: React.FC = () => {
     setNewValue('')
   }
 
-  const splitLines = useMemo(() => buildSplitLines(oldValue, newValue), [oldValue, newValue])
+  const splitLines = useMemo(
+    () => buildSplitLines(oldValue, newValue, { ignoreWhitespace }),
+    [oldValue, newValue, ignoreWhitespace]
+  )
   const inlineLines = useMemo(() => buildInlineLines(oldValue, newValue), [oldValue, newValue])
   const stats = useMemo(() => countDiffStats(splitLines), [splitLines])
 
   const isEmpty = !oldValue && !newValue
-  const isIdentical = !isEmpty && oldValue === newValue
+  // 忽略空白时，仅空白不同也视为相同
+  const isIdentical =
+    !isEmpty && (oldValue === newValue || (stats.added === 0 && stats.removed === 0))
 
   return (
     <div className="space-y-4">
@@ -148,6 +156,17 @@ const TextDiffContent: React.FC = () => {
           />
           <Label htmlFor="text-diff-space" className="cursor-pointer text-sm font-normal">
             中英文之间加空格
+          </Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            id="text-diff-ignore-ws"
+            checked={ignoreWhitespace}
+            onCheckedChange={setIgnoreWhitespace}
+            aria-label="忽略空白差异"
+          />
+          <Label htmlFor="text-diff-ignore-ws" className="cursor-pointer text-sm font-normal">
+            忽略空白
           </Label>
         </div>
         <Tabs value={viewMode} onValueChange={v => setViewMode(v as ViewMode)}>

@@ -10,10 +10,13 @@ import { useTimeConversion } from './time-converter/hooks/useTimeConversion'
 import { TimestampToDateTab } from './time-converter/components/TimestampToDateTab'
 import { DateToTimestampTab } from './time-converter/components/DateToTimestampTab'
 import type { CopyType } from './time-converter/constants'
+import { useToolDraft } from '@/app/tool/hooks/useToolDraft'
 
 interface TimeConverterProps {}
 
 const TimeConverterContent: React.FC<TimeConverterProps> = () => {
+  // 记住当前子标签，切换工具回来后保持
+  const [activeTab, setActiveTab] = useToolDraft('time-converter:tab', 'timestamp-to-date')
   const { currentTimestamp, currentDateTime } = useCurrentTime()
   const { copyStates, copyToClipboard, cleanup } = useCopyFeedback()
   const {
@@ -82,7 +85,7 @@ const TimeConverterContent: React.FC<TimeConverterProps> = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="timestamp-to-date" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="bg-muted/40 grid h-10 w-full grid-cols-2 p-1">
           <TabsTrigger value="timestamp-to-date" className="flex items-center gap-1.5 text-xs">
             <Clock className="h-3.5 w-3.5" />

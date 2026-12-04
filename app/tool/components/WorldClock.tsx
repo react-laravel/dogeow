@@ -69,6 +69,28 @@ const saveCities = (cities: City[]) => {
   }
 }
 
+const ALL_TIMEZONES: string[] = (() => {
+  try {
+    return typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []
+  } catch {
+    return []
+  }
+})()
+
+/** 时区 → 城市显示名，如 America/Sao_Paulo → Sao Paulo */
+const timezoneLabel = (timezone: string) =>
+  (timezone.split('/').pop() ?? timezone).replace(/_/g, ' ')
+
+/** 在全部 IANA 时区中搜索（至少 2 个字符），排除常用城市和已添加的时区 */
+export function searchTimezones(query: string, exclude: City[], limit = 20): City[] {
+  const q = query.trim().toLowerCase().replace(/\s+/g, '_')
+  if (q.length < 2) return []
+  const taken = new Set([...POPULAR_CITIES, ...exclude].map(c => c.timezone))
+  return ALL_TIMEZONES.filter(tz => !taken.has(tz) && tz.toLowerCase().includes(q))
+    .slice(0, limit)
+    .map(tz => ({ name: tz, timezone: tz, label: timezoneLabel(tz) }))
+}
+
 /** 计算某时区相对本地时区的偏移（分钟） */
 export function getOffsetMinutes(date: Date, timezone: string, localTimezone = LOCAL_TIMEZONE) {
   try {
@@ -172,11 +194,15 @@ const WorldClockContent: React.FC = () => {
   )
 
   const filteredCities = search
-    ? availableCities.filter(
-        c =>
-          c.label.toLowerCase().includes(search.toLowerCase()) ||
-          c.name.toLowerCase().includes(search.toLowerCase())
-      )
+    ? [
+        ...availableCities.filter(
+          c =>
+            c.label.toLowerCase().includes(search.toLowerCase()) ||
+            c.name.toLowerCase().includes(search.toLowerCase())
+        ),
+        // 常用城市之外，也可以搜索任意 IANA 时区（如 Reykjavik、Europe/Lisbon）
+        ...searchTimezones(search, cities),
+      ]
     : availableCities
 
   const closePicker = useCallback(() => {
@@ -232,7 +258,7 @@ const WorldClockContent: React.FC = () => {
               <div className="relative mb-2">
                 <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2" />
                 <Input
-                  placeholder="搜索城市..."
+                  placeholder="搜索城市或时区，如 Lisbon"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   onKeyDown={e => {

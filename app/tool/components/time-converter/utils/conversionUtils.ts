@@ -1,3 +1,5 @@
+import { formatDistanceToNow } from 'date-fns'
+import { zhCN } from 'date-fns/locale'
 import {
   ERROR_MESSAGES,
   ERROR_MESSAGE_LIST,
@@ -44,3 +46,23 @@ export const isErrorOutput = (output: string): boolean =>
     ((ERROR_MESSAGE_LIST as readonly string[]).includes(output) ||
       output.startsWith(OUT_OF_RANGE_PREFIX))
   )
+
+/**
+ * 描述时间戳：识别秒 / 毫秒，并给出相对现在的时间（如「3 天前」）。
+ * 无法识别时返回 null。
+ */
+export const describeTimestamp = (
+  raw: string,
+  now: Date = new Date()
+): { unit: '秒' | '毫秒'; relative: string } | null => {
+  const clean = cleanTimestamp(raw)
+  if (!clean) return null
+  const isMs = clean.length >= MILLISECOND_THRESHOLD
+  const date = new Date(isMs ? Number(clean) : Number(clean) * 1000)
+  if (isNaN(date.getTime()) || !validateYear(date.getFullYear())) return null
+  const relative =
+    Math.abs(date.getTime() - now.getTime()) < 1000
+      ? '刚刚'
+      : formatDistanceToNow(date, { addSuffix: true, locale: zhCN })
+  return { unit: isMs ? '毫秒' : '秒', relative }
+}

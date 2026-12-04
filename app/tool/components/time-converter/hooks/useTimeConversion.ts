@@ -11,6 +11,7 @@ import {
   MILLISECOND_THRESHOLD,
 } from '../constants'
 import { cleanTimestamp, standardizeDateTime, validateYear } from '../utils/conversionUtils'
+import { useToolDraft } from '@/app/tool/hooks/useToolDraft'
 
 function convertTimestampValue(rawTimestamp: string, dateFormat: string): string {
   if (!rawTimestamp.trim()) {
@@ -71,12 +72,26 @@ function convertDateTimeValue(rawDateTime: string): string {
   return Math.floor(date.getTime() / 1000).toString()
 }
 
+// 恢复草稿时重新计算结果，格式串非法等异常统一显示为转换出错
+function safeConvert(convert: () => string): string {
+  try {
+    return convert()
+  } catch {
+    return ERROR_MESSAGES.CONVERSION_ERROR
+  }
+}
+
 export const useTimeConversion = () => {
-  const [timestamp, setTimestamp] = useState('')
-  const [dateTime, setDateTime] = useState('')
-  const [dateFormat, setDateFormat] = useState(DEFAULT_FORMAT)
-  const [inputDateTime, setInputDateTime] = useState('')
-  const [outputTimestamp, setOutputTimestamp] = useState('')
+  // 输入保存为草稿（切换工具后不丢失），日期格式作为偏好长期记住
+  const [timestamp, setTimestamp] = useToolDraft('time-converter:timestamp', '')
+  const [dateFormat, setDateFormat] = useToolDraft('time-converter:format', DEFAULT_FORMAT, 'local')
+  const [dateTime, setDateTime] = useState(() =>
+    safeConvert(() => convertTimestampValue(timestamp, dateFormat))
+  )
+  const [inputDateTime, setInputDateTime] = useToolDraft('time-converter:datetime', '')
+  const [outputTimestamp, setOutputTimestamp] = useState(() =>
+    safeConvert(() => convertDateTimeValue(inputDateTime))
+  )
 
   // 时间戳转日期时间（基于当前 state，供手动触发）
   const convertTimestampToDateTime = useCallback(() => {
@@ -121,7 +136,7 @@ export const useTimeConversion = () => {
       console.error('使用当前时间戳出错:', error)
       toast.error('获取当前时间戳失败')
     }
-  }, [dateFormat])
+  }, [dateFormat, setTimestamp])
 
   // 使用当前日期时间
   const useCurrentDateTime = useCallback(() => {
@@ -138,7 +153,7 @@ export const useTimeConversion = () => {
       console.error('使用当前日期时间出错:', error)
       toast.error('获取当前日期时间失败')
     }
-  }, [])
+  }, [setInputDateTime])
 
   // 输入变化时用新值直接转换，避免读取到旧的 state
   const handleTimestampChange = useCallback(
@@ -155,38 +170,40 @@ export const useTimeConversion = () => {
         setDateTime(ERROR_MESSAGES.CONVERSION_ERROR)
       }
     },
-    [dateFormat]
+    [dateFormat, setTimestamp]
   )
 
-  const handleInputDateTimeChange = useCallback((value: string) => {
-    setInputDateTime(value)
-    if (!value.trim()) {
-      setOutputTimestamp('')
-      return
-    }
-    try {
-      setOutputTimestamp(convertDateTimeValue(value))
-    } catch (error) {
-      console.error('日期转换错误:', error)
-      setOutputTimestamp(ERROR_MESSAGES.CONVERSION_ERROR)
-    }
-  }, [])
+  const handleInputDateTimeChange = useCallback(
+    (value: string) => {
+      setInputDateTime(value)
+      if (!value.trim()) {
+        setOutputTimestamp('')
+        return
+      }
+      try {
+        setOutputTimestamp(convertDateTimeValue(value))
+      } catch (error) {
+        console.error('日期转换错误:', error)
+        setOutputTimestamp(ERROR_MESSAGES.CONVERSION_ERROR)
+      }
+    },
+    [setInputDateTime]
+  )
 
   // 日期格式变化时用当前 timestamp 立即重新格式化
-  const handleDateFormatChange = useCallback((value: string) => {
-    setDateFormat(value)
-    setTimestamp(currentTimestamp => {
-      if (currentTimestamp.trim()) {
-        try {
-          setDateTime(convertTimestampValue(currentTimestamp, value))
-        } catch (error) {
-          console.error('时间戳转换错误:', error)
-          setDateTime(ERROR_MESSAGES.CONVERSION_ERROR)
-        }
+  const handleDateFormatChange = useCallback(
+    (value: string) => {
+      setDateFormat(value)
+      if (!timestamp.trim()) return
+      try {
+        setDateTime(convertTimestampValue(timestamp, value))
+      } catch (error) {
+        console.error('时间戳转换错误:', error)
+        setDateTime(ERROR_MESSAGES.CONVERSION_ERROR)
       }
-      return currentTimestamp
-    })
-  }, [])
+    },
+    [timestamp, setDateFormat]
+  )
 
   return {
     timestamp,

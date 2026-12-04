@@ -36,6 +36,7 @@ export const useCopyFeedback = () => {
   const [copyStates, setCopyStates] = useState<{ [k in CopyType]: boolean }>({
     timestamp: false,
     dateTime: false,
+    milliseconds: false,
   })
 
   // 使用 ref 存储 timeout ID，支持手动清除

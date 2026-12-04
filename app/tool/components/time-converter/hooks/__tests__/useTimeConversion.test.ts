@@ -12,6 +12,25 @@ vi.mock('sonner', () => ({
 describe('useTimeConversion', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    sessionStorage.clear()
+    localStorage.clear()
+  })
+
+  it('restores input drafts and recomputes results after remount', () => {
+    const first = renderHook(() => useTimeConversion())
+    act(() => {
+      first.result.current.handleTimestampChange('1700000000')
+      first.result.current.handleInputDateTimeChange('2024-01-01')
+      first.result.current.handleDateFormatChange('yyyy-MM-dd')
+    })
+    first.unmount()
+
+    const { result } = renderHook(() => useTimeConversion())
+    expect(result.current.timestamp).toBe('1700000000')
+    expect(result.current.dateFormat).toBe('yyyy-MM-dd')
+    expect(result.current.dateTime).toMatch(/^2023-11-1[45]$/)
+    expect(result.current.inputDateTime).toBe('2024-01-01')
+    expect(result.current.outputTimestamp).toMatch(/^\d{10}$/)
   })
 
   it('updates conversion result when timestamp input changes', () => {
