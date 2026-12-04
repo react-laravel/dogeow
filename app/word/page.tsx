@@ -7,7 +7,8 @@ import { ProgressStats } from './components/ProgressStats'
 import { CheckInCalendar } from './components/CheckInCalendar'
 import { LearningHero } from './components/LearningHero'
 import { WordPageHeader } from './components/WordPageHeader'
-import { useWordSettings, useWordStats } from './hooks/useWord'
+import { useReviewWords, useWordSettings, useWordStats } from './hooks/useWord'
+import { normalizeWordsResponse } from './types'
 
 const practice = [
   { href: '/word/review', title: '复习巩固', description: '回顾到期单词', icon: RotateCcw },
@@ -23,6 +24,8 @@ const tools = [
 export default function WordPage() {
   const { data: settings } = useWordSettings()
   const { data: stats } = useWordStats()
+  const { data: reviewWords } = useReviewWords()
+  const dueCount = reviewWords ? normalizeWordsResponse(reviewWords).length : 0
   return (
     <PageContainer maxWidth="5xl" className="space-y-6">
       <WordPageHeader title="背单词" description="每天学一点，让积累看得见。" />
@@ -48,9 +51,19 @@ export default function WordPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">{item.title}</span>
                     <span className="text-muted-foreground mt-0.5 block text-xs">
-                      {item.description}
+                      {item.href === '/word/review' && dueCount > 0
+                        ? `${dueCount} 个单词到期，趁现在巩固`
+                        : item.description}
                     </span>
                   </span>
+                  {item.href === '/word/review' && dueCount > 0 && (
+                    <span
+                      className="bg-primary text-primary-foreground min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-semibold tabular-nums"
+                      aria-label={`${dueCount} 个待复习`}
+                    >
+                      {dueCount}
+                    </span>
+                  )}
                   <ChevronRight className="text-muted-foreground size-4 shrink-0" />
                 </Link>
               ))}

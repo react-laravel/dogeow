@@ -1,12 +1,18 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { SettingsForm } from '../SettingsForm'
+import { SettingsForm, getFinishEstimate } from '../SettingsForm'
 import { useWordStore } from '../../stores/wordStore'
 import type { UserWordSetting } from '../../types'
 
-const mocks = vi.hoisted(() => ({ update: vi.fn(), mutate: vi.fn(), useSettings: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  update: vi.fn(),
+  mutate: vi.fn(),
+  useSettings: vi.fn(),
+  useStats: vi.fn(() => ({ data: undefined })),
+}))
 vi.mock('../../hooks/useWord', () => ({
   useWordSettings: mocks.useSettings,
+  useWordStats: mocks.useStats,
   updateWordSettings: mocks.update,
 }))
 const setting: UserWordSetting = {
@@ -100,5 +106,35 @@ describe('SettingsForm', () => {
     fireEvent.click(screen.getByRole('button', { name: '保存设置' }))
     await waitFor(() => expect(screen.getByRole('button', { name: '保存设置' })).toBeDisabled())
     expect(useWordStore.getState().getCurrentWord()?.content).toBe('ongoing')
+  })
+  it('marks the chosen daily preset and estimates days to finish the current book', () => {
+    const book = { id: 1, name: '小学英语词汇', difficulty: 1, total_words: 728, sort_order: 1 }
+    mocks.useSettings.mockReturnValue({
+      data: { ...setting, current_book_id: 1, current_book: book },
+      isLoading: false,
+      mutate: mocks.mutate,
+    })
+    mocks.useStats.mockReturnValue({ data: { progress_percentage: 0.41 } } as never)
+    render(<SettingsForm />)
+
+    expect(screen.getByRole('button', { name: '10 个' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '10 个' })).toHaveClass('border-primary')
+    expect(
+      screen.getByText('按这个节奏，约 73 天学完《小学英语词汇》剩余的 725 个新词。')
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '30 个' }))
+    expect(screen.getByText(/约 25 天学完/)).toBeInTheDocument()
+  })
+})
+
+describe('getFinishEstimate', () => {
+  const book = { id: 1, name: '书', difficulty: 1, total_words: 100, sort_order: 1 }
+  const withBook = { ...setting, current_book: book }
+  it('needs a book and a valid daily amount', () => {
+    expect(getFinishEstimate(setting, 0, 10)).toBeNull()
+    expect(getFinishEstimate(withBook, 0, 0)).toBeNull()
+  })
+  it('celebrates a finished book', () => {
+    expect(getFinishEstimate(withBook, 100, 10)).toBe('《书》已全部学完，可以换一本新词书。')
   })
 })

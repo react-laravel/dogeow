@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { LoadingSpinner } from '@/components/ui/loading-spinner'
 import { toast } from 'sonner'
 import { mutate as mutateCache } from 'swr'
-import { useWordSettings, updateWordSettings } from '../hooks/useWord'
+import { useWordSettings, useWordStats, updateWordSettings } from '../hooks/useWord'
 import { useWordStore } from '../stores/wordStore'
 import type { UserWordSetting } from '../types'
 
@@ -55,6 +55,20 @@ export function SettingsForm() {
   )
 }
 
+/** 按当前每日新词量，估算学完当前词书还需多少天 */
+export function getFinishEstimate(
+  settings: UserWordSetting,
+  progressPercentage: number | undefined,
+  daily: number
+): string | null {
+  const book = settings.current_book
+  if (!book || book.total_words <= 0 || daily < 1) return null
+  const learned = Math.round(((progressPercentage ?? 0) / 100) * book.total_words)
+  const remaining = Math.max(0, book.total_words - learned)
+  if (remaining === 0) return `《${book.name}》已全部学完，可以换一本新词书。`
+  return `按这个节奏，约 ${Math.ceil(remaining / daily)} 天学完《${book.name}》剩余的 ${remaining} 个新词。`
+}
+
 function SettingsEditor({
   settings,
   onSaved,
@@ -81,6 +95,8 @@ function SettingsEditor({
   })
   const values = useWatch({ control })
   const daily = Number.isFinite(values.daily_new_words) ? values.daily_new_words! : 0
+  const { data: stats } = useWordStats()
+  const finishEstimate = getFinishEstimate(settings, stats?.progress_percentage, daily)
   const save = handleSubmit(async data => {
     setSaveError(false)
     try {
@@ -146,7 +162,12 @@ function SettingsEditor({
               <Button
                 key={count}
                 type="button"
-                variant={daily === count ? 'secondary' : 'outline'}
+                variant="outline"
+                className={
+                  daily === count
+                    ? 'border-primary bg-primary/10 text-primary hover:bg-primary/15'
+                    : ''
+                }
                 aria-pressed={daily === count}
                 onClick={() =>
                   setValue('daily_new_words', count, { shouldDirty: true, shouldValidate: true })
@@ -183,6 +204,7 @@ function SettingsEditor({
             每日计划：{Math.max(0, daily)} 个新词 +{' '}
             {Math.max(0, daily * (values.review_multiplier ?? 2))}{' '}
             个复习词。实际数量根据词书和待复习内容安排。
+            {finishEstimate && <span className="mt-1 block">{finishEstimate}</span>}
           </p>
         </div>
         <div className="flex items-center gap-3 p-5 sm:p-6">
