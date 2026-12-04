@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { createMutation } from '@/lib/api'
+import { mutate } from 'swr'
 import { logger } from '@/lib/logger'
 import { useParams } from 'next/navigation'
 import dynamic from 'next/dynamic'
@@ -20,6 +21,7 @@ import { useNoteAutosave } from '../../hooks/useNoteAutosave'
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 import type { NoteSaveState } from '../../components/NoteSaveStatus'
 import { NoteEditorToolbar } from '../../components/NoteEditorToolbar'
+import { NoteMetaFields } from '../../components/NoteMetaFields'
 import { NoteLoadingState } from '../../components/NoteLoadingState'
 import { NoteErrorState } from '../../components/NoteErrorState'
 import { PageContainer } from '@/components/layout'
@@ -40,6 +42,8 @@ interface Note {
   content: string
   content_markdown: string
   is_draft: boolean
+  note_category_id?: number | null
+  tags?: { id: number; name: string }[]
 }
 
 // 笔记编辑页面
@@ -52,6 +56,9 @@ export default function EditNotePage() {
   const [title, setTitle] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [isPrivate, setIsPrivate] = useState(false) // 隐私状态
+  // 分类与标签
+  const [categoryId, setCategoryId] = useState<number | null>(null)
+  const [tags, setTags] = useState<string[]>([])
   // 未保存/自动保存状态
   const [isDirty, setIsDirty] = useState(false)
   const [changeVersion, setChangeVersion] = useState(0)
@@ -100,6 +107,22 @@ export default function EditNotePage() {
     [markDirty]
   )
 
+  const handleCategoryChange = useCallback(
+    (value: number | null) => {
+      setCategoryId(value)
+      markDirty()
+    },
+    [markDirty]
+  )
+
+  const handleTagsChange = useCallback(
+    (value: string[]) => {
+      setTags(value)
+      markDirty()
+    },
+    [markDirty]
+  )
+
   const handleEditorStatusChange = useCallback(
     ({ wordCount: count }: { saveStatus: string; wordCount?: number }) => {
       setWordCount(count ?? 0)
@@ -132,12 +155,16 @@ export default function EditNotePage() {
     if (loading || !note) {
       setTitle('')
       setIsPrivate(false)
+      setCategoryId(null)
+      setTags([])
       return
     }
 
     if (note) {
       setTitle(note.title)
       setIsPrivate(note.is_draft) // 设置初始隐私状态
+      setCategoryId(note.note_category_id ?? null)
+      setTags((note.tags ?? []).map(tag => tag.name))
     }
   }, [loading, note])
 
@@ -178,6 +205,8 @@ export default function EditNotePage() {
         content,
         content_markdown: markdown,
         is_draft: newPrivacyStatus, // 私密状态对应 is_draft
+        note_category_id: categoryId,
+        tags,
       }
 
       const updateNote = createMutation<Note>(`/notes/${noteId}`, 'PUT', { handleError: false })
@@ -215,11 +244,11 @@ export default function EditNotePage() {
         setIsSaving(getHasInFlightNoteMutation(requestNoteId))
       }
     }
-  }, [title, noteId, isPrivate, getCurrentContent, loading, note, markSaved])
+  }, [title, noteId, isPrivate, getCurrentContent, loading, note, markSaved, categoryId, tags])
 
   // 保存笔记（silent 用于自动保存，不弹成功提示）
   const handleSave = useCallback(
-    async (options?: { silent?: boolean }) => {
+    async (options?: { silent?: boolean }): Promise<boolean> => {
       const silent = options?.silent ?? false
       const requestNoteId = noteId
       const requestSession = noteSessionRef.current
@@ -230,16 +259,16 @@ export default function EditNotePage() {
         mutationInFlightRef.current ||
         getHasInFlightNoteMutation(requestNoteId)
       ) {
-        return
+        return false
       }
 
       if (activeNoteIdRef.current !== requestNoteId || noteSessionRef.current !== requestSession) {
-        return
+        return false
       }
 
       if (!title.trim()) {
         if (!silent) toast.error('请输入笔记标题')
-        return
+        return false
       }
 
       const { content, markdown } = getCurrentContent()
@@ -256,6 +285,8 @@ export default function EditNotePage() {
           content,
           content_markdown: markdown,
           is_draft: isPrivate, // 保持当前隐私状态
+          note_category_id: categoryId,
+          tags,
         }
 
         const updateNote = createMutation<Note>(`/notes/${noteId}`, 'PUT', { handleError: false })
@@ -266,23 +297,28 @@ export default function EditNotePage() {
           activeNoteIdRef.current !== requestNoteId ||
           noteSessionRef.current !== requestSession
         ) {
-          return
+          return false
         }
 
         markSaved(requestVersion)
+        // 可能新建了标签，刷新标签列表与笔记列表
+        void mutate('/notes/tags')
+        void mutate('/notes')
         if (!silent) toast.success('笔记已更新')
+        return true
       } catch (error) {
         if (
           !isMountedRef.current ||
           activeNoteIdRef.current !== requestNoteId ||
           noteSessionRef.current !== requestSession
         ) {
-          return
+          return false
         }
 
         logger.error('保存笔记错误:', error)
         setSaveState('error')
         toast.error(silent ? '自动保存失败' : '保存失败')
+        return false
       } finally {
         removeInFlightNoteMutation(requestNoteId)
         if (isMountedRef.current && activeNoteIdRef.current === requestNoteId) {
@@ -294,7 +330,7 @@ export default function EditNotePage() {
         }
       }
     },
-    [title, noteId, isPrivate, getCurrentContent, loading, note, markSaved]
+    [title, noteId, isPrivate, getCurrentContent, loading, note, markSaved, categoryId, tags]
   )
 
   const handleManualSave = useCallback(() => {
@@ -311,8 +347,11 @@ export default function EditNotePage() {
     },
   })
 
+  // 离开前保存：失败时抛错，让底部导航保留确认弹窗，避免丢失内容
   const saveDraft = useCallback(async () => {
-    await handleSave({ silent: true })
+    if (!(await handleSave())) {
+      throw new Error('保存失败')
+    }
   }, [handleSave])
 
   useUnsavedChangesGuard(isDirty, saveDraft)
@@ -354,6 +393,13 @@ export default function EditNotePage() {
             wordCount={wordCount}
             backHref={`/note/${noteId}`}
             backLabel="返回笔记详情"
+          />
+
+          <NoteMetaFields
+            categoryId={categoryId}
+            tags={tags}
+            onCategoryChange={handleCategoryChange}
+            onTagsChange={handleTagsChange}
           />
 
           {/* Novel 编辑器 */}

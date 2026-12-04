@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { apiRequest } from '@/lib/api'
+import { mutate } from 'swr'
 import { logger } from '@/lib/logger'
 import { normalizeNote } from '../utils/api'
 import { PageContainer } from '@/components/layout'
 import { NoteSectionHeader } from '../components/NoteSectionHeader'
 import { NoteEditorToolbar } from '../components/NoteEditorToolbar'
+import { NoteMetaFields } from '../components/NoteMetaFields'
 import { useNoteShortcuts } from '../hooks/useNoteShortcuts'
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 import type { NoteSaveState } from '../components/NoteSaveStatus'
@@ -41,6 +43,8 @@ export default function NewNotePage() {
   const [isDirty, setIsDirty] = useState(false)
   const [saveState, setSaveState] = useState<NoteSaveState>('idle')
   const [wordCount, setWordCount] = useState(0)
+  const [categoryId, setCategoryId] = useState<number | null>(null)
+  const [tags, setTags] = useState<string[]>([])
 
   const markDirty = useCallback(() => {
     setIsDirty(true)
@@ -50,6 +54,22 @@ export default function NewNotePage() {
   const handleTitleChange = useCallback(
     (value: string) => {
       setTitle(value)
+      markDirty()
+    },
+    [markDirty]
+  )
+
+  const handleCategoryChange = useCallback(
+    (value: number | null) => {
+      setCategoryId(value)
+      markDirty()
+    },
+    [markDirty]
+  )
+
+  const handleTagsChange = useCallback(
+    (value: string[]) => {
+      setTags(value)
       markDirty()
     },
     [markDirty]
@@ -84,10 +104,10 @@ export default function NewNotePage() {
     setIsPrivate(current => !current)
   }, [])
 
-  const handleSave = useCallback(async () => {
+  const handleSave = useCallback(async (): Promise<boolean> => {
     if (!title.trim()) {
       toast.error('请输入笔记标题')
-      return
+      return false
     }
 
     const { content, markdown } = getCurrentContent()
@@ -101,6 +121,8 @@ export default function NewNotePage() {
         content,
         content_markdown: markdown,
         is_draft: isPrivate,
+        note_category_id: categoryId,
+        tags,
       }
 
       const result = await apiRequest<Note | { note: Note }>('/notes', 'POST', data, {
@@ -112,6 +134,8 @@ export default function NewNotePage() {
       }
 
       toast.success('笔记已创建')
+      void mutate('/notes')
+      if (tags.length) void mutate('/notes/tags')
       setIsDirty(false)
       setSaveState('saved')
 
@@ -121,16 +145,21 @@ export default function NewNotePage() {
 
       // 创建成功后保持保存中状态直到跳转完成，避免重复点击创建多篇笔记
       router.replace(`/note/edit/${normalizedNote.id}`)
+      return true
     } catch (error) {
       logger.error('保存笔记错误:', error)
       toast.error('保存失败')
       setSaveState('error')
       setIsSaving(false)
+      return false
     }
-  }, [title, router, isPrivate])
+  }, [title, router, isPrivate, categoryId, tags])
 
+  // 离开前保存：失败时抛错，让底部导航保留确认弹窗
   const saveDraft = useCallback(async () => {
-    await handleSave()
+    if (!(await handleSave())) {
+      throw new Error('保存失败')
+    }
   }, [handleSave])
 
   useUnsavedChangesGuard(isDirty, saveDraft)
@@ -157,6 +186,13 @@ export default function NewNotePage() {
           wordCount={wordCount}
           backHref="/note"
           backLabel="返回笔记列表"
+        />
+
+        <NoteMetaFields
+          categoryId={categoryId}
+          tags={tags}
+          onCategoryChange={handleCategoryChange}
+          onTagsChange={handleTagsChange}
         />
 
         {isLoaded ? (

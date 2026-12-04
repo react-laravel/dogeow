@@ -9,6 +9,8 @@ interface Note {
   content: string
   content_markdown: string
   is_draft: boolean
+  note_category_id?: number | null
+  tags?: { id: number; name: string }[]
 }
 
 function isLoadedNote(value: unknown): value is Note {

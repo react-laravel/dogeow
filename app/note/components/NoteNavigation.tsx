@@ -26,9 +26,14 @@ export default function NoteNavigation() {
     }
   }
 
-  const handleConfirm = async () => {
+  // 保存并离开：保存失败时保留弹窗，避免丢失未保存内容
+  const handleSaveAndLeave = async () => {
     if (saveDraft) {
-      await saveDraft()
+      try {
+        await saveDraft()
+      } catch {
+        return
+      }
     }
     setDirty(false)
     setShowConfirm(false)
@@ -38,18 +43,10 @@ export default function NoteNavigation() {
     }
   }
 
-  const handleSave = async () => {
-    // 这里需要调用实际的保存函数，但由于我们在导航组件中，
-    // 我们只能保存为草稿
-    if (saveDraft) {
-      await saveDraft()
-    }
-    setDirty(false)
+  // 继续编辑：关闭弹窗，留在当前页面
+  const handleStay = () => {
     setShowConfirm(false)
-    if (pendingHref) {
-      router.push(pendingHref)
-      setPendingHref(null)
-    }
+    setPendingHref(null)
   }
 
   const handleDiscard = () => {
@@ -102,12 +99,12 @@ export default function NoteNavigation() {
         onOpenChange={setShowConfirm}
         title={t('confirm.leave_without_save', '确认离开')}
         description={t('confirm.leave_description', '您有未保存的内容，请选择如何处理：')}
-        onSaveDraft={handleConfirm}
-        onSave={handleSave}
+        onSaveDraft={handleSaveAndLeave}
+        onSave={handleStay}
         onDiscard={handleDiscard}
-        saveDraftText={t('confirm.save_draft', '保存为草稿')}
-        saveText={t('confirm.save', '保存')}
-        discardText={t('confirm.discard', '放弃保存')}
+        saveDraftText={t('note.leave.save_and_leave', '保存并离开')}
+        saveText={t('note.leave.keep_editing', '继续编辑')}
+        discardText={t('note.leave.discard', '放弃更改')}
       />
     </>
   )

@@ -172,4 +172,59 @@ describe('NoteNavigation', () => {
       expect(screen.getByText('我的笔记')).toBeInTheDocument()
     })
   })
+
+  describe('Leave confirmation', () => {
+    const openDialog = async () => {
+      mockUsePathname.mockReturnValue('/note/edit/1')
+      mockUseEditorStore.mockReturnValue({
+        isDirty: true,
+        setDirty: mockSetDirty,
+        saveDraft: mockSaveDraft,
+      })
+      const user = userEvent.setup()
+      render(<NoteNavigation />)
+      await user.click(screen.getByText('分类'))
+      return user
+    }
+
+    it('asks before leaving with unsaved changes', async () => {
+      await openDialog()
+      expect(mockPush).not.toHaveBeenCalled()
+      expect(await screen.findByRole('button', { name: '保存并离开' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '继续编辑' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '放弃更改' })).toBeInTheDocument()
+    })
+
+    it('saves and then navigates', async () => {
+      mockSaveDraft.mockResolvedValue(undefined)
+      const user = await openDialog()
+      await user.click(await screen.findByRole('button', { name: '保存并离开' }))
+      await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/note/categories'))
+      expect(mockSaveDraft).toHaveBeenCalledTimes(1)
+      expect(mockSetDirty).toHaveBeenCalledWith(false)
+    })
+
+    it('stays on the page when saving fails', async () => {
+      mockSaveDraft.mockRejectedValue(new Error('保存失败'))
+      const user = await openDialog()
+      await user.click(await screen.findByRole('button', { name: '保存并离开' }))
+      await waitFor(() => expect(mockSaveDraft).toHaveBeenCalled())
+      expect(mockPush).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: '保存并离开' })).toBeInTheDocument()
+    })
+
+    it('keeps editing without saving or navigating', async () => {
+      const user = await openDialog()
+      await user.click(await screen.findByRole('button', { name: '继续编辑' }))
+      expect(mockSaveDraft).not.toHaveBeenCalled()
+      expect(mockPush).not.toHaveBeenCalled()
+    })
+
+    it('discards changes and navigates', async () => {
+      const user = await openDialog()
+      await user.click(await screen.findByRole('button', { name: '放弃更改' }))
+      expect(mockSaveDraft).not.toHaveBeenCalled()
+      expect(mockPush).toHaveBeenCalledWith('/note/categories')
+    })
+  })
 })
