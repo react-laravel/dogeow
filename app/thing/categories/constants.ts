@@ -1,7 +1,7 @@
 // API 端点
 export const API_ENDPOINTS = {
   CATEGORIES: '/things/categories',
-  UNCATEGORIZED_ITEMS: '/things/items?uncategorized=true&own=true',
+  UNCATEGORIZED_ITEMS: '/things/items?filter[category_id]=uncategorized&filter[own]=1&page[size]=1',
 } as const
 
 // 表单验证

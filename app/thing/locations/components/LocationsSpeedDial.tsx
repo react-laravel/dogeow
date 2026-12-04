@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus, Home, DoorOpen, MapPin, X } from 'lucide-react'
+import { Plus, Home, DoorOpen, MapPin } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -188,6 +188,8 @@ export default function LocationsSpeedDial({
                       getPopupButtonStyle()
                     )}
                     onClick={() => handleSpeedDialClick(item.type)}
+                    aria-label={item.label}
+                    tabIndex={isOpen ? 0 : -1}
                   >
                     <item.icon className="h-5 w-5" />
                   </Button>
@@ -205,8 +207,11 @@ export default function LocationsSpeedDial({
                 : 'bg-primary hover:bg-primary/90 rotate-0'
             )}
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? '关闭添加菜单' : '添加位置'}
+            aria-expanded={isOpen}
           >
-            {isOpen ? <X className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
+            {/* 打开时整个按钮旋转 45°，加号即变成关闭的 × */}
+            <Plus className="h-6 w-6" />
           </Button>
         </div>
 

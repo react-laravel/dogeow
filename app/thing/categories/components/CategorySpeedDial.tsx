@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { FolderTree, Plus, Shapes, X } from 'lucide-react'
+import { FolderTree, Plus, Shapes } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/helpers'
 import AddCategoryDialog from './AddCategoryDialog'
@@ -73,6 +73,8 @@ export default function CategorySpeedDial({
                   className="h-12 w-12 rounded-full bg-blue-500 text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-blue-600 active:scale-95 disabled:pointer-events-none disabled:opacity-50"
                   onClick={() => handleOpenDialog(item.type)}
                   disabled={item.disabled}
+                  aria-label={`添加${item.label}`}
+                  tabIndex={isOpen ? 0 : -1}
                 >
                   <item.icon className="h-5 w-5" />
                 </Button>
@@ -89,8 +91,11 @@ export default function CategorySpeedDial({
                 : 'bg-primary hover:bg-primary/90 rotate-0'
             )}
             onClick={() => setIsOpen(prev => !prev)}
+            aria-label={isOpen ? '关闭添加菜单' : '添加分类'}
+            aria-expanded={isOpen}
           >
-            {isOpen ? <X className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
+            {/* 打开时整个按钮旋转 45°，加号即变成关闭的 × */}
+            <Plus className="h-6 w-6" />
           </Button>
         </div>
 

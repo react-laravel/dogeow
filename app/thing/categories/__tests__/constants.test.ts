@@ -8,7 +8,9 @@ describe('categories constants', () => {
     })
 
     it('has correct uncategorized items endpoint', () => {
-      expect(API_ENDPOINTS.UNCATEGORIZED_ITEMS).toBe('/things/items?uncategorized=true&own=true')
+      expect(API_ENDPOINTS.UNCATEGORIZED_ITEMS).toBe(
+        '/things/items?filter[category_id]=uncategorized&filter[own]=1&page[size]=1'
+      )
     })
   })
 

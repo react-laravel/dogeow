@@ -76,4 +76,19 @@ describe('CategorySpeedDial', () => {
     expect(screen.getByTestId('dialog-open').textContent).toBe('open')
     expect(screen.getByTestId('dialog-type').textContent).toBe('parent')
   })
+
+  it('主按钮和子按钮都有无障碍名称，并反映展开状态', async () => {
+    const user = userEvent.setup()
+    render(<CategorySpeedDial {...defaultProps} canCreateChild={true} />)
+    const mainButton = screen.getByRole('button', { name: '添加分类' })
+    expect(mainButton).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(mainButton)
+    expect(screen.getByRole('button', { name: '关闭添加菜单' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+    expect(screen.getByRole('button', { name: '添加主分类' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '添加子分类' })).toBeInTheDocument()
+  })
 })
