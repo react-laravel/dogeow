@@ -113,4 +113,37 @@ describe('UnifiedBasicInfoForm', () => {
     expect(screen.getByTestId('tags-section')).toBeDefined()
     expect(screen.getByTestId('location-section')).toBeDefined()
   })
+
+  it('数量按钮显示 ×N 并有可读的无障碍名称', () => {
+    render(
+      <UnifiedBasicInfoForm
+        formData={
+          {
+            name: 'Test',
+            category_id: '',
+            description: '',
+            quantity: 3,
+            status: 'active',
+            purchase_date: null,
+            expiry_date: null,
+            purchase_price: null,
+            area_id: '',
+            room_id: '',
+            spot_id: '',
+            is_public: false,
+          } as any
+        }
+        setFormData={vi.fn()}
+        tags={[]}
+        selectedTags={[]}
+        setSelectedTags={vi.fn()}
+        setCreateTagDialogOpen={vi.fn()}
+        categories={[]}
+        uploadedImages={[]}
+        setUploadedImages={vi.fn()}
+      />
+    )
+    const button = screen.getByRole('button', { name: '数量 3，点击修改' })
+    expect(button).toHaveTextContent('×3')
+  })
 })

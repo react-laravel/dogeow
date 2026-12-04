@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ArrowLeft, Edit, Trash2, Lock } from 'lucide-react'
-import { formatDate, formatDateTime, calculateDaysDifference } from '@/lib/helpers/dateUtils'
+import { formatDate } from '@/lib/helpers/dateUtils'
 import { PageContainer, PageTitle } from '@/components/layout'
 import { toast } from 'sonner'
 import { useItemStore } from '@/app/thing/stores/itemStore'
@@ -20,6 +20,7 @@ import { ItemRelationsDisplay } from '../components/ItemRelationsDisplay'
 import { StatusIndicator } from '../components/item-detail/components/StatusIndicator'
 import { ImageGallery } from '../components/item-detail/components/ImageGallery'
 import { LocationSummary } from '../components/item-detail/components/LocationSummary'
+import { TimeInfo } from '../components/item-detail/components/TimeInfo'
 import { useAuth } from '@/hooks/useAuth'
 
 // 标签渲染组件
@@ -90,39 +91,6 @@ const LocationInfo = ({ item }: { item: Item }) => {
         {item.spot?.room?.area?.name && <InfoCard label="区域" value={item.spot.room.area.name} />}
         {item.spot?.room?.name && <InfoCard label="房间" value={item.spot.room.name} />}
         {item.spot?.name && <InfoCard label="位置" value={item.spot.name} />}
-      </div>
-    </div>
-  )
-}
-
-// 时间信息组件
-const TimeInfo = ({ item }: { item: Item }) => {
-  return (
-    <div className="relative">
-      <div className="space-y-6">
-        {item.expiry_date && <InfoCard label="过期日期" value={formatDate(item.expiry_date)} />}
-
-        <InfoCard label="创建时间" value={formatDateTime(item.created_at)} />
-        <InfoCard label="更新时间" value={formatDateTime(item.updated_at)} />
-      </div>
-
-      {/* 天数差显示 */}
-      {item.expiry_date && (
-        <div className="absolute right-4" style={{ top: '23%' }}>
-          <div className="bg-background rounded-full border px-3 py-2 shadow-md">
-            <span className="text-foreground text-xs font-medium whitespace-nowrap">
-              {calculateDaysDifference(item.created_at, item.expiry_date) ?? 0}天
-            </span>
-          </div>
-        </div>
-      )}
-
-      <div className="absolute right-4" style={{ top: item.expiry_date ? '59%' : '36%' }}>
-        <div className="bg-background rounded-full border px-3 py-2 shadow-md">
-          <span className="text-foreground text-xs font-medium whitespace-nowrap">
-            {calculateDaysDifference(item.created_at, item.updated_at) ?? 0}天
-          </span>
-        </div>
       </div>
     </div>
   )

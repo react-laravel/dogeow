@@ -87,10 +87,17 @@ export default function LocationsSpeedDial({
   const handleSpeedDialClick = (type: LocationType) => {
     setDialogType(type)
     setNewName('')
-    setSelectedAreaId(null)
-    setSelectedRoomId(null)
+    // 只有一个可选的上级时直接选中，少点一次下拉
+    setSelectedAreaId(areas.length === 1 ? areas[0].id : null)
+    setSelectedRoomId(rooms.length === 1 ? rooms[0].id : null)
     setDialogOpen(true)
     setIsOpen(false)
+  }
+
+  // 房间名可能在不同区域重复，选择时带上区域名
+  const getRoomLabel = (room: Room) => {
+    const areaName = areas.find(area => area.id === room.area_id)?.name
+    return areaName ? `${areaName} › ${room.name}` : room.name
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -207,7 +214,7 @@ export default function LocationsSpeedDial({
                 : 'bg-primary hover:bg-primary/90 rotate-0'
             )}
             onClick={() => setIsOpen(!isOpen)}
-            aria-label={isOpen ? '关闭添加菜单' : '添加位置'}
+            aria-label={isOpen ? '关闭添加菜单' : '打开添加菜单'}
             aria-expanded={isOpen}
           >
             {/* 打开时整个按钮旋转 45°，加号即变成关闭的 × */}
@@ -280,7 +287,7 @@ export default function LocationsSpeedDial({
                   <SelectContent>
                     {rooms.map(room => (
                       <SelectItem key={room.id} value={room.id.toString()}>
-                        {room.name}
+                        {getRoomLabel(room)}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -238,8 +238,10 @@ export default function UnifiedBasicInfoForm({
             size="sm"
             className="h-10 px-3 text-sm font-medium"
             onClick={handleQuantityClick}
+            aria-label={`数量 ${(getCurrentValue('quantity') as number) || 1}，点击修改`}
+            title="修改数量"
           >
-            X{(getCurrentValue('quantity') as number) || 1}
+            ×{(getCurrentValue('quantity') as number) || 1}
           </Button>
         </div>
         {isCreateMode && formMethods?.formState.errors.name && (
