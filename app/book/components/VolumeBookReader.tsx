@@ -255,6 +255,7 @@ export function VolumeBookReader({
         addCollection,
         removeMark,
       }),
+      bookId,
       loadChapter,
       chapters: flatChapters,
       chapterGroups,

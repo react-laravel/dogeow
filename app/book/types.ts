@@ -42,6 +42,9 @@ export interface BookReaderConfig<ChapterId, Settings, BookMarkType> {
     removeMark: (id: string) => void
   }
 
+  /** 书目 ID；提供时会写入书架的「继续阅读」记录 */
+  bookId?: string
+
   /** 书名，用于滑词问 AI */
   bookTitle: string
 

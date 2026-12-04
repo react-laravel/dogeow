@@ -23,6 +23,7 @@ import {
   useChapterKeyboardNav,
 } from '@/app/book/hooks/useReaderShortcuts'
 import { cn } from '@/lib/helpers'
+import { recordReadingProgress } from '@/app/book/utils/readingHistory'
 import { TextSelectionToolbar } from '@/app/book/components/TextSelectionToolbar'
 import { BookAiChatPanel } from '@/app/book/components/BookAiChatPanel'
 import { useBookTextSelectionActions } from '@/app/book/hooks/useBookTextSelectionActions'
@@ -109,6 +110,7 @@ export function BookReader<
     renderContent,
     scrollStorageKey,
     aiNarration,
+    bookId,
   } = config
 
   // Re-render when OS color scheme changes while theme is `auto`
@@ -356,6 +358,33 @@ export function BookReader<
   const currentChapterIndex = chapters.findIndex(c => String(c.id) === String(currentChapterId))
   const prevChapterTitle = chapters[currentChapterIndex - 1]?.title
   const nextChapterTitle = chapters[currentChapterIndex + 1]?.title
+  const currentChapterTitle = chapters[currentChapterIndex]?.title ?? ''
+
+  useEffect(() => {
+    if (!bookId || loading || error || currentChapterIndex < 0) return
+    // 滚动时进度频繁变化，停下来再写，避免每帧写 localStorage
+    const timer = setTimeout(() => {
+      recordReadingProgress({
+        bookId,
+        chapterId: String(currentChapterId),
+        chapterTitle: currentChapterTitle,
+        chapterIndex: currentChapterIndex,
+        chapterCount: chapters.length,
+        chapterProgress,
+      })
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [
+    bookId,
+    chapterProgress,
+    chapters.length,
+    currentChapterId,
+    currentChapterIndex,
+    currentChapterTitle,
+    error,
+    loading,
+  ])
+
   // 听书时保留迷你播放条，不进入沉浸模式
   const toolbarHidden = chromeHidden && narration.status === 'idle'
 
