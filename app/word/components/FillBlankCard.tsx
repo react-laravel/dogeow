@@ -35,9 +35,16 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
   })
 
   const showHint = attempts > 0 && !showResult
-  const blank = showHint
-    ? word.content[0] + '_'.repeat(Math.max(0, word.content.length - 1))
-    : '_'.repeat(word.content.length)
+  // 一两个字母的词给首字母等于直接揭晓，改用释义提示
+  const useLetterHint = word.content.length > 2
+  const meaningHint = word.explanation
+    ?.split('\n')
+    .find(line => line.trim())
+    ?.trim()
+  const blank =
+    showHint && useLetterHint
+      ? word.content[0] + '_'.repeat(Math.max(0, word.content.length - 1))
+      : '_'.repeat(word.content.length)
 
   // 将例句中的单词替换为下划线
   const maskedSentence = selectedExample
@@ -152,7 +159,11 @@ export function FillBlankCard({ word, onNext }: FillBlankCardProps) {
 
           {showHint && (
             <p role="status" className="text-center text-sm text-amber-700 dark:text-amber-300">
-              不对，再试一次：首字母是「{word.content[0]}」
+              {useLetterHint
+                ? `不对，再试一次：首字母是「${word.content[0]}」`
+                : meaningHint
+                  ? `不对，再试一次：${meaningHint}`
+                  : '不对，再试一次'}
             </p>
           )}
 

@@ -82,3 +82,25 @@ describe('FillBlankCard', () => {
     expect(screen.getByPlaceholderText('3 个字母')).toBeInTheDocument()
   })
 })
+
+describe('FillBlankCard short words', () => {
+  it('hints with the meaning instead of giving away a one- or two-letter word', () => {
+    render(
+      <FillBlankCard
+        word={{
+          id: 2,
+          content: 'an',
+          explanation: 'art. 一个\nv. 其他',
+          difficulty: 1,
+          frequency: 1,
+          example_sentences: [{ en: 'She has an idea.', zh: '她有一个主意。' }],
+        }}
+        onNext={vi.fn()}
+      />
+    )
+    answer('a')
+    expect(screen.getByText('不对，再试一次：art. 一个')).toBeInTheDocument()
+    expect(screen.getByText('She has __ idea.')).toBeInTheDocument()
+    expect(screen.queryByText(/首字母/)).not.toBeInTheDocument()
+  })
+})
