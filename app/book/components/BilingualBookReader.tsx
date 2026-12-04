@@ -141,7 +141,14 @@ export function BilingualBookReader({
                 />
               </header>
               <div
-                className={readerSettings.pairDisplayMode === 'card' ? 'space-y-3' : 'space-y-5'}
+                className="flex flex-col"
+                style={{
+                  // 对照块比单段更高，间距随「段距」设置按比例放大
+                  gap:
+                    readerSettings.pairDisplayMode === 'card'
+                      ? 'calc(var(--reader-paragraph-gap, 0.9em) * 0.8)'
+                      : 'calc(var(--reader-paragraph-gap, 0.9em) * 1.1)',
+                }}
               >
                 {chapter.pairs.map((pair, pairIndex) => (
                   <SentencePairBlock

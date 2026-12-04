@@ -8,10 +8,13 @@ import { ReaderChoiceGroup } from './ReaderChoiceGroup'
 import { SentencePairBlock } from './SentencePairBlock'
 import { getBookFontFamily } from '@/app/book/utils/theme'
 import { VOLUME_BOOK_DEFAULTS } from '@/app/book/utils/registry'
+import { PARAGRAPH_SPACING_RANGE } from '@/app/book/utils/settings'
 import {
   PAIR_DISPLAY_LABELS,
   READER_CONTENT_MODE_LABELS,
   READER_FONT_LABELS,
+  READER_PAGE_WIDTH_LABELS,
+  type ReaderPageWidth,
   type BaseReaderSettings,
   type PairDisplayMode,
   type ReaderContentMode,
@@ -175,6 +178,27 @@ export function ReaderSettingsPanel({
             step={0.1}
             format={value => value.toFixed(1)}
             onChange={lineHeight => onPatchSettings({ lineHeight })}
+          />
+          <SettingSlider
+            label="段距"
+            value={settings.paragraphSpacing ?? VOLUME_BOOK_DEFAULTS.paragraphSpacing}
+            min={PARAGRAPH_SPACING_RANGE.min}
+            max={PARAGRAPH_SPACING_RANGE.max}
+            step={0.1}
+            format={value => value.toFixed(1)}
+            onChange={paragraphSpacing => onPatchSettings({ paragraphSpacing })}
+          />
+        </section>
+        <section className="hidden sm:block" aria-label="版心宽度">
+          <ReaderChoiceGroup
+            label="版心宽度"
+            columns={3}
+            value={settings.pageWidth ?? VOLUME_BOOK_DEFAULTS.pageWidth}
+            onChange={pageWidth => onPatchSettings({ pageWidth })}
+            options={(Object.keys(READER_PAGE_WIDTH_LABELS) as ReaderPageWidth[]).map(value => ({
+              value,
+              label: READER_PAGE_WIDTH_LABELS[value],
+            }))}
           />
         </section>
         <ReaderChoiceGroup

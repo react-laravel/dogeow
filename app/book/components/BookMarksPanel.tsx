@@ -25,6 +25,24 @@ interface BookMarksPanelProps {
   onRemove: (id: string) => void
   onAddCurrent?: () => void
   theme?: BookTheme
+  /** 全书章节顺序；提供时书签按阅读顺序排列，而不是添加顺序 */
+  chapterOrder?: string[]
+  currentChapterId?: string
+}
+
+/** Sort marks in reading order: chapter position first, then paragraph / scroll offset. */
+export function sortMarksByReadingOrder<T extends BookMarkListItem>(
+  marks: T[],
+  chapterOrder: string[]
+): T[] {
+  const position = new Map(chapterOrder.map((id, index) => [id, index]))
+  const chapterRank = (mark: T) => position.get(String(mark.chapterId)) ?? Number.MAX_SAFE_INTEGER
+  return [...marks].sort(
+    (a, b) =>
+      chapterRank(a) - chapterRank(b) ||
+      (a.pairIndex ?? -1) - (b.pairIndex ?? -1) ||
+      a.scrollTop - b.scrollTop
+  )
 }
 
 export function BookMarksPanel({
@@ -36,12 +54,15 @@ export function BookMarksPanel({
   onRemove,
   onAddCurrent,
   theme = 'auto',
+  chapterOrder,
+  currentChapterId,
 }: BookMarksPanelProps) {
   const [query, setQuery] = useState('')
   const bookmark = kind === 'position'
   const title = bookmark ? '书签' : '收藏'
   const Icon = bookmark ? Bookmark : Star
-  const all = marks.filter(mark => mark.kind === kind)
+  const ofKind = marks.filter(mark => mark.kind === kind)
+  const all = chapterOrder?.length ? sortMarksByReadingOrder(ofKind, chapterOrder) : ofKind
   const needle = query.trim().toLocaleLowerCase()
   const filtered = all.filter(mark =>
     `${mark.chapterTitle} ${mark.excerpt ?? ''}`.toLocaleLowerCase().includes(needle)
@@ -122,6 +143,11 @@ export function BookMarksPanel({
                     <span className="min-w-0 flex-1 break-words text-sm font-medium leading-6">
                       {mark.chapterTitle}
                     </span>
+                    {currentChapterId != null && String(mark.chapterId) === currentChapterId ? (
+                      <span className="mt-0.5 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+                        本章
+                      </span>
+                    ) : null}
                     <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
                   </span>
                   {mark.excerpt && (

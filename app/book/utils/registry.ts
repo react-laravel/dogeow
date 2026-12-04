@@ -38,6 +38,8 @@ export const VOLUME_BOOK_DEFAULTS = {
   theme: 'sepia' as const,
   pairDisplayMode: 'muted' as const,
   contentMode: 'both' as const,
+  paragraphSpacing: 0.9,
+  pageWidth: 'medium' as const,
 }
 
 export const BILINGUAL_BOOK_DEFAULTS = {

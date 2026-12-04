@@ -12,6 +12,8 @@ const defaultSettings: ReaderSettings = {
   contentMode: 'both',
   originalFontFamily: 'yahei',
   translationFontFamily: 'yahei',
+  paragraphSpacing: 0.9,
+  pageWidth: 'medium',
   chapterId: 1,
 }
 
@@ -109,5 +111,15 @@ describe('ReaderSettingsPanel', () => {
     }
     render(<ReaderSettingsPanel {...defaultProps} settings={darkSettings} />)
     expect(screen.getByText('阅读设置')).toBeInTheDocument()
+  })
+
+  it('adjusts paragraph spacing and the desktop page width', () => {
+    const patch = vi.fn()
+    render(<ReaderSettingsPanel {...defaultProps} onPatchSettings={patch} />)
+    expect(screen.getByText('0.9')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '增大段距' }))
+    expect(patch).toHaveBeenCalledWith({ paragraphSpacing: 1 })
+    fireEvent.click(screen.getByRole('radio', { name: '宽' }))
+    expect(patch).toHaveBeenCalledWith({ pageWidth: 'wide' })
   })
 })

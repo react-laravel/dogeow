@@ -12,6 +12,15 @@ export type PairDisplayMode = 'muted' | 'contrast' | 'color' | 'label' | 'card' 
 
 export type ReaderContentMode = 'both' | 'original' | 'translation'
 
+/** 正文版心宽度；手机上始终铺满屏幕，只在宽屏生效 */
+export type ReaderPageWidth = 'narrow' | 'medium' | 'wide'
+
+export const READER_PAGE_WIDTH_LABELS: Record<ReaderPageWidth, string> = {
+  narrow: '窄',
+  medium: '适中',
+  wide: '宽',
+}
+
 export const PAIR_DISPLAY_LABELS: Record<PairDisplayMode, string> = {
   muted: '深浅对比',
   contrast: '强对比',
@@ -36,6 +45,9 @@ export interface BaseReaderSettings {
   theme: BookTheme
   pairDisplayMode: PairDisplayMode
   contentMode: ReaderContentMode
+  /** 段落间距，单位 em */
+  paragraphSpacing: number
+  pageWidth: ReaderPageWidth
 }
 
 /** 章节 ID 为数字的书目（如双语对照 JSON） */

@@ -224,7 +224,7 @@ export function VolumeBookReader({
                     key={index}
                     data-pair-index={index}
                     className={cn(
-                      'mb-[0.9em] indent-[2em] text-justify whitespace-pre-line break-words last:mb-0',
+                      'mb-[var(--reader-paragraph-gap,0.9em)] indent-[2em] text-justify whitespace-pre-line break-words last:mb-0',
                       isNarrating && 'rounded-sm bg-amber-200/40 px-1.5 py-0.5 transition-colors'
                     )}
                   >

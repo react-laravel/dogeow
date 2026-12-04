@@ -6,6 +6,7 @@ import type {
   PairDisplayMode,
   ReaderContentMode,
   ReaderFont,
+  ReaderPageWidth,
   ReaderTheme,
 } from '@/app/book/types/reader'
 
@@ -28,6 +29,8 @@ const PAIR_DISPLAY_VALUES: PairDisplayMode[] = [
   'border',
 ]
 const CONTENT_MODE_VALUES: ReaderContentMode[] = ['both', 'original', 'translation']
+const PAGE_WIDTH_VALUES: ReaderPageWidth[] = ['narrow', 'medium', 'wide']
+export const PARAGRAPH_SPACING_RANGE = { min: 0.3, max: 2 } as const
 const APPEARANCE_KEYS = [
   'originalFontFamily',
   'translationFontFamily',
@@ -36,6 +39,8 @@ const APPEARANCE_KEYS = [
   'theme',
   'pairDisplayMode',
   'contentMode',
+  'paragraphSpacing',
+  'pageWidth',
 ] as const
 
 function isValidFont(value: unknown): value is ReaderFont {
@@ -52,6 +57,18 @@ function isValidPairDisplay(value: unknown): value is PairDisplayMode {
 
 function isValidContentMode(value: unknown): value is ReaderContentMode {
   return CONTENT_MODE_VALUES.includes(value as ReaderContentMode)
+}
+
+function isValidPageWidth(value: unknown): value is ReaderPageWidth {
+  return PAGE_WIDTH_VALUES.includes(value as ReaderPageWidth)
+}
+
+function isValidParagraphSpacing(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    value >= PARAGRAPH_SPACING_RANGE.min &&
+    value <= PARAGRAPH_SPACING_RANGE.max
+  )
 }
 
 function readJson(key: string): Record<string, unknown> | null {
@@ -95,6 +112,10 @@ export function pickAppearance(
       ? parsed.pairDisplayMode
       : defaults.pairDisplayMode,
     contentMode: isValidContentMode(parsed.contentMode) ? parsed.contentMode : defaults.contentMode,
+    paragraphSpacing: isValidParagraphSpacing(parsed.paragraphSpacing)
+      ? parsed.paragraphSpacing
+      : defaults.paragraphSpacing,
+    pageWidth: isValidPageWidth(parsed.pageWidth) ? parsed.pageWidth : defaults.pageWidth,
   }
 }
 

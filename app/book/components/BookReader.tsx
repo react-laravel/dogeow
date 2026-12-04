@@ -41,13 +41,19 @@ import { useAiNarrationManifest } from '@/app/book/hooks/useAiNarrationManifest'
 import { useNarrationEngine } from '@/app/book/utils/narrationEngine'
 import { useNarrationVoice } from '@/app/book/utils/narrationVoice'
 import type { BookReaderConfig } from '@/app/book/types'
-import type { BaseReaderSettings } from '@/app/book/types/reader'
+import type { BaseReaderSettings, ReaderPageWidth } from '@/app/book/types/reader'
 import {
   getBookFontFamily,
   getBookThemeStyle,
   resolveBookTheme,
   useSystemColorScheme,
 } from '@/app/book/utils/theme'
+
+const PAGE_WIDTH_CLASS: Record<ReaderPageWidth, string> = {
+  narrow: 'max-w-2xl',
+  medium: 'max-w-3xl',
+  wide: 'max-w-5xl',
+}
 
 interface BookReaderProps<
   ChapterId extends string | number,
@@ -388,6 +394,8 @@ export function BookReader<
   // 听书时保留迷你播放条，不进入沉浸模式
   const toolbarHidden = chromeHidden && narration.status === 'idle'
 
+  const chapterOrder = useMemo(() => chapters.map(c => String(c.id)), [chapters])
+
   const positionBookmarks = marks.filter(mark => mark.kind === 'position')
   const collections = marks.filter(mark => mark.kind === 'collection')
 
@@ -505,6 +513,8 @@ export function BookReader<
         onOpenChange={open => setPanel(open ? 'bookmarks' : null)}
         theme={resolvedTheme}
         marks={marks}
+        chapterOrder={chapterOrder}
+        currentChapterId={String(currentChapterId)}
         onJump={handleJumpToMark}
         onRemove={removeMark}
         onAddCurrent={handleAddCurrentBookmark}
@@ -516,6 +526,8 @@ export function BookReader<
         onOpenChange={open => setPanel(open ? 'collections' : null)}
         theme={resolvedTheme}
         marks={marks}
+        chapterOrder={chapterOrder}
+        currentChapterId={String(currentChapterId)}
         onJump={handleJumpToMark}
         onRemove={removeMark}
       />
@@ -540,8 +552,13 @@ export function BookReader<
         )}
       >
         <article
-          className="mx-auto max-w-3xl px-5 py-6 [font-kerning:normal] [text-rendering:optimizeLegibility] sm:px-8 sm:py-10"
+          data-page-width={settings.pageWidth ?? 'medium'}
+          className={cn(
+            'mx-auto px-5 py-6 [font-kerning:normal] [text-rendering:optimizeLegibility] sm:px-8 sm:py-10',
+            PAGE_WIDTH_CLASS[settings.pageWidth ?? 'medium']
+          )}
           style={{
+            ['--reader-paragraph-gap' as string]: `${settings.paragraphSpacing ?? 0.9}em`,
             fontSize: `${settings.fontSize}px`,
             lineHeight: settings.lineHeight,
             fontFamily: getBookFontFamily(settings.originalFontFamily ?? 'yahei'),

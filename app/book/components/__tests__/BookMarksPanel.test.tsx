@@ -1,7 +1,7 @@
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { BookMarksPanel } from '../BookMarksPanel'
+import { BookMarksPanel, sortMarksByReadingOrder } from '../BookMarksPanel'
 import type { BookMark } from '@/app/book/utils/bookMarks'
 
 const createPositionMark = (overrides: Partial<BookMark> = {}): BookMark => ({
@@ -171,4 +171,44 @@ it('filters collections by excerpt and keeps removal separate from navigation', 
   fireEvent.click(screen.getByRole('button', { name: '删除收藏：第二回' }))
   expect(onRemove).toHaveBeenCalledWith('two')
   expect(onJump).not.toHaveBeenCalled()
+})
+
+describe('bookmark reading order', () => {
+  it('sorts by chapter position, then paragraph', () => {
+    const marks = [
+      createPositionMark({ id: 'c', chapterId: '1-0', pairIndex: 2 }),
+      createPositionMark({ id: 'a', chapterId: '0-0', pairIndex: 9 }),
+      createPositionMark({ id: 'b', chapterId: '1-0', pairIndex: 0 }),
+      createPositionMark({ id: 'x', chapterId: 'gone', pairIndex: 0 }),
+    ]
+    expect(sortMarksByReadingOrder(marks, ['0-0', '1-0']).map(mark => mark.id)).toEqual([
+      'a',
+      'b',
+      'c',
+      'x',
+    ])
+  })
+
+  it('lists marks in reading order and flags the current chapter', () => {
+    render(
+      <BookMarksPanel
+        kind="position"
+        open
+        onOpenChange={vi.fn()}
+        marks={[
+          createPositionMark({ id: 'late', chapterId: '1-0', chapterTitle: '第二回' }),
+          createPositionMark({ id: 'early', chapterId: '0-0', chapterTitle: '第一回' }),
+        ]}
+        chapterOrder={['0-0', '1-0']}
+        currentChapterId="1-0"
+        onJump={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('第一回')
+    expect(items[0]).not.toHaveTextContent('本章')
+    expect(items[1]).toHaveTextContent('第二回')
+    expect(items[1]).toHaveTextContent('本章')
+  })
 })

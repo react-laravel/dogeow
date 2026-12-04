@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { VolumeReaderSettings } from '@/app/book/types/reader'
-import { BOOK_READER_PREFS_STORAGE_KEY, useBookSettings } from '../settings'
+import { BOOK_READER_PREFS_STORAGE_KEY, pickAppearance, useBookSettings } from '../settings'
 
 const defaults: VolumeReaderSettings = {
   originalFontFamily: 'yahei',
@@ -11,6 +11,8 @@ const defaults: VolumeReaderSettings = {
   theme: 'sepia',
   pairDisplayMode: 'muted',
   contentMode: 'both',
+  paragraphSpacing: 0.9,
+  pageWidth: 'medium',
   chapterId: '0-0',
 }
 
@@ -62,6 +64,17 @@ describe('useBookSettings', () => {
     expect(result.current.settings.chapterId).toBe('2-0')
     expect(JSON.parse(localStorage.getItem(BOOK_READER_PREFS_STORAGE_KEY) ?? '{}')).toMatchObject({
       theme: 'green',
+    })
+  })
+
+  it('keeps valid paragraph spacing and page width and rejects bad values', () => {
+    expect(pickAppearance({ paragraphSpacing: 1.4, pageWidth: 'wide' }, defaults)).toMatchObject({
+      paragraphSpacing: 1.4,
+      pageWidth: 'wide',
+    })
+    expect(pickAppearance({ paragraphSpacing: 9, pageWidth: 'huge' }, defaults)).toMatchObject({
+      paragraphSpacing: 0.9,
+      pageWidth: 'medium',
     })
   })
 })
