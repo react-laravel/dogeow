@@ -26,3 +26,50 @@ describe('file list query', () => {
     expect(url.searchParams.get('search')).toBe(query)
   })
 })
+
+describe('file list scope and type filter', () => {
+  const lastKey = () => {
+    const calls = vi.mocked(useSWR).mock.calls
+    return new URL(String(calls[calls.length - 2]?.[0]), 'https://example.com')
+  }
+
+  it('searches all folders only when there is a query', () => {
+    renderHook(() =>
+      useFileManagement({
+        currentFolderId: 3,
+        searchQuery: 'cover',
+        sortField: 'created_at',
+        sortDirection: 'desc',
+        currentView: 'grid',
+        searchScope: 'all',
+      })
+    )
+    expect(lastKey().searchParams.get('scope')).toBe('all')
+
+    renderHook(() =>
+      useFileManagement({
+        currentFolderId: 3,
+        searchQuery: '',
+        sortField: 'created_at',
+        sortDirection: 'desc',
+        currentView: 'grid',
+        searchScope: 'all',
+      })
+    )
+    expect(lastKey().searchParams.has('scope')).toBe(false)
+  })
+
+  it('adds the type filter even at the root with default sorting', () => {
+    renderHook(() =>
+      useFileManagement({
+        currentFolderId: null,
+        searchQuery: '',
+        sortField: 'created_at',
+        sortDirection: 'desc',
+        currentView: 'grid',
+        typeFilter: 'image',
+      })
+    )
+    expect(lastKey().searchParams.get('type')).toBe('image')
+  })
+})

@@ -8,6 +8,9 @@ interface UseFileManagementProps {
   sortField: string
   sortDirection: string
   currentView: string
+  /** 搜索范围；仅在有搜索词时生效 */
+  searchScope?: 'all' | 'current'
+  typeFilter?: string | null
 }
 
 interface UseFileManagementReturn {
@@ -36,15 +39,26 @@ export const useFileManagement = ({
   sortField,
   sortDirection,
   currentView,
+  searchScope = 'current',
+  typeFilter = null,
 }: UseFileManagementProps): UseFileManagementReturn => {
   // 构建文件列表的 SWR key
+  const extraParams: Record<string, string> = {}
+  if (searchQuery && searchScope === 'all') extraParams.scope = 'all'
+  if (typeFilter) extraParams.type = typeFilter
+
   const filesKey =
-    currentFolderId || searchQuery || sortField !== 'created_at' || sortDirection !== 'desc'
+    currentFolderId ||
+    searchQuery ||
+    sortField !== 'created_at' ||
+    sortDirection !== 'desc' ||
+    Object.keys(extraParams).length > 0
       ? `/cloud/files?${new URLSearchParams({
           parent_id: currentFolderId?.toString() ?? '',
           search: searchQuery,
           sort_by: sortField,
           sort_direction: sortDirection,
+          ...extraParams,
         })}`
       : '/cloud/files'
 

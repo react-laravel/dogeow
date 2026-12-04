@@ -1,5 +1,8 @@
 import { create } from 'zustand'
-import { FileView, SortDirection, SortField } from '../types'
+import { FileType, FileView, SortDirection, SortField } from '../types'
+
+/** 搜索范围：全部文件夹或仅当前文件夹 */
+export type SearchScope = 'all' | 'current'
 
 interface FileStore {
   // 状态
@@ -9,6 +12,9 @@ interface FileStore {
   selectedFiles: number[]
   sortField: SortField
   sortDirection: SortDirection
+  searchScope: SearchScope
+  /** 按文件类型筛选，null 表示不筛选 */
+  typeFilter: FileType | null
 
   // 动作
   setCurrentView: (view: FileView) => void
@@ -17,6 +23,8 @@ interface FileStore {
   setSelectedFiles: (fileIds: number[]) => void
   handleSort: (field: SortField) => void
   setSort: (field: SortField, direction: SortDirection) => void
+  setSearchScope: (scope: SearchScope) => void
+  setTypeFilter: (type: FileType | null) => void
 }
 
 const useFileStore = create<FileStore>(set => ({
@@ -27,6 +35,8 @@ const useFileStore = create<FileStore>(set => ({
   selectedFiles: [],
   sortField: 'created_at',
   sortDirection: 'desc',
+  searchScope: 'all',
+  typeFilter: null,
 
   // 动作
   setCurrentView: view => set({ currentView: view }),
@@ -49,6 +59,8 @@ const useFileStore = create<FileStore>(set => ({
       }
     }),
   setSort: (field, direction) => set({ sortField: field, sortDirection: direction }),
+  setSearchScope: scope => set({ searchScope: scope, selectedFiles: [] }),
+  setTypeFilter: type => set({ typeFilter: type, selectedFiles: [] }),
 }))
 
 export default useFileStore
