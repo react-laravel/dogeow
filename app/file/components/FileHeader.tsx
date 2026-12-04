@@ -20,6 +20,7 @@ import { useCreateFolder, useFileUpload } from '../hooks/useFileOperations'
 import { useSearchDebounce } from '@/hooks/useDebounce'
 import { SEARCH_CONFIG } from '../constants'
 import SortMenu from './SortMenu'
+import { FILE_SEARCH_INPUT_ID } from '../hooks/useFileShortcuts'
 
 export default function FileHeader() {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -120,9 +121,11 @@ export default function FileHeader() {
           )
         )}
         <Input
+          id={FILE_SEARCH_INPUT_ID}
           type="search"
           placeholder="搜索文件和文件夹..."
           aria-label="搜索文件和文件夹"
+          aria-keyshortcuts="/"
           className={`h-9 pl-8 ${isSearching || searchQuery ? 'pr-9' : ''} [&::-webkit-search-cancel-button]:hidden`}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}

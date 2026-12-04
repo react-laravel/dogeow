@@ -24,6 +24,7 @@ import { getFileStorageUrl } from '../../services/api'
 import { formatFileSize } from '../../constants'
 import { useMoveFiles } from '@/app/file/hooks/useFileOperations'
 import { useItemActivation } from '@/app/file/hooks/useItemActivation'
+import { useFolderLocations } from '@/app/file/hooks/useFolderLocations'
 import { FileActionsMenu } from '../FileActionsMenu'
 
 interface ListViewProps {
@@ -124,6 +125,7 @@ const formatDate = (dateString: string) => {
 export default function ListView({ files }: ListViewProps) {
   const { selectedFiles, setSelectedFiles, sortField, sortDirection, handleSort } = useFileStore()
   const { activate: handleItemClick, toggleSelection } = useItemActivation()
+  const getLocation = useFolderLocations()
 
   const { moveFiles } = useMoveFiles()
   const [dragOverFolderId, setDragOverFolderId] = useState<number | null>(null)
@@ -312,6 +314,11 @@ export default function ListView({ files }: ListViewProps) {
                         {file.is_folder ? '文件夹' : formatFileSize(file.size)} ·{' '}
                         {formatDate(file.created_at)}
                       </span>
+                      {getLocation(file.parent_id) && (
+                        <span className="text-primary/80 block truncate text-xs">
+                          位于 {getLocation(file.parent_id)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

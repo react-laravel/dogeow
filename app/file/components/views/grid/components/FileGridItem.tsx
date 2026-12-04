@@ -12,10 +12,12 @@ interface FileGridItemProps {
   onSelect: (fileId: number, event: React.MouseEvent) => void
   onClick: (file: CloudFile) => void
   onDragStart?: (file: CloudFile, event: React.DragEvent) => void
+  /** 在所有文件夹中搜索时，结果所在的文件夹名 */
+  location?: string | null
 }
 
 export const FileGridItem = memo<FileGridItemProps>(
-  ({ file, isSelected, onSelect, onClick, onDragStart }) => {
+  ({ file, isSelected, onSelect, onClick, onDragStart, location }) => {
     const handleDragStart = (event: React.DragEvent) => {
       if (onDragStart) {
         onDragStart(file, event)
@@ -66,6 +68,11 @@ export const FileGridItem = memo<FileGridItemProps>(
             {file.is_folder ? '文件夹' : formatFileSize(file.size)}
             <span className="hidden sm:inline"> · {formatDate(file.created_at)}</span>
           </p>
+          {location && (
+            <p className="text-primary/80 truncate text-xs" title={`位于 ${location}`}>
+              位于 {location}
+            </p>
+          )}
         </div>
         <FileActionsMenu file={file} className="absolute top-0 right-0 z-20" />
       </div>

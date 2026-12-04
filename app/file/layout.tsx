@@ -18,6 +18,8 @@ function FileLayoutNav() {
   const searchParams = useSearchParams()
   const { currentView, setCurrentView } = useFileStore()
   const viewParam = searchParams.get('view')
+  // 切换视图时保留当前文件夹
+  const folderParam = searchParams.get('folder')
 
   // Keep Zustand view in sync with the URL (?view=) as source of truth.
   useEffect(() => {
@@ -33,7 +35,7 @@ function FileLayoutNav() {
       { view: 'tree' as const, label: '树状', icon: <FolderTree className="h-5 w-5" /> },
     ] as { view: FileView; label: string; icon: ReactNode }[]
   ).map(({ view, label, icon }) => ({
-    href: `/file?view=${view}`,
+    href: folderParam ? `/file?view=${view}&folder=${folderParam}` : `/file?view=${view}`,
     label,
     icon,
   }))
@@ -44,7 +46,7 @@ function FileLayoutNav() {
     <BottomNav
       items={items}
       ariaLabel="文件视图切换"
-      isActive={item => item.href === `/file?view=${activeView}`}
+      isActive={item => item.href.startsWith(`/file?view=${activeView}`)}
     />
   )
 }

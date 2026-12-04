@@ -12,9 +12,14 @@ import FileDropZone from './FileDropZone'
 import FileDialogs from './FileDialogs'
 import SelectionBar from './SelectionBar'
 import UploadPanel from './UploadPanel'
+import FileFilterBar, { TYPE_FILTERS } from './FileFilterBar'
+import FileListSkeleton from './FileListSkeleton'
+import StorageSummary from './StorageSummary'
 import useFileStore from '../store/useFileStore'
 import useUploadStore from '../store/useUploadStore'
 import { useFileManagement } from '../hooks/useFileManagement'
+import { useFolderUrlSync } from '../hooks/useFolderUrlSync'
+import { useFileShortcuts } from '../hooks/useFileShortcuts'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useSearchDebounce } from '@/hooks/useDebounce'
 import { SEARCH_CONFIG } from '../constants'
@@ -53,8 +58,20 @@ function EmptyUploadButton() {
 
 export default function FileExplorer({ className }: FileExplorerProps) {
   const { t } = useTranslation()
-  const { currentView, currentFolderId, searchQuery, setSearchQuery, sortField, sortDirection } =
-    useFileStore()
+  const {
+    currentView,
+    currentFolderId,
+    searchQuery,
+    setSearchQuery,
+    sortField,
+    sortDirection,
+    searchScope,
+    typeFilter,
+    setTypeFilter,
+  } = useFileStore()
+
+  // 当前文件夹与地址栏 ?folder= 同步
+  useFolderUrlSync()
 
   // 搜索请求使用防抖后的关键词，避免每次按键都请求
   const { debouncedQuery } = useSearchDebounce(
@@ -69,6 +86,8 @@ export default function FileExplorer({ className }: FileExplorerProps) {
     sortField,
     sortDirection,
     currentView,
+    searchScope,
+    typeFilter,
   })
 
   // 使用 useCallback 优化函数引用
@@ -78,6 +97,8 @@ export default function FileExplorer({ className }: FileExplorerProps) {
 
   // 文件夹始终排在文件前面
   const orderedFiles = useMemo(() => (files ? sortFoldersFirst(files) : undefined), [files])
+
+  useFileShortcuts(orderedFiles ?? [])
 
   const errorMessage = error
     ? error instanceof Error
@@ -116,6 +137,19 @@ export default function FileExplorer({ className }: FileExplorerProps) {
     const isSearching = Boolean(debouncedQuery.trim())
     const isInFolder = Boolean(currentFolderId)
 
+    if (typeFilter && !isSearching) {
+      const label = TYPE_FILTERS.find(f => f.value === typeFilter)?.label ?? typeFilter
+      return (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <SearchX className="text-muted-foreground mb-4 h-16 w-16" />
+          <h3 className="text-foreground mb-2 text-lg font-medium">这里没有{label}</h3>
+          <Button variant="outline" className="h-10" onClick={() => setTypeFilter(null)}>
+            显示全部类型
+          </Button>
+        </div>
+      )
+    }
+
     if (isSearching) {
       return (
         <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -143,7 +177,7 @@ export default function FileExplorer({ className }: FileExplorerProps) {
         <EmptyUploadButton />
       </div>
     )
-  }, [files, debouncedQuery, currentFolderId, setSearchQuery, t])
+  }, [files, debouncedQuery, currentFolderId, setSearchQuery, typeFilter, setTypeFilter, t])
 
   if (errorMessage) {
     return (
@@ -164,19 +198,21 @@ export default function FileExplorer({ className }: FileExplorerProps) {
   // 加载状态优化
   if (isLoading && !files) {
     return (
-      <div className={`flex items-center justify-center py-12 ${className ?? ''}`}>
-        <div className="flex flex-col items-center space-y-2" role="status">
-          <Loader2 className="text-primary h-8 w-8 animate-spin" />
-          <p className="text-muted-foreground text-sm">{t('file.loading_files')}</p>
-        </div>
+      <div className={className}>
+        <FileListSkeleton view={currentView} />
       </div>
     )
   }
 
   return (
     <div className={className}>
-      {/* 不在树形视图时显示面包屑导航 */}
-      {currentView !== 'tree' && <BreadcrumbNav />}
+      <div className="mt-3 flex min-h-9 items-center justify-between gap-3">
+        {/* 不在树形视图时显示面包屑导航 */}
+        <div className="min-w-0 flex-1">{currentView !== 'tree' && <BreadcrumbNav />}</div>
+        <StorageSummary />
+      </div>
+
+      <FileFilterBar />
 
       <SelectionBar files={orderedFiles ?? []} />
 

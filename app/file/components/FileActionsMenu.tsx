@@ -1,6 +1,15 @@
 'use client'
 
-import { Download, Eye, FolderInput, FolderOpen, MoreVertical, Pencil, Trash2 } from 'lucide-react'
+import {
+  Download,
+  Eye,
+  FolderInput,
+  FolderOpen,
+  FolderSearch,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +33,14 @@ interface FileActionsMenuProps {
 export function FileActionsMenu({ file, className }: FileActionsMenuProps) {
   const { openPreview, openEdit, requestDelete, requestMove } = useFileActionStore()
   const navigateToFolder = useFileStore(state => state.navigateToFolder)
+  const currentFolderId = useFileStore(state => state.currentFolderId)
+  const setSearchQuery = useFileStore(state => state.setSearchQuery)
+
+  // 搜索结果来自其他目录时，可以跳到它所在的文件夹
+  const openContainingFolder = () => {
+    setSearchQuery('')
+    navigateToFolder(file.parent_id)
+  }
 
   return (
     <DropdownMenu>
@@ -55,6 +72,12 @@ export function FileActionsMenu({ file, className }: FileActionsMenuProps) {
               下载
             </DropdownMenuItem>
           </>
+        )}
+        {file.parent_id !== currentFolderId && (
+          <DropdownMenuItem onSelect={openContainingFolder}>
+            <FolderSearch className="mr-2 h-4 w-4" />
+            打开所在文件夹
+          </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={() => openEdit(file)}>
           <Pencil className="mr-2 h-4 w-4" />

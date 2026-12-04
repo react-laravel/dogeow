@@ -7,6 +7,7 @@ import type { CloudFile } from '@/app/file/types'
 
 vi.mock('@/lib/api', () => ({
   API_URL: 'http://localhost:8000',
+  get: vi.fn(),
   del: vi.fn(),
   put: vi.fn(),
   post: vi.fn(),

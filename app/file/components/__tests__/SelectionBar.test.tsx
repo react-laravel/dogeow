@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import SelectionBar from '../SelectionBar'
 import useFileStore from '../../store/useFileStore'
 import useFileActionStore from '../../store/useFileActionStore'
@@ -59,5 +59,26 @@ describe('SelectionBar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '取消选择' }))
     expect(useFileStore.getState().selectedFiles).toEqual([])
+  })
+})
+
+describe('SelectionBar download', () => {
+  it('downloads only the selected files, not folders', async () => {
+    const download = await import('../../utils/download')
+    const spy = vi.spyOn(download, 'downloadFilesSequentially').mockResolvedValue()
+    const folder = { ...make(9), is_folder: true, type: 'folder' as const }
+    useFileStore.setState({ selectedFiles: [1, 9] })
+    render(<SelectionBar files={[make(1), folder]} />)
+
+    fireEvent.click(screen.getByRole('button', { name: '下载 1 个文件' }))
+    expect(spy).toHaveBeenCalledWith([make(1)])
+    spy.mockRestore()
+  })
+
+  it('hides download when only folders are selected', () => {
+    const folder = { ...make(9), is_folder: true, type: 'folder' as const }
+    useFileStore.setState({ selectedFiles: [9] })
+    render(<SelectionBar files={[folder]} />)
+    expect(screen.queryByRole('button', { name: /下载/ })).not.toBeInTheDocument()
   })
 })

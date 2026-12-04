@@ -1,9 +1,10 @@
 'use client'
 
-import { CheckSquare, FolderInput, Trash2, X } from 'lucide-react'
+import { CheckSquare, Download, FolderInput, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import useFileStore from '../store/useFileStore'
 import useFileActionStore from '../store/useFileActionStore'
+import { downloadFilesSequentially } from '../utils/download'
 import type { CloudFile } from '../types'
 
 /** 多选后出现的批量操作栏：全选、移动、删除、取消选择。 */
@@ -16,6 +17,8 @@ export default function SelectionBar({ files }: { files: CloudFile[] }) {
 
   const selected = files.filter(f => selectedFiles.includes(f.id))
   const allSelected = files.length > 0 && selected.length === files.length
+  // 文件夹不能直接下载，只下载选中的文件
+  const downloadable = selected.filter(f => !f.is_folder)
 
   return (
     <div
@@ -29,6 +32,7 @@ export default function SelectionBar({ files }: { files: CloudFile[] }) {
         className="h-10 w-10 shrink-0"
         onClick={() => setSelectedFiles([])}
         aria-label="取消选择"
+        aria-keyshortcuts="Escape"
       >
         <X className="h-4 w-4" />
       </Button>
@@ -45,6 +49,18 @@ export default function SelectionBar({ files }: { files: CloudFile[] }) {
         <span className="hidden sm:inline">{allSelected ? '全不选' : '全选'}</span>
         <span className="sr-only sm:hidden">{allSelected ? '全不选' : '全选'}</span>
       </Button>
+      {downloadable.length > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-10 px-2 sm:px-3"
+          onClick={() => void downloadFilesSequentially(downloadable)}
+          aria-label={`下载 ${downloadable.length} 个文件`}
+        >
+          <Download className="h-4 w-4 sm:mr-1" />
+          <span className="hidden sm:inline">下载</span>
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="sm"
@@ -59,6 +75,7 @@ export default function SelectionBar({ files }: { files: CloudFile[] }) {
         variant="ghost"
         size="sm"
         className="text-destructive hover:text-destructive h-10 px-2 sm:px-3"
+        aria-keyshortcuts="Delete"
         onClick={() => requestDelete(selected)}
         disabled={selected.length === 0}
       >

@@ -72,7 +72,7 @@ export default function BreadcrumbNav() {
   }
 
   return (
-    <nav aria-label="文件路径" className="mt-3 text-sm">
+    <nav aria-label="文件路径" className="text-sm">
       {/* 路径过长时横向滚动，而不是撑破布局 */}
       <ol className="flex items-center overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
         <li className="flex shrink-0 items-center">

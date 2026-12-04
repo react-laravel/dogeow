@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useMoveFiles } from '@/app/file/hooks/useFileOperations'
 import { useItemActivation } from '@/app/file/hooks/useItemActivation'
+import { useFolderLocations } from '@/app/file/hooks/useFolderLocations'
 import { FileGridItem } from './grid/components/FileGridItem'
 import useFileStore from '@/app/file/store/useFileStore'
 import type { CloudFile } from '@/app/file/types'
@@ -15,6 +16,7 @@ export default function GridView({ files }: GridViewProps) {
   const selectedFiles = useFileStore(state => state.selectedFiles)
   const { activate, toggleSelection } = useItemActivation()
   const { moveFiles } = useMoveFiles()
+  const getLocation = useFolderLocations()
 
   const [dragOverFolderId, setDragOverFolderId] = useState<number | null>(null)
 
@@ -80,6 +82,7 @@ export default function GridView({ files }: GridViewProps) {
             onSelect={toggleSelection}
             onClick={activate}
             onDragStart={handleDragStart}
+            location={getLocation(file.parent_id)}
           />
         </div>
       ))}

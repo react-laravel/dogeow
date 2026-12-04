@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CheckCircle2,
   ChevronDown,
@@ -98,12 +98,24 @@ function UploadRow({ task }: { task: UploadTask }) {
   )
 }
 
+/** 全部上传成功后自动关闭面板的延迟 */
+export const UPLOAD_PANEL_AUTO_CLOSE_MS = 4000
+
 /** 上传队列面板：逐文件进度、失败原因与重试。 */
 export default function UploadPanel() {
   const tasks = useUploadStore(state => state.tasks)
   const retryFailed = useUploadStore(state => state.retryFailed)
   const clearFinished = useUploadStore(state => state.clearFinished)
   const [collapsed, setCollapsed] = useState(false)
+
+  const allSucceeded = tasks.length > 0 && tasks.every(t => t.status === 'success')
+
+  // 全部成功后几秒自动收起，避免在手机上一直挡住列表；有失败时保留面板
+  useEffect(() => {
+    if (!allSucceeded) return
+    const timer = window.setTimeout(clearFinished, UPLOAD_PANEL_AUTO_CLOSE_MS)
+    return () => window.clearTimeout(timer)
+  }, [allSucceeded, clearFinished])
 
   if (tasks.length === 0) return null
 

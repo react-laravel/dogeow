@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import UploadPanel from '../UploadPanel'
+import UploadPanel, { UPLOAD_PANEL_AUTO_CLOSE_MS } from '../UploadPanel'
 import useUploadStore, { type UploadTask } from '../../store/useUploadStore'
 
 vi.mock('swr', () => ({ mutate: vi.fn() }))
@@ -71,5 +71,27 @@ describe('UploadPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '关闭上传列表' }))
     expect(useUploadStore.getState().tasks).toHaveLength(0)
+  })
+})
+
+describe('UploadPanel auto close', () => {
+  it('closes itself after everything succeeded but stays open on failure', () => {
+    vi.useFakeTimers()
+    try {
+      useUploadStore.setState({ tasks: [task({ id: 'ok', status: 'success', progress: 100 })] })
+      const { unmount } = render(<UploadPanel />)
+      act(() => vi.advanceTimersByTime(UPLOAD_PANEL_AUTO_CLOSE_MS))
+      expect(useUploadStore.getState().tasks).toHaveLength(0)
+      unmount()
+
+      useUploadStore.setState({
+        tasks: [task({ id: 'bad', status: 'error', error: '网络连接失败' })],
+      })
+      render(<UploadPanel />)
+      act(() => vi.advanceTimersByTime(UPLOAD_PANEL_AUTO_CLOSE_MS * 2))
+      expect(useUploadStore.getState().tasks).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

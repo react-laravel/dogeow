@@ -1,7 +1,17 @@
 'use client'
 
 import { useCallback, useEffect } from 'react'
-import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { buttonVariants } from '@/components/ui/button'
 import useFileActionStore from '../store/useFileActionStore'
 import useFileStore from '../store/useFileStore'
 import { useDeleteFiles, useMoveFiles } from '../hooks/useFileOperations'
@@ -107,18 +117,33 @@ export default function FileDialogs({ files }: { files: CloudFile[] }) {
         }}
       />
 
-      <ConfirmDialog
+      {/* 删除确认：危险操作使用红色按钮 */}
+      <AlertDialog
         open={deleteCount > 0}
         onOpenChange={open => !open && !isDeleting && closeDelete()}
-        title={
-          deleteCount === 1 ? `删除“${deleteTargets?.[0]?.name}”？` : `删除 ${deleteCount} 个项目？`
-        }
-        description={
-          hasFolder ? '文件夹内的所有内容也会一起删除，此操作无法撤销。' : '删除后无法恢复。'
-        }
-        confirmText={isDeleting ? '删除中…' : '删除'}
-        onConfirm={handleConfirmDelete}
-      />
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {deleteCount === 1
+                ? `删除“${deleteTargets?.[0]?.name}”？`
+                : `删除 ${deleteCount} 个项目？`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {hasFolder ? '文件夹内的所有内容也会一起删除，此操作无法撤销。' : '删除后无法恢复。'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction
+              className={buttonVariants({ variant: 'destructive' })}
+              onClick={handleConfirmDelete}
+            >
+              {isDeleting ? '删除中…' : '删除'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <MoveFileDialog
         files={moveTargets}
