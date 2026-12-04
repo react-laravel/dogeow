@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Switch } from '@/components/ui/switch'
 import { useFestivalSkin } from '@/hooks/useFestivalSkin'
 import {
@@ -121,6 +121,16 @@ export function FestivalSkinView() {
   const setGreetingEnabled = useFestivalSkinStore(state => state.setGreetingEnabled)
   const setSolarTermsEnabled = useFestivalSkinStore(state => state.setSolarTermsEnabled)
   const { skin: activeSkin, today } = useFestivalSkin()
+  const manualListRef = useRef<HTMLDivElement>(null)
+  const manualSkinInfo = FESTIVAL_SKINS[manualSkin] ?? FESTIVAL_SKINS.default
+
+  // 手动模式列表很长（节日 + 24 节气）：进入时把已选皮肤滚到可见处
+  useEffect(() => {
+    if (mode !== 'manual') return
+    manualListRef.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.scrollIntoView?.({ block: 'nearest' })
+  }, [mode])
 
   return (
     <div className="flex flex-col space-y-4">
@@ -191,8 +201,18 @@ export function FestivalSkinView() {
           )}
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2">
+        <div ref={manualListRef} className="space-y-4">
+          <p
+            className="bg-muted/50 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm"
+            role="status"
+          >
+            <SkinSwatch skin={manualSkinInfo} className="size-5 rounded-md" />
+            <span>
+              当前固定使用「{manualSkinInfo.name}」{manualSkin === 'default' && '（不装饰）'}
+            </span>
+          </p>
+          <p className="text-muted-foreground text-xs font-medium">节日</p>
+          <div role="group" aria-label="节日" className="grid grid-cols-2 gap-2">
             {FESTIVAL_SKIN_ORDER.map(id => {
               const skin = FESTIVAL_SKINS[id]
               const selected = manualSkin === id
@@ -210,7 +230,7 @@ export function FestivalSkinView() {
                   <SkinSwatch skin={skin} className="size-9" />
                   <span className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium">{skin.name}</span>
-                    <span className="text-muted-foreground truncate text-xs">
+                    <span className="text-muted-foreground line-clamp-2 text-xs">
                       {skin.windowLabel}
                     </span>
                   </span>

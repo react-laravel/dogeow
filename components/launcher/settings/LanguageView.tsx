@@ -30,6 +30,7 @@ export function LanguageView({ onBack, showBackButton = true }: LanguageViewProp
           )}
         </div>
         <button
+          type="button"
           onClick={refreshDetection}
           disabled={isDetecting}
           className="hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-50"

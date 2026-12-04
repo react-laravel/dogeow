@@ -101,4 +101,43 @@ describe('FestivalSkinView', () => {
     expect(useFestivalSkinStore.getState().effectsEnabled).toBe(false)
     expect(useFestivalSkinStore.getState().greetingEnabled).toBe(false)
   })
+
+  it('shows the manual pick up front and scrolls it into view', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    useFestivalSkinStore.setState({ mode: 'manual', manualSkin: 'term-dongzhi' })
+    render(<FestivalSkinView />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('当前固定使用「冬至」')
+    expect(screen.getByRole('group', { name: '节日' })).toBeInTheDocument()
+    expect(scrollIntoView).toHaveBeenCalled()
+    expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('button', { name: '冬至' }))
+  })
+
+  it('marks the default skin as undecorated in manual mode', () => {
+    useFestivalSkinStore.setState({ mode: 'manual', manualSkin: 'default' })
+    render(<FestivalSkinView />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('当前固定使用「默认」（不装饰）')
+  })
+
+  it('resets every festival preference to the defaults', () => {
+    useFestivalSkinStore.setState({
+      mode: 'manual',
+      manualSkin: 'term-guyu',
+      effectsEnabled: false,
+      greetingEnabled: false,
+      solarTermsEnabled: false,
+    })
+
+    useFestivalSkinStore.getState().resetToDefaults()
+
+    expect(useFestivalSkinStore.getState()).toMatchObject({
+      mode: 'auto',
+      manualSkin: 'default',
+      effectsEnabled: true,
+      greetingEnabled: true,
+      solarTermsEnabled: true,
+    })
+  })
 })

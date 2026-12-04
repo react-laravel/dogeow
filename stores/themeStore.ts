@@ -14,7 +14,7 @@ export interface RestPeriod {
   endHour: number
 }
 
-const DEFAULT_REST_PERIOD: RestPeriod = { startHour: 23, endHour: 6 }
+export const DEFAULT_REST_PERIOD: RestPeriod = { startHour: 23, endHour: 6 }
 
 interface ThemeState {
   currentTheme: string

@@ -17,21 +17,28 @@ interface FestivalSkinState {
   setEffectsEnabled: (enabled: boolean) => void
   setGreetingEnabled: (enabled: boolean) => void
   setSolarTermsEnabled: (enabled: boolean) => void
+  /** 恢复为默认设置：跟随节日、开启动效/祝福语/节气 */
+  resetToDefaults: () => void
+}
+
+export const FESTIVAL_SKIN_DEFAULTS = {
+  mode: 'auto' as FestivalSkinMode,
+  manualSkin: 'default' as FestivalSkinId,
+  effectsEnabled: true,
+  greetingEnabled: true,
+  solarTermsEnabled: true,
 }
 
 export const useFestivalSkinStore = create<FestivalSkinState>()(
   persist(
     set => ({
-      mode: 'auto',
-      manualSkin: 'default',
-      effectsEnabled: true,
-      greetingEnabled: true,
-      solarTermsEnabled: true,
+      ...FESTIVAL_SKIN_DEFAULTS,
       setMode: mode => set({ mode }),
       setManualSkin: manualSkin => set({ manualSkin }),
       setEffectsEnabled: effectsEnabled => set({ effectsEnabled }),
       setGreetingEnabled: greetingEnabled => set({ greetingEnabled }),
       setSolarTermsEnabled: solarTermsEnabled => set({ solarTermsEnabled }),
+      resetToDefaults: () => set({ ...FESTIVAL_SKIN_DEFAULTS }),
     }),
     { name: 'festival-skin-storage' }
   )

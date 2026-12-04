@@ -5,7 +5,10 @@ import type { CustomTheme } from '@/app/types'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTheme } from 'next-themes'
 import { useMusicStore } from '@/stores/musicStore'
-import { useThemeStore } from '@/stores/themeStore'
+import { DEFAULT_REST_PERIOD, useThemeStore } from '@/stores/themeStore'
+import { FESTIVAL_SKIN_DEFAULTS, useFestivalSkinStore } from '@/stores/festivalSkinStore'
+import { PRESET_THEME_COLORS } from '@/lib/constants/theme-colors'
+import { RotateCcw } from 'lucide-react'
 import { useProjectCoverStore } from '@/stores/projectCoverStore'
 import { useLayoutStore } from '@/stores/layoutStore'
 import { hexToHSL, fullscreen, exitFullscreen, isFullscreen } from '@/lib/helpers'
@@ -17,7 +20,10 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { toast } from 'sonner'
 import { AppsListView, ColorModeView, FullscreenView, PlaybackView } from './SettingsDialogViews'
 import {
+  getSettingsSectionDescription,
   getSettingsSectionTitle,
+  settingsPanelId,
+  settingsTabId,
   SettingsDialogSidebar,
   type SettingsSection,
 } from './SettingsDialogSidebar'
@@ -91,6 +97,56 @@ export function SettingsDialog({
   const { audioPlaybackMode, setAudioPlaybackMode } = useMusicStore()
   const { projectCoverMode, setProjectCoverMode } = useProjectCoverStore()
   const { siteLayout, setSiteLayout } = useLayoutStore()
+  const festival = useFestivalSkinStore()
+
+  // 各分类「恢复默认」：null 表示该分类没有可恢复的项
+  const sectionReset: Record<SettingsSection, { isDefault: boolean; reset: () => void } | null> = {
+    color: {
+      isDefault:
+        themeMode === 'light' &&
+        restPeriod.startHour === DEFAULT_REST_PERIOD.startHour &&
+        restPeriod.endHour === DEFAULT_REST_PERIOD.endHour &&
+        !customCursorEnabled &&
+        !themeTransitionEnabled,
+      reset: () => {
+        setThemeMode('light')
+        setRestPeriod(DEFAULT_REST_PERIOD.startHour, DEFAULT_REST_PERIOD.endHour)
+        setCustomCursorEnabled(false)
+        setThemeTransitionEnabled(false)
+      },
+    },
+    theme: {
+      isDefault: currentTheme === PRESET_THEME_COLORS[0].id,
+      reset: () => setCurrentTheme(PRESET_THEME_COLORS[0].id),
+    },
+    festival: {
+      isDefault: (
+        Object.keys(FESTIVAL_SKIN_DEFAULTS) as Array<keyof typeof FESTIVAL_SKIN_DEFAULTS>
+      ).every(key => festival[key] === FESTIVAL_SKIN_DEFAULTS[key]),
+      reset: festival.resetToDefaults,
+    },
+    playback: {
+      isDefault: audioPlaybackMode === 'auto',
+      reset: () => setAudioPlaybackMode('auto'),
+    },
+    apps: {
+      isDefault: siteLayout === 'icon' && projectCoverMode === 'image',
+      reset: () => {
+        setSiteLayout('icon')
+        setProjectCoverMode('image')
+      },
+    },
+    background: null,
+    language: null,
+    fullscreen: null,
+  }
+  const activeReset = sectionReset[activeSection]
+
+  const handleResetSection = () => {
+    if (!activeReset || activeReset.isDefault) return
+    activeReset.reset()
+    toast.success(`「${getSettingsSectionTitle(activeSection)}」已恢复默认`)
+  }
 
   // Handle background
   const handleSetBackground = useCallback(
@@ -253,13 +309,37 @@ export function SettingsDialog({
 
             {/* 右侧内容 */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {/* 标题栏 */}
-              <div className="flex h-10 shrink-0 items-center justify-center border-b px-4">
-                <h2 className="text-sm font-medium">{getSettingsSectionTitle(activeSection)}</h2>
+              {/* 标题栏：分类说明 + 恢复默认 */}
+              <div className="flex min-h-12 shrink-0 items-center gap-2 border-b px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-sm font-medium">{getSettingsSectionTitle(activeSection)}</h2>
+                  <p className="text-muted-foreground truncate text-xs">
+                    {getSettingsSectionDescription(activeSection)}
+                  </p>
+                </div>
+                {activeReset && (
+                  <button
+                    type="button"
+                    onClick={handleResetSection}
+                    disabled={activeReset.isDefault}
+                    className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50"
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    恢复默认
+                  </button>
+                )}
               </div>
 
-              {/* 内容区域：min-h-0 使 flex 子项可收缩，ScrollArea 才能产生滚动 */}
-              <ScrollArea className="min-h-0 flex-1 p-3">{renderContent()}</ScrollArea>
+              {/* 内容区域：min-h-0 使 flex 子项可收缩，ScrollArea 才能产生滚动；切换分类时回到顶部 */}
+              <ScrollArea
+                key={activeSection}
+                id={settingsPanelId(activeSection)}
+                role="tabpanel"
+                aria-labelledby={settingsTabId(activeSection)}
+                className="min-h-0 flex-1 p-3"
+              >
+                {renderContent()}
+              </ScrollArea>
             </div>
           </div>
         </div>

@@ -10,10 +10,20 @@ import type { SiteLayout } from '@/stores/layoutStore'
 import type { ThemeMode, RestPeriod } from '@/stores/themeStore'
 
 const THEME_MODE_OPTIONS = [
-  { mode: 'light' as const, label: '浅色', icon: <Sun /> },
-  { mode: 'dark' as const, label: '深色', icon: <Moon /> },
-  { mode: 'system' as const, label: '跟随系统', icon: <Monitor /> },
-  { mode: 'rest' as const, label: '休息时段', icon: <CloudMoon /> },
+  { mode: 'light' as const, label: '浅色', description: '', icon: <Sun /> },
+  { mode: 'dark' as const, label: '深色', description: '', icon: <Moon /> },
+  {
+    mode: 'system' as const,
+    label: '跟随系统',
+    description: '随设备的浅色/深色设置自动切换',
+    icon: <Monitor />,
+  },
+  {
+    mode: 'rest' as const,
+    label: '休息时段',
+    description: '设定的时段内用深色，其余时间用浅色',
+    icon: <CloudMoon />,
+  },
 ]
 
 const SITE_LAYOUT_OPTIONS = [
@@ -69,13 +79,14 @@ export function ColorModeView({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        {THEME_MODE_OPTIONS.map(({ mode, label, icon }) => (
+        {THEME_MODE_OPTIONS.map(({ mode, label, description, icon }) => (
           <OptionCard
             key={mode}
             selected={themeMode === mode}
             onSelect={() => onThemeModeChange(mode)}
             icon={icon}
             label={label}
+            description={description || undefined}
           />
         ))}
       </div>
@@ -110,7 +121,10 @@ export function ColorModeView({
       )}
       <div className="hidden border-t pt-4 md:block">
         <div className="flex min-h-11 w-full items-center justify-between gap-2">
-          <span className="text-sm font-medium">自定义光标</span>
+          <span className="flex flex-col">
+            <span className="text-sm font-medium">自定义光标</span>
+            <span className="text-muted-foreground text-xs">用站点自带的鼠标指针样式</span>
+          </span>
           <Switch
             id="custom-cursor"
             checked={customCursorEnabled}
@@ -121,7 +135,10 @@ export function ColorModeView({
       </div>
       <div className="border-t pt-4">
         <div className="flex min-h-11 w-full items-center justify-between gap-2">
-          <span className="text-sm font-medium">主题切换渐变</span>
+          <span className="flex flex-col">
+            <span className="text-sm font-medium">主题切换渐变</span>
+            <span className="text-muted-foreground text-xs">浅色与深色切换时淡入淡出约 1 秒</span>
+          </span>
           <Switch
             id="theme-transition"
             checked={themeTransitionEnabled}
