@@ -1,4 +1,4 @@
-import type { TodoList, TodoTask } from '../types'
+import type { TodoList, TodoPriority, TodoTask } from '../types'
 
 const DEFAULT_LIST_NAME = '网站'
 const DEFAULT_LIST_DESCRIPTION = '自己开发'
@@ -39,7 +39,7 @@ export function isTempTaskId(id: number): boolean {
 export function createOptimisticTask(
   list: TodoListWithTasks,
   tempId: number,
-  title: string
+  input: { title: string; due_date?: string | null; priority?: TodoPriority }
 ): TodoTask {
   const now = new Date().toISOString()
   const maxPosition = list.tasks.reduce((max, task) => Math.max(max, task.position), -1)
@@ -47,8 +47,10 @@ export function createOptimisticTask(
   return {
     id: tempId,
     todo_list_id: list.id,
-    title,
+    title: input.title,
     is_completed: false,
+    due_date: input.due_date ?? null,
+    priority: input.priority ?? 0,
     position: maxPosition + 1,
     created_at: now,
     updated_at: now,

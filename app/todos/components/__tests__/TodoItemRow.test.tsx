@@ -30,6 +30,8 @@ const createTask = (overrides: Partial<TodoTask> = {}): TodoTask => ({
   id: 1,
   title: 'Test Todo',
   is_completed: false,
+  due_date: null,
+  priority: 0,
   todo_list_id: 1,
   position: 0,
   created_at: '2024-01-01T00:00:00Z',

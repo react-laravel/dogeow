@@ -13,8 +13,9 @@ import {
   reorderTodoTasks,
   updateTodoList,
   updateTodoTask,
+  type TodoTaskInput,
 } from '../api'
-import type { TodoTask } from '../types'
+import type { TodoPriority, TodoTask } from '../types'
 import {
   applyTaskOrder,
   createOptimisticTask,
@@ -123,23 +124,24 @@ export function useTodoLists(enabled: boolean) {
   }, [mutate])
 
   const addTask = useCallback(
-    async (title: string) => {
+    async (input: TodoTaskInput) => {
       if (!list) return
-      const nextTitle = title.trim()
+      const nextTitle = input.title.trim()
       if (!nextTitle) return
+      const payload: TodoTaskInput = { ...input, title: nextTitle }
 
       tempIdRef.current -= 1
       const tempId = tempIdRef.current
       const listId = list.id
       updateList(listId, prev => ({
         ...prev,
-        tasks: [...prev.tasks, createOptimisticTask(prev, tempId, nextTitle)],
+        tasks: [...prev.tasks, createOptimisticTask(prev, tempId, payload)],
       }))
 
       try {
         const request = createQueueRef.current
           .catch(() => undefined)
-          .then(() => createTodoTask(String(listId), nextTitle))
+          .then(() => createTodoTask(String(listId), payload))
         createQueueRef.current = request
         const created = await request
         replaceTask(listId, tempId, created)
@@ -218,6 +220,24 @@ export function useTodoLists(enabled: boolean) {
         replaceTask(listId, task.id, updated)
       } catch {
         replaceTask(listId, task.id, current => ({ ...current, title: task.title }))
+      }
+    },
+    [list, replaceTask]
+  )
+
+  /** 更新截止日期 / 优先级，乐观更新并在失败时回滚 */
+  const updateSchedule = useCallback(
+    async (task: TodoTask, changes: { due_date?: string | null; priority?: TodoPriority }) => {
+      if (!list || isTempTaskId(task.id)) return
+      const listId = list.id
+      const previous = { due_date: task.due_date, priority: task.priority }
+
+      replaceTask(listId, task.id, current => ({ ...current, ...changes }))
+      try {
+        const updated = await updateTodoTask(String(listId), task.id, changes)
+        replaceTask(listId, task.id, updated)
+      } catch {
+        replaceTask(listId, task.id, current => ({ ...current, ...previous }))
       }
     },
     [list, replaceTask]
@@ -357,6 +377,7 @@ export function useTodoLists(enabled: boolean) {
     addTask,
     toggleTask,
     renameTask,
+    updateSchedule,
     deleteTasks,
     reorderTasks,
     createList,

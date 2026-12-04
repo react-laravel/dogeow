@@ -1,5 +1,11 @@
 import { get, post, put, patch, del } from '@/lib/api'
-import type { TodoList, TodoTask } from './types'
+import type { TodoList, TodoPriority, TodoTask } from './types'
+
+export interface TodoTaskInput {
+  title: string
+  due_date?: string | null
+  priority?: TodoPriority
+}
 
 export function fetchTodoLists(): Promise<TodoList[]> {
   return get<TodoList[]>('/todos')
@@ -24,14 +30,20 @@ export function deleteTodoList(id: string): Promise<void> {
   return del(`/todos/${id}`)
 }
 
-export function createTodoTask(listId: string, title: string): Promise<TodoTask> {
-  return post<TodoTask>(`/todos/${listId}/tasks`, { title })
+export function createTodoTask(listId: string, input: TodoTaskInput): Promise<TodoTask> {
+  return post<TodoTask>(`/todos/${listId}/tasks`, input)
 }
 
 export function updateTodoTask(
   listId: string,
   taskId: number,
-  payload: { title?: string; is_completed?: boolean; position?: number }
+  payload: {
+    title?: string
+    is_completed?: boolean
+    position?: number
+    due_date?: string | null
+    priority?: TodoPriority
+  }
 ): Promise<TodoTask> {
   return patch<TodoTask>(`/todos/${listId}/tasks/${taskId}`, payload)
 }

@@ -205,7 +205,7 @@ export default function TodosPage() {
       />
 
       <section className="mb-4">
-        <TodoAddForm ref={addInputRef} onAdd={title => void todo.addTask(title)} />
+        <TodoAddForm ref={addInputRef} onAdd={title => void todo.addTask({ title })} />
       </section>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>

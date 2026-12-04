@@ -17,6 +17,8 @@ const makeTask = (overrides: Partial<TodoTask> = {}): TodoTask => ({
   todo_list_id: 1,
   title: 'Task 1',
   is_completed: false,
+  due_date: null,
+  priority: 0,
   position: 1,
   created_at: '2024-01-01T00:00:00Z',
   updated_at: '2024-01-01T00:00:00Z',
@@ -164,7 +166,7 @@ describe('createOptimisticTask / isTempTaskId / countOpenTasks', () => {
   }
 
   it('creates a temp task after the last position', () => {
-    const task = createOptimisticTask(list, -3, 'New')
+    const task = createOptimisticTask(list, -3, { title: 'New' })
     expect(task).toMatchObject({ id: -3, todo_list_id: 7, title: 'New', position: 5 })
     expect(isTempTaskId(task.id)).toBe(true)
     expect(isTempTaskId(1)).toBe(false)

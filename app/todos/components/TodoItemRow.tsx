@@ -6,6 +6,9 @@ import { CSS } from '@dnd-kit/utilities'
 import { Check, Circle, GripVertical, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/helpers'
 import type { TodoTask } from '../types'
+import { getPriorityOption } from '../utils/schedule'
+import { TodoScheduleMeta } from './TodoScheduleMeta'
+import { TodoTaskDetails, type ScheduleChanges } from './TodoTaskDetails'
 
 interface TodoItemRowProps {
   task: TodoTask
@@ -25,6 +28,8 @@ interface TodoItemRowProps {
   sortable?: boolean
   /** 乐观添加、尚未保存到服务端 */
   isPending?: boolean
+  /** 提供时显示「日期与优先级」弹层；移动端删除入口也收进弹层 */
+  onScheduleChange?: (changes: ScheduleChanges) => void
 }
 
 const iconButtonClass =
@@ -44,6 +49,7 @@ export function TodoItemRow({
   isDeleting = false,
   sortable = true,
   isPending = false,
+  onScheduleChange,
 }: TodoItemRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
@@ -88,7 +94,13 @@ export function TodoItemRow({
             <Check className="size-3.5" strokeWidth={3} />
           </span>
         ) : (
-          <Circle className="size-5" strokeWidth={2} />
+          <Circle
+            className={cn(
+              'size-5',
+              task.priority > 0 && getPriorityOption(task.priority).className
+            )}
+            strokeWidth={task.priority > 0 ? 2.5 : 2}
+          />
         )}
       </button>
       <div className="min-w-0 flex-1">
@@ -128,7 +140,29 @@ export function TodoItemRow({
             {title}
           </button>
         )}
+        {!isEditing ? (
+          <TodoScheduleMeta
+            dueDate={task.due_date}
+            priority={task.priority}
+            muted={isCompleted}
+            className="-mt-1 pb-1.5"
+          />
+        ) : null}
       </div>
+      {onScheduleChange && !isEditing ? (
+        <TodoTaskDetails
+          task={task}
+          onChange={onScheduleChange}
+          onDelete={onDelete}
+          disabled={isPending}
+          triggerClassName={cn(
+            iconButtonClass,
+            'hover:text-foreground focus-visible:ring-primary data-[state=open]:text-foreground',
+            'md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:data-[state=open]:opacity-100',
+            (task.due_date || task.priority > 0) && 'md:opacity-60'
+          )}
+        />
+      ) : null}
       {onDelete && !isEditing ? (
         <button
           type="button"
@@ -137,7 +171,9 @@ export function TodoItemRow({
           className={cn(
             iconButtonClass,
             'hover:text-destructive hover:bg-destructive/10 focus-visible:ring-destructive/40 disabled:opacity-50',
-            'md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100'
+            'md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100',
+            // 移动端删除入口收进详情弹层，给标题留出空间
+            onScheduleChange && 'hidden md:inline-flex'
           )}
           aria-label={`删除任务 ${title}`}
           title="删除任务"
