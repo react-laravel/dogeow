@@ -54,6 +54,11 @@ describe('TimestampToDateTab', () => {
     expect(onDateFormatChange).toHaveBeenCalledWith('yyyy年M月d日 HH:mm')
   })
 
+  it('shows detected unit and relative time', () => {
+    render(<TimestampToDateTab {...baseProps} timestamp={String(Math.floor(Date.now() / 1000))} />)
+    expect(screen.getByTestId('timestamp-hint')).toHaveTextContent('识别为秒级')
+  })
+
   it('uses a numeric keyboard for timestamp input', () => {
     render(<TimestampToDateTab {...baseProps} />)
     expect(screen.getByLabelText('时间戳')).toHaveAttribute('inputmode', 'numeric')
@@ -73,5 +78,22 @@ describe('DateToTimestampTab', () => {
       />
     )
     expect(screen.getByRole('alert')).toHaveTextContent(ERROR_MESSAGES.INVALID_DATE_FORMAT)
+  })
+
+  it('also offers a milliseconds result to copy', () => {
+    const onCopy = vi.fn()
+    render(
+      <DateToTimestampTab
+        inputDateTime="2024-01-01"
+        outputTimestamp="1704038400"
+        copyStates={{ timestamp: false, dateTime: false, milliseconds: false }}
+        onInputDateTimeChange={vi.fn()}
+        onUseCurrent={vi.fn()}
+        onCopy={onCopy}
+      />
+    )
+    expect(screen.getByLabelText('毫秒')).toHaveValue('1704038400000')
+    fireEvent.click(screen.getByRole('button', { name: '复制毫秒' }))
+    expect(onCopy).toHaveBeenCalledWith('1704038400000', 'milliseconds')
   })
 })

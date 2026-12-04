@@ -1,4 +1,4 @@
-import { formatDistanceToNow } from 'date-fns'
+import { formatDistance } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 import {
   ERROR_MESSAGES,
@@ -63,6 +63,6 @@ export const describeTimestamp = (
   const relative =
     Math.abs(date.getTime() - now.getTime()) < 1000
       ? '刚刚'
-      : formatDistanceToNow(date, { addSuffix: true, locale: zhCN })
+      : formatDistance(date, now, { addSuffix: true, locale: zhCN })
   return { unit: isMs ? '毫秒' : '秒', relative }
 }

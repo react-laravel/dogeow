@@ -137,8 +137,9 @@ export default function Base64Image() {
   useEffect(() => {
     if (activeTab !== 'file-to-base64') return
     const handlePaste = (e: ClipboardEvent) => {
-      const target = e.target as HTMLElement | null
-      if (target?.closest('input, textarea, [contenteditable="true"]')) return
+      const target = e.target
+      if (target instanceof Element && target.closest('input, textarea, [contenteditable="true"]'))
+        return
       const file = e.clipboardData?.files?.[0]
       if (!file) return
       e.preventDefault()

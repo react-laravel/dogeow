@@ -62,6 +62,33 @@ describe('Base64Image', () => {
   })
 })
 
+describe('Base64Image clipboard paste', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('reads a file pasted from the clipboard on the file tab', async () => {
+    render(<Base64Image />)
+    const file = new File(['img'], 'shot.png', { type: 'image/png' })
+    const event = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(event, 'clipboardData', { value: { files: [file] } })
+    document.dispatchEvent(event)
+    await waitFor(() => expect(screen.getByText(/已加载: shot.png/)).toBeInTheDocument())
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('ignores pastes into text fields', () => {
+    render(<Base64Image />)
+    const box = document.createElement('textarea')
+    document.body.appendChild(box)
+    const event = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(event, 'clipboardData', {
+      value: { files: [new File(['x'], 'x.png')] },
+    })
+    box.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    box.remove()
+  })
+})
+
 describe('Base64Image paste tab', () => {
   const openPasteTab = () => {
     render(<Base64Image />)
@@ -76,6 +103,12 @@ describe('Base64Image paste tab', () => {
     fireEvent.change(box, { target: { value: PNG } })
     expect(screen.getByAltText('Base64 解码预览')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /下载图片/ })).toHaveAttribute('download', 'image.png')
+
+    const img = screen.getByAltText('Base64 解码预览')
+    Object.defineProperty(img, 'naturalWidth', { value: 1 })
+    Object.defineProperty(img, 'naturalHeight', { value: 1 })
+    fireEvent.load(img)
+    expect(screen.getByTestId('image-size')).toHaveTextContent('1 × 1 px')
   })
 
   it('shows an error for undecodable images', () => {

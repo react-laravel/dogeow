@@ -1,9 +1,11 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import TextDiff from '../TextDiff'
 
 describe('TextDiff', () => {
+  beforeEach(() => sessionStorage.clear())
+
   it('shows an empty-state hint before any input', () => {
     render(<TextDiff />)
     expect(screen.getByText(/差异会实时显示在这里/)).toBeInTheDocument()
@@ -36,5 +38,22 @@ describe('TextDiff', () => {
     fireEvent.click(screen.getByRole('button', { name: /清空/ }))
     expect(oldBox.value).toBe('')
     expect(newBox.value).toBe('')
+  })
+
+  it('keeps inputs after remount (switching tools)', () => {
+    const { unmount } = render(<TextDiff />)
+    fireEvent.change(screen.getByLabelText('原文 / 旧内容'), { target: { value: 'kept' } })
+    unmount()
+    render(<TextDiff />)
+    expect(screen.getByLabelText('原文 / 旧内容')).toHaveValue('kept')
+  })
+
+  it('treats whitespace-only changes as identical when ignoring whitespace', () => {
+    render(<TextDiff />)
+    fireEvent.change(screen.getByLabelText('原文 / 旧内容'), { target: { value: '  a\nb  ' } })
+    fireEvent.change(screen.getByLabelText('对比 / 新内容'), { target: { value: 'a\nb' } })
+    expect(screen.queryByText('两段文本完全相同')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('checkbox', { name: '忽略行首尾空白' }))
+    expect(screen.getByText('两段文本完全相同')).toBeInTheDocument()
   })
 })

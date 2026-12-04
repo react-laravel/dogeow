@@ -140,7 +140,7 @@ const TextDiffContent: React.FC = () => {
   const stats = useMemo(() => countDiffStats(splitLines), [splitLines])
 
   const isEmpty = !oldValue && !newValue
-  // 忽略空白时，仅空白不同也视为相同
+  // 忽略首尾空白时，仅缩进/行尾空格不同也视为相同
   const isIdentical =
     !isEmpty && (oldValue === newValue || (stats.added === 0 && stats.removed === 0))
 
@@ -163,10 +163,10 @@ const TextDiffContent: React.FC = () => {
             id="text-diff-ignore-ws"
             checked={ignoreWhitespace}
             onCheckedChange={setIgnoreWhitespace}
-            aria-label="忽略空白差异"
+            aria-label="忽略行首尾空白"
           />
           <Label htmlFor="text-diff-ignore-ws" className="cursor-pointer text-sm font-normal">
-            忽略空白
+            忽略首尾空白
           </Label>
         </div>
         <Tabs value={viewMode} onValueChange={v => setViewMode(v as ViewMode)}>

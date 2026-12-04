@@ -1,7 +1,12 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, beforeEach } from 'vitest'
-import WorldClock, { STORAGE_KEY, formatOffset, getOffsetMinutes } from '../WorldClock'
+import WorldClock, {
+  STORAGE_KEY,
+  formatOffset,
+  getOffsetMinutes,
+  searchTimezones,
+} from '../WorldClock'
 
 describe('WorldClock', () => {
   beforeEach(() => localStorage.clear())
@@ -47,5 +52,31 @@ describe('offset helpers', () => {
     const date = new Date('2026-01-15T00:00:00Z')
     expect(getOffsetMinutes(date, 'Asia/Tokyo', 'Asia/Shanghai')).toBe(60)
     expect(getOffsetMinutes(date, 'Asia/Kolkata', 'Asia/Shanghai')).toBe(-150)
+  })
+})
+
+describe('timezone search', () => {
+  it('finds any IANA timezone outside the popular list', () => {
+    const [match] = searchTimezones('reykjavik', [])
+    expect(match).toEqual({
+      name: 'Atlantic/Reykjavik',
+      timezone: 'Atlantic/Reykjavik',
+      label: 'Reykjavik',
+    })
+  })
+
+  it('needs 2+ characters and skips taken zones', () => {
+    expect(searchTimezones('a', [])).toEqual([])
+    expect(searchTimezones('Tokyo', []).length).toBe(0)
+  })
+
+  it('adds a searched timezone from the picker', () => {
+    localStorage.setItem(STORAGE_KEY, '[]')
+    render(<WorldClock />)
+    fireEvent.click(screen.getByRole('button', { name: /添加城市/ }))
+    const search = screen.getByLabelText('搜索城市')
+    fireEvent.change(search, { target: { value: 'Sao Paulo' } })
+    fireEvent.keyDown(search, { key: 'Enter' })
+    expect(screen.getByText('Sao Paulo')).toBeInTheDocument()
   })
 })
