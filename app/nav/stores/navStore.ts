@@ -17,6 +17,7 @@ import {
   removeItemFromCategories,
   addItemToCategory,
   incrementItemClicks,
+  applyItemOrder,
 } from './utils/itemHelpers'
 
 interface NavStore {
@@ -50,6 +51,7 @@ interface NavStore {
   updateItem: (id: number, item: Partial<NavItem>) => Promise<NavItem>
   deleteItem: (id: number) => Promise<void>
   recordClick: (itemId: number) => Promise<void>
+  reorderItems: (categoryId: number, orderedIds: number[]) => Promise<void>
 }
 
 export const useNavStore = create<NavStore>((set, get) => ({
@@ -283,6 +285,32 @@ export const useNavStore = create<NavStore>((set, get) => ({
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '删除导航项失败'
       set({ error: errorMessage })
+      throw error
+    }
+  },
+
+  // 拖拽排序分类内的导航项：乐观更新 sort_order，失败时回滚
+  reorderItems: async (categoryId: number, orderedIds: number[]) => {
+    const { items, categories } = get()
+    const reordered = applyItemOrder(items, orderedIds)
+    if (reordered === items) return
+
+    set({
+      items: reordered,
+      categories: categories.map(category =>
+        category.id === categoryId && category.items
+          ? { ...category, items: applyItemOrder(category.items, orderedIds) }
+          : category
+      ),
+    })
+
+    if (get().isSampleData) return
+
+    try {
+      await navApi.reorderItems(categoryId, orderedIds)
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '保存排序失败'
+      set({ items, categories, error: errorMessage })
       throw error
     }
   },

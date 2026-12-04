@@ -52,3 +52,13 @@ export function sortItemsByCategory(items: NavItem[], categories: NavCategory[])
       a.id - b.id
   )
 }
+
+/**
+ * 取点击次数最多的若干个导航项（点击数为 0 的不计入）
+ */
+export function getFrequentItems(items: NavItem[], limit = 6): NavItem[] {
+  return items
+    .filter(item => (item.clicks ?? 0) > 0)
+    .sort((a, b) => b.clicks - a.clicks || a.sort_order - b.sort_order || a.id - b.id)
+    .slice(0, limit)
+}

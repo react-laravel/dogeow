@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { MoreHorizontal, Pencil, Trash } from 'lucide-react'
+import { Copy, MoreHorizontal, Pencil, Trash } from 'lucide-react'
 import { DeleteConfirmationDialog } from '@/components/ui/DeleteConfirmationDialog'
 import { toast } from 'sonner'
 
@@ -27,6 +27,15 @@ export default function NavCardActions({ item, deleteItem }: NavCardActionsProps
 
   const handleEdit = () => {
     router.push(`/nav/edit/${item.id}`)
+  }
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(item.url)
+      toast.success('链接已复制')
+    } catch {
+      toast.error('复制失败，请长按链接手动复制')
+    }
   }
 
   const handleDelete = async () => {
@@ -57,6 +66,10 @@ export default function NavCardActions({ item, deleteItem }: NavCardActionsProps
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => void handleCopyLink()}>
+            <Copy className="mr-2 h-4 w-4" />
+            复制链接
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={handleEdit}>
             <Pencil className="mr-2 h-4 w-4" />
             编辑

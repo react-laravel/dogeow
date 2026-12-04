@@ -13,6 +13,7 @@ const mockCreateItem = vi.fn()
 const mockUpdateItem = vi.fn()
 const mockDeleteItem = vi.fn()
 const mockGetItem = vi.fn()
+const mockReorderItems = vi.fn()
 
 vi.mock('@/app/nav/services/api', () => ({
   getCategories: (...args: unknown[]) => mockGetCategories(...args),
@@ -26,6 +27,7 @@ vi.mock('@/app/nav/services/api', () => ({
   updateItem: (...args: unknown[]) => mockUpdateItem(...args),
   deleteItem: (...args: unknown[]) => mockDeleteItem(...args),
   getItem: (...args: unknown[]) => mockGetItem(...args),
+  reorderItems: (...args: unknown[]) => mockReorderItems(...args),
 }))
 
 const makeCategory = (overrides: Partial<NavCategory> = {}): NavCategory => ({
@@ -565,6 +567,55 @@ describe('navStore', () => {
       expect(state.categories[0].name).toBe('Renamed')
       expect(state.categories[0].items).toEqual([item])
       expect(state.allCategories[0].items_count).toBe(1)
+    })
+  })
+
+  describe('reorderItems', () => {
+    const seed = () => {
+      const items = [
+        makeItem({ id: 1, nav_category_id: 1, sort_order: 0 }),
+        makeItem({ id: 2, nav_category_id: 1, sort_order: 1 }),
+        makeItem({ id: 3, nav_category_id: 2, sort_order: 0 }),
+      ]
+      useNavStore.setState({
+        items,
+        categories: [makeCategory({ id: 1, items: items.slice(0, 2) })],
+      })
+      return items
+    }
+
+    it('updates sort_order optimistically and saves once', async () => {
+      seed()
+      mockReorderItems.mockResolvedValue({ message: 'ok' })
+      await useNavStore.getState().reorderItems(1, [2, 1])
+
+      const { items, categories } = useNavStore.getState()
+      expect(items.find(i => i.id === 2)?.sort_order).toBe(0)
+      expect(items.find(i => i.id === 1)?.sort_order).toBe(1)
+      expect(categories[0].items?.find(i => i.id === 2)?.sort_order).toBe(0)
+      expect(mockReorderItems).toHaveBeenCalledWith(1, [2, 1])
+    })
+
+    it('skips the request when the order is unchanged', async () => {
+      seed()
+      await useNavStore.getState().reorderItems(1, [1, 2])
+      expect(mockReorderItems).not.toHaveBeenCalled()
+    })
+
+    it('rolls back when saving fails', async () => {
+      const original = seed()
+      mockReorderItems.mockRejectedValue(new Error('nope'))
+      await expect(useNavStore.getState().reorderItems(1, [2, 1])).rejects.toThrow('nope')
+      expect(useNavStore.getState().items).toEqual(original)
+      expect(useNavStore.getState().error).toBe('nope')
+    })
+
+    it('does not call the api for sample data', async () => {
+      seed()
+      useNavStore.setState({ isSampleData: true })
+      await useNavStore.getState().reorderItems(1, [2, 1])
+      expect(mockReorderItems).not.toHaveBeenCalled()
+      expect(useNavStore.getState().items.find(i => i.id === 2)?.sort_order).toBe(0)
     })
   })
 })

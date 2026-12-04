@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, Suspense, useMemo, useRef, useCallback } from 'react'
-import { Plus, Settings, Lock, Search, X, Info } from 'lucide-react'
+import { Plus, Settings, Lock, Search, X, Info, ArrowUpDown, Check, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -12,12 +12,16 @@ import useAuthStore from '@/stores/authStore'
 import { useLoginTrigger } from '@/hooks/useLoginTrigger'
 import { useTranslation } from '@/hooks/useTranslation'
 import { NavCard } from './components/NavCard'
+import { SortableNavGrid } from './components/SortableNavGrid'
+import { FrequentNavItems } from './components/FrequentNavItems'
+import { toast } from 'sonner'
 import { NavCategory, NavItem } from '@/app/nav/types'
 import { PageContainer } from '@/components/layout'
 import { cn } from '@/lib/helpers'
 import {
   countItemsByCategory,
   filterNavItems,
+  getFrequentItems,
   parseCategoryParam,
   sortItemsByCategory,
   type CategoryFilter,
@@ -226,10 +230,13 @@ function NavContent() {
     applySampleData,
     searchTerm,
     handleSearch,
+    reorderItems,
   } = useNavStore()
 
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(initialCategory)
+  const [sortMode, setSortMode] = useState(false)
 
   const { currentTheme, customThemes } = useThemeStore()
   const themeColor = getCurrentThemeColor(currentTheme, customThemes)
@@ -244,33 +251,48 @@ function NavContent() {
     [sortedItems, selectedCategory, searchTerm]
   )
   const counts = useMemo(() => countItemsByCategory(items), [items])
+  // 站点较多时在“全部”顶部展示最常访问的站点
+  const frequentItems = useMemo(
+    () => (items.length >= 6 ? getFrequentItems(items.filter(item => item.is_visible)) : []),
+    [items]
+  )
+  // 只有选中具体分类、未搜索且有 2 个以上站点时才能排序
+  const canSort = canManage && selectedCategory !== 'all' && !searchTerm && filteredItems.length > 1
+  const isSorting = sortMode && canSort
 
   const initialLoadRef = useRef(false)
   const initialSearchRef = useRef(initialSearch)
+
+  const loadData = useCallback(async () => {
+    try {
+      // 分类与导航项并行加载；分类切换与搜索均在前端完成，无需再次请求
+      await Promise.all([fetchCategories(), fetchItems(undefined, isAdmin)])
+      const { categories: loadedCategories, items: loadedItems } = useNavStore.getState()
+      if (loadedCategories.length === 0 && loadedItems.length === 0) {
+        applySampleData()
+      }
+      setLoadError(false)
+    } catch (error) {
+      console.error('获取导航数据失败:', error)
+      // 加载失败不再误显示“暂无导航站点”，而是提示错误并允许重试
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+    }
+  }, [fetchCategories, fetchItems, applySampleData, isAdmin])
 
   useEffect(() => {
     if (initialLoadRef.current) return
     initialLoadRef.current = true
 
     handleSearch(initialSearchRef.current)
+    void loadData()
+  }, [loadData, handleSearch])
 
-    const fetchData = async () => {
-      try {
-        // 分类与导航项并行加载；分类切换与搜索均在前端完成，无需再次请求
-        await Promise.all([fetchCategories(), fetchItems(undefined, isAdmin)])
-        const { categories: loadedCategories, items: loadedItems } = useNavStore.getState()
-        if (loadedCategories.length === 0 && loadedItems.length === 0) {
-          applySampleData()
-        }
-      } catch (error) {
-        console.error('获取导航数据失败:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    void fetchData()
-  }, [fetchCategories, fetchItems, applySampleData, handleSearch, isAdmin])
+  const handleRetry = useCallback(() => {
+    setLoading(true)
+    void loadData()
+  }, [loadData])
 
   // 将分类与搜索词同步到 URL（replace，避免污染历史记录），返回时可恢复
   const syncUrl = useCallback(
@@ -287,6 +309,7 @@ function NavContent() {
   const handleCategoryClick = useCallback(
     (catId: CategoryFilter) => {
       setSelectedCategory(catId)
+      setSortMode(false)
       if (searchTerm) handleSearch('')
       syncUrl(catId, '')
     },
@@ -321,6 +344,18 @@ function NavContent() {
       window.location.href = first.url
     }
   }, [selectedCategory])
+
+  const handleReorder = useCallback(
+    async (orderedIds: number[]) => {
+      if (selectedCategory === 'all') return
+      try {
+        await reorderItems(selectedCategory, orderedIds)
+      } catch {
+        toast.error('保存排序失败，已恢复原顺序')
+      }
+    },
+    [reorderItems, selectedCategory]
+  )
 
   const addHref = selectedCategory === 'all' ? '/nav/add' : `/nav/add?category=${selectedCategory}`
 
@@ -406,19 +441,71 @@ function NavContent() {
         <div className="min-w-0 flex-1" aria-live="polite">
           {loading ? (
             <NavListSkeleton />
+          ) : loadError && items.length === 0 ? (
+            <div
+              className="flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-16 text-center"
+              role="alert"
+            >
+              <p className="text-sm font-medium">导航加载失败</p>
+              <p className="text-muted-foreground mt-1 text-xs">请检查网络连接后重试</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 h-9 gap-1.5"
+                onClick={handleRetry}
+              >
+                <RotateCw className="h-4 w-4" />
+                重试
+              </Button>
+            </div>
           ) : filteredItems.length > 0 ? (
             <>
+              {selectedCategory === 'all' && !searchTerm ? (
+                <FrequentNavItems items={frequentItems} />
+              ) : null}
+              {canSort ? (
+                <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
+                  <p className="text-muted-foreground text-xs">
+                    {isSorting
+                      ? '拖动卡片调整顺序，触屏请长按后拖动'
+                      : `${selectedCategoryName ?? ''} · ${filteredItems.length} 个站点`}
+                  </p>
+                  <Button
+                    variant={isSorting ? 'default' : 'ghost'}
+                    size="sm"
+                    className="h-9 shrink-0 gap-1.5"
+                    onClick={() => setSortMode(mode => !mode)}
+                    aria-pressed={isSorting}
+                  >
+                    {isSorting ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <ArrowUpDown className="h-4 w-4" />
+                    )}
+                    {isSorting ? '完成' : '排序'}
+                  </Button>
+                </div>
+              ) : null}
               {searchTerm ? (
                 <p className="text-muted-foreground mb-2 text-xs">
                   找到 {filteredItems.length} 个结果
                   <span className="hidden sm:inline">，按回车打开第一个</span>
                 </p>
               ) : null}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredItems.map(item => (
-                  <NavCard key={item.id} item={item} highlight={searchTerm} canManage={canManage} />
-                ))}
-              </div>
+              {isSorting ? (
+                <SortableNavGrid items={filteredItems} onReorder={ids => void handleReorder(ids)} />
+              ) : (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {filteredItems.map(item => (
+                    <NavCard
+                      key={item.id}
+                      item={item}
+                      highlight={searchTerm}
+                      canManage={canManage}
+                    />
+                  ))}
+                </div>
+              )}
             </>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-4 py-16 text-center">

@@ -13,7 +13,7 @@ vi.mock('@/lib/api', () => ({
   apiRequest: (...args: unknown[]) => mockApiRequest(...args),
 }))
 
-import { createItem, getAllCategories, getItem, getItems, updateItem } from '../api'
+import { createItem, getAllCategories, getItem, getItems, reorderItems, updateItem } from '../api'
 
 describe('nav api', () => {
   beforeEach(() => {
@@ -50,6 +50,15 @@ describe('nav api', () => {
     await expect(getAllCategories()).resolves.toEqual([{ id: 1 }])
     expect(mockApiRequest).toHaveBeenCalledWith('/nav/categories/all', 'GET', undefined, {
       handleError: false,
+    })
+  })
+
+  it('posts the new item order for a category', async () => {
+    mockPost.mockResolvedValue({ message: 'ok' })
+    await reorderItems(3, [5, 4])
+    expect(mockPost).toHaveBeenCalledWith('/nav/items/reorder', {
+      nav_category_id: 3,
+      item_ids: [5, 4],
     })
   })
 })

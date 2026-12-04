@@ -70,3 +70,11 @@ export async function updateItem(id: number, item: Partial<NavItem>) {
 export async function deleteItem(id: number) {
   return await del<{ success: boolean }>(`/nav/items/${id}`)
 }
+
+// 按给定顺序重排同一分类下的导航项
+export async function reorderItems(categoryId: number, itemIds: number[]) {
+  return await post<{ message: string }>(`/nav/items/reorder`, {
+    nav_category_id: categoryId,
+    item_ids: itemIds,
+  })
+}

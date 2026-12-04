@@ -28,6 +28,7 @@ import { NavCategory } from '@/app/nav/types'
 import { useRouter } from 'next/navigation'
 import { DeleteConfirmationDialog } from '@/components/ui/DeleteConfirmationDialog'
 import { SortableCategoryRow } from './components/SortableCategoryRow'
+import { createSortAnnouncements, sortScreenReaderInstructions } from '../utils/dndAccessibility'
 
 export default function CategoryManager() {
   const router = useRouter()
@@ -177,6 +178,12 @@ export default function CategoryManager() {
               sensors={sensors}
               collisionDetection={closestCenter}
               onDragEnd={event => void handleDragEnd(event)}
+              accessibility={{
+                announcements: createSortAnnouncements(
+                  id => allCategories.find(c => c.id === Number(id))?.name
+                ),
+                screenReaderInstructions: sortScreenReaderInstructions,
+              }}
             >
               <SortableContext
                 items={allCategories.map(c => c.id)}

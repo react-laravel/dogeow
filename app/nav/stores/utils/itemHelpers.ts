@@ -95,3 +95,19 @@ export function incrementItemClicks(categories: NavCategory[], itemId: number): 
     return category
   })
 }
+
+/**
+ * 按给定 ID 顺序将 sort_order 重写为 0..n-1；不在列表中的导航项保持不变。
+ * 没有任何变化时返回原数组，便于调用方跳过保存。
+ */
+export function applyItemOrder(items: NavItem[], orderedIds: number[]): NavItem[] {
+  const position = new Map(orderedIds.map((id, index) => [id, index]))
+  let changed = false
+  const next = items.map(item => {
+    const index = position.get(item.id)
+    if (index === undefined || item.sort_order === index) return item
+    changed = true
+    return { ...item, sort_order: index }
+  })
+  return changed ? next : items
+}

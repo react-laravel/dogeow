@@ -5,10 +5,12 @@ import { escapeRegExp, highlightText } from '../highlight'
 import {
   countItemsByCategory,
   filterNavItems,
+  getFrequentItems,
   parseCategoryParam,
   sortItemsByCategory,
 } from '../filterItems'
 import { cleanFetchedTitle, isHttpUrl, normalizeUrl } from '../url'
+import { createSortAnnouncements } from '../dndAccessibility'
 
 const makeItem = (overrides: Partial<NavItem> = {}): NavItem => ({
   id: 1,
@@ -102,5 +104,30 @@ describe('url helpers', () => {
   it('cleans and truncates fetched titles', () => {
     expect(cleanFetchedTitle('  Hello \n  World ')).toBe('Hello World')
     expect(cleanFetchedTitle('x'.repeat(80))).toHaveLength(50)
+  })
+})
+
+describe('getFrequentItems', () => {
+  it('returns the most clicked items, skipping unclicked ones', () => {
+    const items = [
+      makeItem({ id: 1, clicks: 2 }),
+      makeItem({ id: 2, clicks: 0 }),
+      makeItem({ id: 3, clicks: 9 }),
+      makeItem({ id: 4, clicks: 5 }),
+    ]
+    expect(getFrequentItems(items, 2).map(i => i.id)).toEqual([3, 4])
+    expect(getFrequentItems(items).map(i => i.id)).toEqual([3, 4, 1])
+  })
+})
+
+describe('createSortAnnouncements', () => {
+  it('announces drag events in Chinese using item names', () => {
+    const names: Record<number, string> = { 1: 'GitHub', 2: 'MDN' }
+    const a = createSortAnnouncements(id => names[Number(id)])
+    const active = { id: 1 } as never
+    const over = { id: 2 } as never
+    expect(a.onDragStart({ active })).toBe('已拿起“GitHub”')
+    expect(a.onDragEnd({ active, over } as never)).toBe('“GitHub”已放到“MDN”的位置')
+    expect(a.onDragCancel({ active, over: null } as never)).toBe('已取消拖动“GitHub”')
   })
 })

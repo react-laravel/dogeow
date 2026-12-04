@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { NavFavicon, getFaviconCandidates } from '../NavFavicon'
 
 describe('NavFavicon', () => {
@@ -45,5 +45,13 @@ describe('NavFavicon', () => {
     ])
     expect(getFaviconCandidates(null, 'not a url')).toEqual([])
     expect(getFaviconCandidates(null, 'javascript:alert(1)')).toEqual([])
+  })
+
+  it('adds a light backdrop only after the icon has loaded', async () => {
+    const { container } = render(<NavFavicon src="https://a.com/icon.png" name="A" />)
+    const img = container.querySelector('img')!
+    expect(img.className).not.toContain('bg-white')
+    fireEvent.load(img)
+    await waitFor(() => expect(container.querySelector('img')!.className).toContain('bg-white'))
   })
 })

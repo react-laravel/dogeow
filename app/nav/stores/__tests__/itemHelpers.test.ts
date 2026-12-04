@@ -7,6 +7,7 @@ import {
   removeItemFromCategories,
   addItemToCategory,
   incrementItemClicks,
+  applyItemOrder,
 } from '../utils/itemHelpers'
 import type { NavCategory, NavItem } from '@/app/nav/types'
 
@@ -195,6 +196,27 @@ describe('itemHelpers', () => {
       const categories = [makeCategory({ id: 1 })]
       const result = incrementItemClicks(categories, 1)
       expect(result[0].items).toBeUndefined()
+    })
+  })
+
+  describe('applyItemOrder', () => {
+    it('rewrites sort_order to the given positions', () => {
+      const items = [
+        makeItem({ id: 1, sort_order: 0 }),
+        makeItem({ id: 2, sort_order: 1 }),
+        makeItem({ id: 3, nav_category_id: 2, sort_order: 7 }),
+      ]
+      const result = applyItemOrder(items, [2, 1])
+      expect(result.map(i => [i.id, i.sort_order])).toEqual([
+        [1, 1],
+        [2, 0],
+        [3, 7],
+      ])
+    })
+
+    it('returns the same array when nothing changes', () => {
+      const items = [makeItem({ id: 1, sort_order: 0 }), makeItem({ id: 2, sort_order: 1 })]
+      expect(applyItemOrder(items, [1, 2])).toBe(items)
     })
   })
 })

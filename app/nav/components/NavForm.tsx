@@ -105,6 +105,13 @@ export function NavForm({ item, defaultCategoryId }: NavFormProps) {
     void fetchAllCategories()
   }, [fetchAllCategories])
 
+  // 桌面端（精确指针）新建时直接聚焦网址输入框，粘贴即可；移动端不自动弹出键盘
+  useEffect(() => {
+    if (!isEditMode && window.matchMedia?.('(pointer: fine)').matches) {
+      form.setFocus('url')
+    }
+  }, [form, isEditMode])
+
   // 只有一个分类时自动选中，省去一步
   useEffect(() => {
     if (!isEditMode && !form.getValues('nav_category_id') && allCategories.length === 1) {

@@ -151,4 +151,25 @@ describe('NavForm', () => {
     expect(await screen.findByText('请选择分类')).toBeInTheDocument()
     expect(mockCreateItem).not.toHaveBeenCalled()
   })
+
+  it('focuses the url field on desktop (fine pointer) when adding', async () => {
+    const original = window.matchMedia
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(pointer: fine)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia
+    try {
+      render(<NavForm />)
+      await waitFor(() => expect(screen.getByPlaceholderText('example.com')).toHaveFocus())
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
+  it('does not steal focus on touch devices', () => {
+    render(<NavForm />)
+    expect(screen.getByPlaceholderText('example.com')).not.toHaveFocus()
+  })
 })

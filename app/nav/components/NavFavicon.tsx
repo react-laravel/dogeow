@@ -39,6 +39,7 @@ export function getFaviconCandidates(src?: string | null, url?: string): string[
  */
 export function NavFavicon({ src, url, name, size = 28, className }: NavFaviconProps) {
   const [failed, setFailed] = useState<string[]>([])
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
   const current = getFaviconCandidates(src, url).find(candidate => !failed.includes(candidate))
 
   if (!current) {
@@ -66,7 +67,13 @@ export function NavFavicon({ src, url, name, size = 28, className }: NavFaviconP
       height={size}
       unoptimized
       loading="lazy"
-      className={cn('rounded-[4px] object-contain', className)}
+      // 加载成功后加白色衬底：深色/透明 favicon 在暗色主题下也清晰可见（加载中不闪白块）
+      className={cn(
+        'rounded-[4px] object-contain',
+        loadedSrc === current && 'bg-white p-px',
+        className
+      )}
+      onLoad={() => setLoadedSrc(current)}
       onError={() => setFailed(prev => [...prev, current])}
     />
   )
