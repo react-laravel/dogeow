@@ -43,4 +43,22 @@ describe('DashboardNavItem', () => {
     const svg = container.querySelector('svg')
     expect(svg).toBeTruthy()
   })
+
+  it('exposes the active item via aria-current', () => {
+    const { rerender } = render(
+      <DashboardNavItem icon={Home} label="Nav" active onSelect={() => {}} />
+    )
+    expect(screen.getByRole('button', { name: 'Nav' })).toHaveAttribute('aria-current', 'page')
+
+    rerender(<DashboardNavItem icon={Home} label="Nav" onSelect={() => {}} />)
+    expect(screen.getByRole('button', { name: 'Nav' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('renders a pill for the mobile chip variant', () => {
+    render(<DashboardNavItem icon={Home} label="Chip" variant="chip" onSelect={() => {}} />)
+
+    const button = screen.getByRole('button', { name: 'Chip' })
+    expect(button.className).toContain('rounded-full')
+    expect(button).toHaveAttribute('type', 'button')
+  })
 })

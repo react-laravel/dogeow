@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/*
+ * 仪表盘首页链接的渐变类名来自后端 HomeLinkController，前端源码里不出现，
+ * Tailwind 扫描不到就不会生成，卡片会变成灰色。这里显式加入生成列表。
+ */
+@source inline('bg-gradient-to-br');
+@source inline('from-{cyan,sky,emerald,fuchsia,violet,blue,slate,lime,amber,rose,teal,green,purple}-{400,500}');
+@source inline('via-{sky,amber,teal,pink,fuchsia,indigo,zinc,emerald,blue,orange,cyan,lime}-{500,600}');
+@source inline('to-{indigo,rose,cyan,violet,neutral,green,red,purple,blue,yellow}-{500,600,700,800}');
+
 @font-face {
   font-family: 'Long Cang';
   src: url('/fonts/LongCang-Regular.ttf') format('truetype');

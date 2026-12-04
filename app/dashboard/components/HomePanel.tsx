@@ -1,7 +1,8 @@
 'use client'
 
 import useSWR from 'swr'
-import { Activity, Cloud, ExternalLink, Network, PenTool, Scissors } from 'lucide-react'
+import { Activity, Cloud, ExternalLink, Link2, Network, PenTool, Scissors } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/helpers'
 import { apiRequest } from '@/lib/api'
 import type { DashboardHomeLink, DashboardHomeLinkIcon } from '../homeLinks'
@@ -14,23 +15,54 @@ const iconMap: Record<DashboardHomeLinkIcon, typeof Activity> = {
   scissors: Scissors,
 }
 
+const GRID_CLASS = 'grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:grid-cols-5'
+
 export function HomePanel() {
-  const { data: links = [], isLoading } = useSWR<DashboardHomeLink[]>(
-    '/dashboard/home-links',
-    apiRequest,
-    { revalidateOnFocus: false }
-  )
+  const {
+    data: links = [],
+    isLoading,
+    error,
+    mutate,
+  } = useSWR<DashboardHomeLink[]>('/dashboard/home-links', apiRequest, {
+    revalidateOnFocus: false,
+  })
 
   if (isLoading) {
-    return <div className="text-muted-foreground text-sm">正在加载仪表盘链接...</div>
+    // 骨架屏与真实卡片尺寸一致，避免加载完成后布局跳动
+    return (
+      <div className={GRID_CLASS} role="status" aria-label="正在加载仪表盘链接">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="flex flex-col items-center gap-2">
+            <div className="bg-muted aspect-square w-full max-w-[104px] animate-pulse rounded-[24px] motion-reduce:animate-none" />
+            <div className="bg-muted h-3 w-14 animate-pulse rounded motion-reduce:animate-none" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (error && links.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-4 text-sm">
+        <p className="text-destructive">仪表盘链接加载失败，请稍后重试</p>
+        <Button size="sm" variant="outline" onClick={() => void mutate()}>
+          重试
+        </Button>
+      </div>
+    )
   }
 
   if (links.length === 0) {
-    return null
+    return (
+      <div className="text-muted-foreground flex flex-col items-center gap-2 rounded-xl border border-dashed p-8 text-center text-sm">
+        <Link2 className="size-6" aria-hidden />
+        暂无快捷链接
+      </div>
+    )
   }
 
   return (
-    <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:grid-cols-5">
+    <div className={GRID_CLASS}>
       {links.map(link => {
         const Icon = iconMap[link.icon] ?? ExternalLink
 
@@ -60,11 +92,15 @@ export function HomePanel() {
               </span>
             </div>
 
-            <div className="min-w-0">
+            <div className="w-full min-w-0">
               <div className="line-clamp-2 text-xs font-medium leading-5 text-foreground sm:text-sm">
                 {link.label}
               </div>
-              <div className="text-muted-foreground line-clamp-1 text-[11px] sm:text-xs">
+              {/* 用 truncate 按字符截断，避免域名在连字符处换行后只剩 "upyun-…" */}
+              <div
+                className="text-muted-foreground truncate text-[11px] sm:text-xs"
+                title={link.caption}
+              >
                 {link.caption}
               </div>
             </div>

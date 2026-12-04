@@ -1,13 +1,10 @@
 'use client'
 
-import { useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { LucideIcon } from 'lucide-react'
-import { FileText, MapPin, Menu, House, Bot, Database } from 'lucide-react'
+import { FileText, MapPin, House, Bot, Database } from 'lucide-react'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import { PageContainer, PageTitle } from '@/components/layout'
-import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import {
   DashboardNavItem,
   CachePanel,
@@ -16,7 +13,6 @@ import {
   LogPanel,
   OllamaPanel,
 } from './components'
-import { isAdminSync } from '@/lib/auth'
 import useAuthStore from '@/stores/authStore'
 import { isDashboardSection, type DashboardSection } from './types'
 
@@ -33,20 +29,15 @@ const NAV_ITEMS: Array<{
 ]
 
 export default function Dashboard() {
-  const { isAuthenticated } = useAuthStore()
-  const isAdmin = useMemo(() => isAdminSync(), [])
+  // 订阅 store，用户信息晚于首屏加载时也能显示管理员菜单
+  const isAdmin = useAuthStore(state => Boolean(state.user?.is_admin))
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const setActiveSection = (section: DashboardSection) => {
     const params = new URLSearchParams(searchParams.toString())
     params.set('section', section)
-    router.push(`?${params.toString()}`, { scroll: false })
-  }
-
-  if (!isAuthenticated) {
-    return <div className="text-muted-foreground p-6">正在加载用户信息...</div>
+    router.replace(`?${params.toString()}`, { scroll: false })
   }
 
   const visibleNavItems = NAV_ITEMS.filter(
@@ -76,46 +67,41 @@ export default function Dashboard() {
     }
   })()
 
+  const renderNavItems = (variant: 'list' | 'chip') =>
+    visibleNavItems.map(item => (
+      <DashboardNavItem
+        key={item.key}
+        icon={item.icon}
+        label={item.label}
+        variant={variant}
+        active={activeSection === item.key}
+        onSelect={() => setActiveSection(item.key)}
+      />
+    ))
+
+  // 未登录时由 ProtectedRoute 负责显示加载态或跳转首页，避免停留在加载提示
   return (
     <ProtectedRoute>
       <PageContainer maxWidth="6xl">
-        {/* 顶部栏 */}
-        <header className="mb-6 flex items-center gap-3">
-          <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-56 p-0"
-              style={{ top: 'var(--app-header-height, 50px)' }}
-            >
-              <SheetHeader className="border-b p-4">
-                <SheetTitle className="text-base">仪表盘</SheetTitle>
-              </SheetHeader>
-              <nav className="flex flex-col gap-1 p-3">
-                {visibleNavItems.map(item => (
-                  <DashboardNavItem
-                    key={item.key}
-                    icon={item.icon}
-                    label={item.label}
-                    active={activeSection === item.key}
-                    onSelect={() => {
-                      setActiveSection(item.key)
-                      setSidebarOpen(false)
-                    }}
-                  />
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
-          <PageTitle className="flex-1">{activeNavLabel}</PageTitle>
-        </header>
+        <div className="flex flex-col gap-4 md:flex-row md:gap-8">
+          {/* 桌面：常驻侧栏；手机：横向滚动标签，无需打开侧边弹窗 */}
+          <nav aria-label="仪表盘导航" className="md:w-48 md:shrink-0">
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden">
+              {renderNavItems('chip')}
+            </div>
+            <div className="sticky top-4 hidden flex-col gap-1 md:flex">
+              <p className="text-muted-foreground px-3 pb-2 text-xs font-semibold tracking-wide">
+                仪表盘
+              </p>
+              {renderNavItems('list')}
+            </div>
+          </nav>
 
-        {/* 内容区 */}
-        <div className="mx-auto max-w-5xl">{activeContent}</div>
+          <section aria-label={activeNavLabel} className="min-w-0 flex-1">
+            <PageTitle className="mb-4 md:mb-6">{activeNavLabel}</PageTitle>
+            {activeContent}
+          </section>
+        </div>
       </PageContainer>
     </ProtectedRoute>
   )

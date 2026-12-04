@@ -36,11 +36,12 @@ interface TileLayoutProps {
   projectCoverMode: ProjectCoverMode
   getTileStatus: TileStatusGetter
   handleTileClick: (tile: Tile) => void
+  pendingTileName?: string | null
+  onTileIntent?: (tile: Tile) => void
 }
 
-const getInitialTileStatus: TileStatusGetter = tile => ({
-  needsLogin: Boolean(tile.needLogin),
-})
+// 首屏还不知道登录态：先不显示锁标，避免已登录用户每次打开都看到锁标闪一下
+const getInitialTileStatus: TileStatusGetter = () => ({ needsLogin: false })
 
 function useHydrated() {
   return useSyncExternalStore(
@@ -50,9 +51,14 @@ function useHydrated() {
   )
 }
 
-function GridLayout({ tiles, projectCoverMode, getTileStatus, handleTileClick }: TileLayoutProps) {
-  const { t } = useTranslation()
-
+function GridLayout({
+  tiles,
+  projectCoverMode,
+  getTileStatus,
+  handleTileClick,
+  pendingTileName,
+  onTileIntent,
+}: TileLayoutProps) {
   return (
     <div
       className={`grid ${HOME_TILES_GAP}`}
@@ -62,7 +68,14 @@ function GridLayout({ tiles, projectCoverMode, getTileStatus, handleTileClick }:
       }}
     >
       {tiles.map((tile, index) => (
-        <div key={tile.name} style={{ gridArea: tile.name }}>
+        <div
+          key={tile.name}
+          style={{ gridArea: tile.name }}
+          aria-busy={pendingTileName === tile.name || undefined}
+          onPointerEnter={() => onTileIntent?.(tile)}
+          onTouchStart={() => onTileIntent?.(tile)}
+          onFocus={() => onTileIntent?.(tile)}
+        >
           <ThemedTileCard
             tile={tile}
             index={index}
@@ -83,7 +96,8 @@ function HomeTiles({ layout, ...layoutProps }: TileLayoutProps & { layout: SiteL
 }
 
 export function HomePage() {
-  const { tiles, projectCoverMode, handleTileClick, getTileStatus } = useTileManagement()
+  const { tiles, projectCoverMode, handleTileClick, getTileStatus, prefetchTile, pendingTileName } =
+    useTileManagement()
   const siteLayout = useLayoutStore(state => state.siteLayout)
   const { t } = useTranslation()
   const isHydrated = useHydrated()
@@ -130,6 +144,8 @@ export function HomePage() {
             projectCoverMode={coverMode}
             getTileStatus={statusGetter}
             handleTileClick={handleTileClick}
+            pendingTileName={pendingTileName}
+            onTileIntent={isHydrated ? prefetchTile : undefined}
           />
         </section>
       </PageContainer>

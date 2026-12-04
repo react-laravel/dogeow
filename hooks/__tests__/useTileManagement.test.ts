@@ -118,4 +118,44 @@ describe('useTileManagement', () => {
 
     expect(mockRequireLogin).toHaveBeenCalledTimes(1)
   })
+
+  it('prefetches an internal route once on intent', () => {
+    const mockPrefetch = vi.fn()
+    mockUseRouter.mockImplementation(() => ({ push: mockPush, prefetch: mockPrefetch }))
+    const { result } = renderHook(() => useTileManagement())
+    const navTile = result.current.tiles[1]
+
+    act(() => {
+      result.current.prefetchTile(navTile)
+      result.current.prefetchTile(navTile)
+    })
+
+    expect(mockPrefetch).toHaveBeenCalledTimes(1)
+    expect(mockPrefetch).toHaveBeenCalledWith('/nav')
+  })
+
+  it('does not prefetch login-protected routes for guests', () => {
+    const mockPrefetch = vi.fn()
+    mockUseRouter.mockImplementation(() => ({ push: mockPush, prefetch: mockPrefetch }))
+    const { result } = renderHook(() => useTileManagement())
+
+    act(() => {
+      result.current.prefetchTile(result.current.tiles[0])
+    })
+
+    expect(mockPrefetch).not.toHaveBeenCalled()
+  })
+
+  it('has no pending tile once navigation has been dispatched', () => {
+    const { result } = renderHook(() => useTileManagement())
+
+    expect(result.current.pendingTileName).toBeNull()
+
+    act(() => {
+      result.current.handleTileClick(result.current.tiles[1])
+    })
+
+    expect(mockPush).toHaveBeenCalledWith('/nav')
+    expect(result.current.pendingTileName).toBeNull()
+  })
 })

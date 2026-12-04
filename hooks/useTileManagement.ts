@@ -1,9 +1,11 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { configs } from '@/app/configs'
 import type { Tile } from '@/app/types'
 import { useProjectCoverStore } from '@/stores/projectCoverStore'
 import { useLoginTrigger } from '@/hooks/useLoginTrigger'
+
+const isExternalHref = (href: string): boolean => /^https?:\/\//.test(href)
 
 // 类型定义
 interface TileStatus {
@@ -25,16 +27,36 @@ export function useTileManagement() {
     return Boolean(tile.needLogin)
   }, [])
 
+  // 记录正在跳转的磁贴，用于在慢网络/手机上给出点击反馈
+  const [isNavigating, startTransition] = useTransition()
+  const [navigatingTileName, setNavigatingTileName] = useState<string | null>(null)
+  const prefetchedHrefs = useRef(new Set<string>())
+
+  // 悬停/聚焦/触摸时预取站内路由，点击后更快打开
+  const prefetchTile = useCallback(
+    (tile: Tile) => {
+      if (isExternalHref(tile.href) || prefetchedHrefs.current.has(tile.href)) return
+      if (isProtectedTile(tile) && !isAuthenticated) return
+
+      prefetchedHrefs.current.add(tile.href)
+      router.prefetch(tile.href)
+    },
+    [isAuthenticated, isProtectedTile, router]
+  )
+
   // 优化导航处理
   const handleTileClick = useCallback(
     (tile: Tile) => {
       const navigate = () => {
-        if (/^https?:\/\//.test(tile.href)) {
+        if (isExternalHref(tile.href)) {
           window.location.href = tile.href
           return
         }
 
-        router.push(tile.href)
+        setNavigatingTileName(tile.name)
+        startTransition(() => {
+          router.push(tile.href)
+        })
       }
 
       if (isProtectedTile(tile)) {
@@ -65,6 +87,8 @@ export function useTileManagement() {
     tiles,
     projectCoverMode,
     handleTileClick,
+    prefetchTile,
+    pendingTileName: isNavigating ? navigatingTileName : null,
     getTileStatus,
     isAuthenticated,
   } as const

@@ -23,7 +23,7 @@ export function LocationPanel() {
   const OSIcon = osInfo.Icon
 
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
         <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
           <Monitor className="h-3.5 w-3.5" />
@@ -58,7 +58,7 @@ export function LocationPanel() {
         </div>
       </div>
 
-      <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
+      <div className="space-y-2 rounded-xl border bg-muted/30 p-3 md:col-span-2">
         <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
           <Smartphone className="h-3.5 w-3.5" />
           浏览器信息
