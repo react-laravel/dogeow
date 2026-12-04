@@ -121,7 +121,11 @@ describe('TodosPage', () => {
 
     await act(async () => resolveFirst(task({ id: 10, title: '第一条', position: 2 })))
     await waitFor(() => expect(api.createTodoTask).toHaveBeenCalledTimes(2))
-    expect(api.createTodoTask).toHaveBeenLastCalledWith('1', '第二条')
+    expect(api.createTodoTask).toHaveBeenLastCalledWith('1', {
+      title: '第二条',
+      due_date: null,
+      priority: 0,
+    })
     expect(screen.getByText('第一条')).toBeInTheDocument()
   })
 
@@ -223,5 +227,46 @@ describe('TodosPage', () => {
     api.fetchTodoLists.mockResolvedValue([makeList({ tasks: [] })])
     renderPage()
     expect(await screen.findByText('还没有任务，在上方输入后回车即可添加')).toBeInTheDocument()
+  })
+
+  it('sends parsed quick-add tokens to the API', async () => {
+    api.createTodoTask.mockResolvedValue(
+      task({ id: 20, title: '交房租', priority: 3, due_date: '2030-01-01', position: 5 })
+    )
+    renderPage()
+    const input = await screen.findByRole('textbox', { name: '新任务' })
+    fireEvent.change(input, { target: { value: '交房租 !高' } })
+    fireEvent.submit(input.closest('form')!)
+
+    await waitFor(() =>
+      expect(api.createTodoTask).toHaveBeenCalledWith('1', {
+        title: '交房租',
+        due_date: null,
+        priority: 3,
+      })
+    )
+    expect(await screen.findByText('高优先级')).toBeInTheDocument()
+  })
+
+  it('updates priority from the details popover and rolls back on failure', async () => {
+    api.updateTodoTask.mockRejectedValueOnce(new Error('fail'))
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: '日期与优先级 写周报' }))
+    fireEvent.click(screen.getByRole('button', { name: '优先级高' }))
+
+    expect(api.updateTodoTask).toHaveBeenCalledWith('1', 1, { priority: 3 })
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '优先级无' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+    )
+  })
+
+  it('does not offer the details popover for completed tasks', async () => {
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: /已完成 1/ }))
+    expect(screen.queryByRole('button', { name: '日期与优先级 已交付' })).toBeNull()
+    expect(screen.getByRole('button', { name: '删除任务 已交付' })).toBeInTheDocument()
   })
 })

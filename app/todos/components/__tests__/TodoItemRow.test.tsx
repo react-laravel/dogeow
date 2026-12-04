@@ -164,6 +164,21 @@ describe('TodoItemRow', () => {
     expect(screen.getByRole('button', { name: '删除任务 Test Todo' })).toBeDisabled()
   })
 
+  it('shows due date and priority meta under the title', () => {
+    render(
+      <TodoItemRow {...defaultProps} task={createTask({ due_date: '2020-01-01', priority: 3 })} />
+    )
+    expect(screen.getByText(/2020年1月1日/)).toBeInTheDocument()
+    expect(screen.getByText('高优先级')).toBeInTheDocument()
+  })
+
+  it('renders the details trigger only when onScheduleChange is given', () => {
+    const { rerender } = render(<TodoItemRow {...defaultProps} />)
+    expect(screen.queryByRole('button', { name: '日期与优先级 Test Todo' })).toBeNull()
+    rerender(<TodoItemRow {...defaultProps} onScheduleChange={vi.fn()} />)
+    expect(screen.getByRole('button', { name: '日期与优先级 Test Todo' })).toBeInTheDocument()
+  })
+
   it('renders drag handle button', () => {
     render(<TodoItemRow {...defaultProps} />)
 

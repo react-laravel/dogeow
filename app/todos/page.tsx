@@ -140,6 +140,9 @@ export default function TodosPage() {
         onDelete={() => todo.deleteTasks([task])}
         sortable={sortable}
         isPending={isTempTaskId(task.id)}
+        onScheduleChange={
+          task.is_completed ? undefined : changes => void todo.updateSchedule(task, changes)
+        }
       />
     </li>
   )
@@ -205,7 +208,7 @@ export default function TodosPage() {
       />
 
       <section className="mb-4">
-        <TodoAddForm ref={addInputRef} onAdd={title => void todo.addTask({ title })} />
+        <TodoAddForm ref={addInputRef} onAdd={input => void todo.addTask(input)} />
       </section>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
