@@ -106,6 +106,24 @@ vi.mock('../../../components/NoteEditorToolbar', () => ({
   },
 }))
 
+const metaProps: {
+  current?: {
+    categoryId: number | null
+    tags: string[]
+    onCategoryChange: (value: number | null) => void
+    onTagsChange: (value: string[]) => void
+  }
+} = {}
+
+vi.mock('../../../components/NoteMetaFields', () => ({
+  NoteMetaFields: (props: NonNullable<typeof metaProps.current>) => {
+    metaProps.current = props
+    return null
+  },
+}))
+
+vi.mock('swr', () => ({ mutate: vi.fn() }))
+
 vi.mock('../../../components/NoteLoadingState', () => ({
   NoteLoadingState: () => <div>loading</div>,
 }))
@@ -665,6 +683,46 @@ describe('EditNotePage', () => {
       expect(mockApiRequest).toHaveBeenCalledTimes(1)
       expect(mockToastError).toHaveBeenCalledWith('自动保存失败')
       expect(useEditorStore.getState().isDirty).toBe(true)
+    })
+  })
+
+  describe('category and tags', () => {
+    it('loads the note category and tags and saves changes with the note', async () => {
+      mockApiRequest.mockResolvedValue({})
+      currentLoaderState = {
+        note: {
+          id: 1,
+          title: '已加载笔记',
+          content: '',
+          content_markdown: '',
+          is_draft: false,
+          note_category_id: 5,
+          tags: [{ id: 1, name: '旧标签' }],
+        } as typeof currentLoaderState.note,
+        loading: false,
+        error: null,
+      }
+      render(<EditNotePage />)
+
+      await waitFor(() => {
+        expect(metaProps.current?.categoryId).toBe(5)
+        expect(metaProps.current?.tags).toEqual(['旧标签'])
+      })
+
+      act(() => {
+        metaProps.current?.onTagsChange(['旧标签', '新标签'])
+        metaProps.current?.onCategoryChange(null)
+      })
+      expect(toolbarProps.current?.saveState).toBe('dirty')
+
+      await act(async () => {
+        await mockUseNoteShortcuts.mock.lastCall?.[0].onSave()
+      })
+
+      expect(mockApiRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ tags: ['旧标签', '新标签'], note_category_id: null })
+      )
+      await waitFor(() => expect(toolbarProps.current?.saveState).toBe('saved'))
     })
   })
 })

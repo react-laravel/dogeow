@@ -346,4 +346,24 @@ describe('NoteDetail', () => {
       })
     })
   })
+
+  describe('Category and tags', () => {
+    it('links the category and tags to the filtered note list', () => {
+      mockUseSWR.mockReturnValueOnce({
+        data: {
+          id: 123,
+          title: '带标签的笔记',
+          content: '',
+          updated_at: '2024-01-01T00:00:00Z',
+          is_draft: false,
+          category: { id: 4, name: '工作' },
+          tags: [{ id: 9, name: '周报' }],
+        } as ReturnType<typeof mockUseSWR>['data'],
+        error: null,
+      })
+      render(<NoteDetail />)
+      expect(screen.getByRole('link', { name: '工作' })).toHaveAttribute('href', '/note?category=4')
+      expect(screen.getByRole('link', { name: '周报' })).toHaveAttribute('href', '/note?tag=9')
+    })
+  })
 })

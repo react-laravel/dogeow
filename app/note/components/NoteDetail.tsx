@@ -1,9 +1,10 @@
 'use client'
 
 import useSWR from 'swr'
+import Link from 'next/link'
 import { get } from '@/lib/api'
 import { useParams } from 'next/navigation'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, FolderTree, Hash } from 'lucide-react'
 import { PageContainer } from '@/components/layout'
 import { LoadingSpinner } from '@/components/ui/loading-spinner'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -20,6 +21,8 @@ interface Note {
   content_markdown?: string
   updated_at: string
   is_draft: boolean
+  category?: { id: number; name: string } | null
+  tags?: { id: number; name: string; color?: string | null }[]
 }
 
 export default function NoteDetail() {
@@ -66,8 +69,34 @@ export default function NoteDetail() {
         noteId={id}
         onDelete={handleDelete}
       />
-      <div className="text-muted-foreground mb-5 text-left text-xs">
-        更新于 {formatNoteDate(note.updated_at)}
+      <div className="text-muted-foreground mb-5 flex flex-wrap items-center gap-2 text-left text-xs">
+        <span>更新于 {formatNoteDate(note.updated_at)}</span>
+        {(note.category || Boolean(note.tags?.length)) && (
+          <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="分类与标签">
+            {note.category && (
+              <li>
+                <Link
+                  href={`/note?category=${note.category.id}`}
+                  className="bg-primary/10 text-primary hover:bg-primary/15 inline-flex h-7 items-center gap-1 rounded-full px-2.5"
+                >
+                  <FolderTree aria-hidden className="size-3" />
+                  {note.category.name}
+                </Link>
+              </li>
+            )}
+            {note.tags?.map(tag => (
+              <li key={tag.id}>
+                <Link
+                  href={`/note?tag=${tag.id}`}
+                  className="bg-muted hover:text-foreground inline-flex h-7 items-center gap-1 rounded-full px-2.5"
+                >
+                  <Hash aria-hidden className="size-3" />
+                  {tag.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <article className="min-w-0 max-w-none overflow-x-auto rounded-2xl border border-border/70 bg-card p-4 sm:p-6">
         {renderNoteDetailContent(note)}

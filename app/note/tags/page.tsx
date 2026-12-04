@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Plus, Tag as TagIcon, Trash2 } from 'lucide-react'
+import { Check, Pencil, Plus, Tag as TagIcon, Trash2, X } from 'lucide-react'
 import { NoteSectionHeader } from '../components/NoteSectionHeader'
 import { NoteSearchField } from '../components/NoteSearchField'
 import useSWR, { mutate } from 'swr'
-import { get, del } from '@/lib/api'
+import Link from 'next/link'
+import { get, del, put } from '@/lib/api'
+import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 import { PageContainer } from '@/components/layout'
 import { DeleteConfirmationDialog } from '@/components/ui/DeleteConfirmationDialog'
@@ -27,6 +29,9 @@ export default function NoteTags() {
   const [alertOpen, setAlertOpen] = useState(false)
   const [addDialogOpen, setAddDialogOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [editingTag, setEditingTag] = useState<Tag | null>(null)
+  const [editingName, setEditingName] = useState('')
+  const [editingColor, setEditingColor] = useState('#3b82f6')
 
   // 加载标签数据
   const { data: tags, error } = useSWR<Tag[]>('/notes/tags', get)
@@ -52,6 +57,39 @@ export default function NoteTags() {
       setLoading(false)
       setAlertOpen(false)
       setTagToDelete(null)
+    }
+  }
+
+  const startEditing = (tag: Tag) => {
+    setEditingTag(tag)
+    setEditingName(tag.name)
+    setEditingColor(/^#[0-9a-f]{6}$/i.test(tag.color ?? '') ? (tag.color as string) : '#3b82f6')
+  }
+
+  const cancelEditing = () => {
+    setEditingTag(null)
+    setEditingName('')
+  }
+
+  // 保存标签名称和颜色；已关联的笔记会自动显示新名称
+  const saveEditing = async () => {
+    const name = editingName.trim()
+    if (!editingTag || !name) {
+      toast.error('请输入标签名称')
+      return
+    }
+
+    setLoading(true)
+    try {
+      await put(`/notes/tags/${editingTag.id}`, { name, color: editingColor })
+      mutate('/notes/tags')
+      mutate('/notes')
+      toast.success('标签已更新')
+      cancelEditing()
+    } catch {
+      // API的统一错误处理已经显示了错误提示，这里不需要重复显示
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -94,30 +132,97 @@ export default function NoteTags() {
         <p className="py-12 text-center text-sm text-muted-foreground">没有找到相关标签</p>
       )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredTags.map(tag => (
-          <div
-            key={tag.id}
-            className="flex min-w-0 items-center gap-3 rounded-2xl border border-border/70 bg-card p-3"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-              <span
-                className="size-3 rounded-full"
-                style={{ backgroundColor: tag.color || 'var(--primary)' }}
-              />
-            </span>
-            <span className="min-w-0 flex-1 break-words text-sm font-medium">{tag.name}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-10 shrink-0 rounded-xl text-muted-foreground hover:text-destructive"
-              onClick={() => openDeleteDialog(tag.id)}
-              disabled={loading}
-              aria-label={`删除标签 ${tag.name}`}
+        {filteredTags.map(tag =>
+          editingTag?.id === tag.id ? (
+            <div
+              key={tag.id}
+              className="min-w-0 space-y-3 rounded-2xl border border-border/70 bg-card p-3"
             >
-              <Trash2 className="size-4" />
-            </Button>
-          </div>
-        ))}
+              <div className="flex min-w-0 items-center gap-2">
+                <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-muted">
+                  <span className="sr-only">标签颜色</span>
+                  <input
+                    type="color"
+                    aria-label="标签颜色"
+                    value={editingColor}
+                    onChange={event => setEditingColor(event.target.value)}
+                    className="size-6 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                  />
+                </label>
+                <Input
+                  aria-label="标签名称"
+                  value={editingName}
+                  maxLength={50}
+                  onChange={event => setEditingName(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.nativeEvent.isComposing) return
+                    if (event.key === 'Enter') void saveEditing()
+                    else if (event.key === 'Escape') cancelEditing()
+                  }}
+                  className="h-11 min-w-0 rounded-xl"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="ghost"
+                  className="h-10 rounded-xl"
+                  onClick={cancelEditing}
+                  disabled={loading}
+                >
+                  <X className="size-4" />
+                  取消
+                </Button>
+                <Button
+                  className="h-10 rounded-xl shadow-none"
+                  onClick={() => void saveEditing()}
+                  disabled={loading || !editingName.trim()}
+                >
+                  <Check className="size-4" />
+                  保存
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div
+              key={tag.id}
+              className="flex min-w-0 items-center gap-2 rounded-2xl border border-border/70 bg-card p-3"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
+                <span
+                  className="size-3 rounded-full"
+                  style={{ backgroundColor: tag.color || 'var(--primary)' }}
+                />
+              </span>
+              <Link
+                href={`/note?tag=${tag.id}`}
+                className="min-w-0 flex-1 break-words px-1 text-sm font-medium hover:text-primary"
+                aria-label={`查看标签 ${tag.name} 的笔记`}
+              >
+                {tag.name}
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-10 shrink-0 rounded-xl"
+                onClick={() => startEditing(tag)}
+                disabled={loading}
+                aria-label={`编辑标签 ${tag.name}`}
+              >
+                <Pencil className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-10 shrink-0 rounded-xl text-muted-foreground hover:text-destructive"
+                onClick={() => openDeleteDialog(tag.id)}
+                disabled={loading}
+                aria-label={`删除标签 ${tag.name}`}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+          )
+        )}
       </div>
 
       {/* 自定义删除确认弹窗 */}

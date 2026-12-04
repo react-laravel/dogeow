@@ -7,6 +7,7 @@ import { NoteSectionHeader } from '../components/NoteSectionHeader'
 import { NoteSearchField } from '../components/NoteSearchField'
 import { Input } from '@/components/ui/input'
 import useSWR, { mutate } from 'swr'
+import Link from 'next/link'
 import { get, put, del } from '@/lib/api'
 import { toast } from 'sonner'
 import { PageContainer } from '@/components/layout'
@@ -194,9 +195,13 @@ export default function NoteCategories() {
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <FolderTree className="size-4" />
                 </span>
-                <span className="min-w-0 flex-1 break-words px-1 text-sm font-medium">
+                <Link
+                  href={`/note?category=${category.id}`}
+                  className="min-w-0 flex-1 break-words px-1 text-sm font-medium hover:text-primary"
+                  aria-label={`查看分类 ${category.name} 的笔记`}
+                >
                   {category.name}
-                </span>
+                </Link>
                 <Button
                   variant="ghost"
                   size="icon"

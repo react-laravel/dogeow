@@ -13,7 +13,10 @@ import { NoteSectionHeader } from './components/NoteSectionHeader'
 import { NoteSearchField } from './components/NoteSearchField'
 import {
   NOTE_SORT_OPTIONS,
+  collectNoteCategories,
   collectNoteTags,
+  parseNoteListFilters,
+  type NoteCategoryFilter,
   filterNotes,
   sortNotes,
   type NoteSortKey,
@@ -41,6 +44,11 @@ function readStoredViewMode(): ViewMode {
   } catch {
     return 'list'
   }
+}
+
+function readInitialListFilters() {
+  if (typeof window === 'undefined') return { tagId: null, categoryFilter: null }
+  return parseNoteListFilters(window.location.search)
 }
 
 async function fetchNotesList(): Promise<Note[]> {
@@ -133,7 +141,14 @@ export default function NotePage() {
   const [graphQuery, setGraphQuery] = useState<string>('')
   const [listQuery, setListQuery] = useState('')
   const [sortKey, setSortKey] = useState<NoteSortKey>('updated')
-  const [activeTagId, setActiveTagId] = useState<number | null>(null)
+  // 支持从详情页、标签页、分类页的链接带筛选参数进入（/note?tag=1、/note?category=2）
+  const [activeTagId, setActiveTagId] = useState<number | null>(
+    () => readInitialListFilters().tagId
+  )
+  const [categoryFilter, setCategoryFilter] = useState<NoteCategoryFilter>(
+    () => readInitialListFilters().categoryFilter
+  )
+
   const graphNewNodeRef = useRef<(() => void) | null>(null)
   const graphCreateLinkRef = useRef<(() => void) | null>(null)
 
@@ -186,11 +201,18 @@ export default function NotePage() {
   const allTags = useMemo(() => collectNoteTags(sortedNotes), [sortedNotes])
   // 当前选中的标签可能已被删除
   const effectiveTagId = allTags.some(tag => tag.id === activeTagId) ? activeTagId : null
-  const isFiltering = Boolean(listQuery.trim()) || effectiveTagId !== null
+  const allCategories = useMemo(() => collectNoteCategories(sortedNotes), [sortedNotes])
+  const hasUncategorized = sortedNotes.some(note => !note.category)
+  const effectiveCategory =
+    categoryFilter === 'none' || allCategories.some(category => category.id === categoryFilter)
+      ? categoryFilter
+      : null
+  const isFiltering =
+    Boolean(listQuery.trim()) || effectiveTagId !== null || effectiveCategory !== null
 
   const visibleNotes = useMemo(
-    () => filterNotes(sortedNotes, listQuery, effectiveTagId),
-    [sortedNotes, listQuery, effectiveTagId]
+    () => filterNotes(sortedNotes, listQuery, effectiveTagId, effectiveCategory),
+    [sortedNotes, listQuery, effectiveTagId, effectiveCategory]
   )
 
   // 列表视图下按 "/" 快速聚焦搜索框（输入框内不拦截）
@@ -313,20 +335,45 @@ export default function NotePage() {
                   ? `找到 ${visibleNotes.length} 篇笔记`
                   : `共 ${noteCount} 篇笔记`}
             </span>
-            <label className="flex items-center gap-1">
-              <span className="sr-only">排序方式</span>
-              <select
-                value={sortKey}
-                onChange={event => setSortKey(event.target.value as NoteSortKey)}
-                className="h-8 cursor-pointer rounded-lg border border-transparent bg-transparent px-1 text-xs text-muted-foreground hover:border-border focus-visible:border-ring focus-visible:outline-none"
-              >
-                {NOTE_SORT_OPTIONS.map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="flex items-center gap-1">
+              {allCategories.length > 0 && (
+                <label className="flex min-w-0 items-center gap-1">
+                  <span className="sr-only">按分类筛选</span>
+                  <select
+                    value={effectiveCategory ?? ''}
+                    onChange={event => {
+                      const value = event.target.value
+                      setCategoryFilter(
+                        value === '' ? null : value === 'none' ? 'none' : Number(value)
+                      )
+                    }}
+                    className="h-8 max-w-32 cursor-pointer truncate rounded-lg border border-transparent bg-transparent px-1 text-xs text-muted-foreground hover:border-border focus-visible:border-ring focus-visible:outline-none"
+                  >
+                    <option value="">全部分类</option>
+                    {allCategories.map(category => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                    {hasUncategorized && <option value="none">未分类</option>}
+                  </select>
+                </label>
+              )}
+              <label className="flex items-center gap-1">
+                <span className="sr-only">排序方式</span>
+                <select
+                  value={sortKey}
+                  onChange={event => setSortKey(event.target.value as NoteSortKey)}
+                  className="h-8 cursor-pointer rounded-lg border border-transparent bg-transparent px-1 text-xs text-muted-foreground hover:border-border focus-visible:border-ring focus-visible:outline-none"
+                >
+                  {NOTE_SORT_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
           {loading ? (
             <NoteLoadingSkeleton />
@@ -342,6 +389,7 @@ export default function NotePage() {
                 onClick={() => {
                   setListQuery('')
                   setActiveTagId(null)
+                  setCategoryFilter(null)
                 }}
               >
                 清空筛选

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import NoteNavigation from '../NoteNavigation'
+import { useEditorStore } from '../../store/editorStore'
 
 // Mock dependencies
 const mockPush = vi.fn()
@@ -174,13 +175,10 @@ describe('NoteNavigation', () => {
   })
 
   describe('Leave confirmation', () => {
+    // 使用真实的 editorStore（该文件顶部的 vi.mock 路径并不指向 NoteNavigation 使用的模块）
     const openDialog = async () => {
       mockUsePathname.mockReturnValue('/note/edit/1')
-      mockUseEditorStore.mockReturnValue({
-        isDirty: true,
-        setDirty: mockSetDirty,
-        saveDraft: mockSaveDraft,
-      })
+      useEditorStore.setState({ isDirty: true, saveDraft: mockSaveDraft })
       const user = userEvent.setup()
       render(<NoteNavigation />)
       await user.click(screen.getByText('分类'))
@@ -201,7 +199,7 @@ describe('NoteNavigation', () => {
       await user.click(await screen.findByRole('button', { name: '保存并离开' }))
       await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/note/categories'))
       expect(mockSaveDraft).toHaveBeenCalledTimes(1)
-      expect(mockSetDirty).toHaveBeenCalledWith(false)
+      expect(useEditorStore.getState().isDirty).toBe(false)
     })
 
     it('stays on the page when saving fails', async () => {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Note } from '../../types/note'
-import { collectNoteTags, filterNotes, sortNotes } from '../noteListFilter'
+import {
+  collectNoteCategories,
+  collectNoteTags,
+  filterNotes,
+  parseNoteListFilters,
+  sortNotes,
+} from '../noteListFilter'
 
 const makeNote = (overrides: Partial<Note>): Note => ({
   id: 1,
@@ -66,5 +72,26 @@ describe('filterNotes', () => {
     expect(filterNotes(notes, '', life.id).map(n => n.id)).toEqual([2])
     expect(filterNotes(notes, 'B', react.id).map(n => n.id)).toEqual([1])
     expect(filterNotes(notes, '不存在', react.id)).toEqual([])
+  })
+})
+
+describe('category filtering', () => {
+  it('collects categories and filters by category or uncategorized', () => {
+    expect(collectNoteCategories(notes)).toEqual([{ id: 3, name: '日记' }])
+    expect(filterNotes(notes, '', null, 3).map(n => n.id)).toEqual([2])
+    expect(filterNotes(notes, '', null, 'none').map(n => n.id)).toEqual([1, 3])
+    expect(filterNotes(notes, '', react.id, 'none').map(n => n.id)).toEqual([1])
+  })
+})
+
+describe('parseNoteListFilters', () => {
+  it('reads positive integer ids and the uncategorized marker', () => {
+    expect(parseNoteListFilters('?tag=7&category=3')).toEqual({ tagId: 7, categoryFilter: 3 })
+    expect(parseNoteListFilters('?category=none')).toEqual({ tagId: null, categoryFilter: 'none' })
+    expect(parseNoteListFilters('?tag=abc&category=-1')).toEqual({
+      tagId: null,
+      categoryFilter: null,
+    })
+    expect(parseNoteListFilters('')).toEqual({ tagId: null, categoryFilter: null })
   })
 })
