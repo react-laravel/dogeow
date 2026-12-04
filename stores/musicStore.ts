@@ -12,11 +12,26 @@ export interface MusicTrack {
 export type PlayMode = 'none' | 'all' | 'one' | 'shuffle'
 export type AudioPlaybackMode = 'auto' | 'visualizer' | 'native'
 
+/** 全屏播放器可选的可视化效果 */
+export const FULLSCREEN_VISUALIZER_TYPES = [
+  'spectrum',
+  'ring',
+  'oscilloscope',
+  'mirror',
+  'pulse',
+  'bars6',
+  'particles',
+  'silk',
+] as const
+export type FullscreenVisualizerType = (typeof FULLSCREEN_VISUALIZER_TYPES)[number]
+export const DEFAULT_FULLSCREEN_VISUALIZER: FullscreenVisualizerType = 'spectrum'
+
 interface PersistedMusicState {
   currentTrack: string
   volume: number
   playMode: PlayMode
   audioPlaybackMode: AudioPlaybackMode
+  visualizerType: FullscreenVisualizerType
 }
 
 interface MusicState {
@@ -26,12 +41,14 @@ interface MusicState {
   isPlaying: boolean
   playMode: PlayMode
   audioPlaybackMode: AudioPlaybackMode
+  visualizerType: FullscreenVisualizerType
   setCurrentTrack: (track: string) => void
   setVolume: (volume: number) => void
   setAvailableTracks: (tracks: MusicTrack[]) => void
   setIsPlaying: (isPlaying: boolean) => void
   setPlayMode: (mode: PlayMode) => void
   setAudioPlaybackMode: (mode: AudioPlaybackMode) => void
+  setVisualizerType: (type: FullscreenVisualizerType) => void
 }
 
 const normalizePlayMode = (value: unknown): PlayMode => {
@@ -50,6 +67,11 @@ const normalizeAudioPlaybackMode = (value: unknown): AudioPlaybackMode => {
   return 'auto'
 }
 
+export const normalizeVisualizerType = (value: unknown): FullscreenVisualizerType =>
+  (FULLSCREEN_VISUALIZER_TYPES as readonly unknown[]).includes(value)
+    ? (value as FullscreenVisualizerType)
+    : DEFAULT_FULLSCREEN_VISUALIZER
+
 export const useMusicStore = create<MusicState>()(
   persist(
     set => ({
@@ -59,21 +81,25 @@ export const useMusicStore = create<MusicState>()(
       isPlaying: false,
       playMode: 'all',
       audioPlaybackMode: 'auto',
+      visualizerType: DEFAULT_FULLSCREEN_VISUALIZER,
       setCurrentTrack: (track: string) => set({ currentTrack: track }),
       setVolume: (volume: number) => set({ volume }),
       setAvailableTracks: (tracks: MusicTrack[]) => set({ availableTracks: tracks }),
       setIsPlaying: (isPlaying: boolean) => set({ isPlaying }),
       setPlayMode: (mode: PlayMode) => set({ playMode: mode }),
       setAudioPlaybackMode: (audioPlaybackMode: AudioPlaybackMode) => set({ audioPlaybackMode }),
+      setVisualizerType: (visualizerType: FullscreenVisualizerType) =>
+        set({ visualizerType: normalizeVisualizerType(visualizerType) }),
     }),
     {
       name: 'music-storage',
-      version: 2,
+      version: 3,
       partialize: state => ({
         currentTrack: state.currentTrack,
         volume: state.volume,
         playMode: state.playMode,
         audioPlaybackMode: state.audioPlaybackMode,
+        visualizerType: state.visualizerType,
       }),
       migrate: persistedState => {
         const state = persistedState as Partial<MusicState> | undefined
@@ -83,6 +109,7 @@ export const useMusicStore = create<MusicState>()(
           volume: typeof state?.volume === 'number' ? state.volume : 0.5,
           playMode: normalizePlayMode(state?.playMode),
           audioPlaybackMode: normalizeAudioPlaybackMode(state?.audioPlaybackMode),
+          visualizerType: normalizeVisualizerType(state?.visualizerType),
         } satisfies PersistedMusicState
       },
       merge: (persistedState, currentState) => {
@@ -98,6 +125,9 @@ export const useMusicStore = create<MusicState>()(
           playMode: normalizePlayMode(state?.playMode ?? currentState.playMode),
           audioPlaybackMode: normalizeAudioPlaybackMode(
             state?.audioPlaybackMode ?? currentState.audioPlaybackMode
+          ),
+          visualizerType: normalizeVisualizerType(
+            state?.visualizerType ?? currentState.visualizerType
           ),
           availableTracks: [],
           isPlaying: false,

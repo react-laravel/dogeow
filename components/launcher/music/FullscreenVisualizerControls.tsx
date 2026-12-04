@@ -4,28 +4,51 @@ import React from 'react'
 import { X, SkipBack, SkipForward, Play, Pause, Volume2, VolumeX } from 'lucide-react'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/helpers'
-import type { PlayMode } from '@/stores/musicStore'
+import {
+  FULLSCREEN_VISUALIZER_TYPES,
+  type FullscreenVisualizerType,
+  type PlayMode,
+} from '@/stores/musicStore'
 import { RepeatModeButton } from './RepeatModeButton'
-import type { VisualizerType } from './visualizer'
 
-export const VISUALIZER_TYPES: { type: VisualizerType; label: string }[] = [
-  { type: 'spectrum', label: '频谱' },
-  { type: 'bars6', label: '宽柱' },
-  { type: 'particles', label: '星空' },
-  { type: 'silk', label: '雨' },
-]
+const VISUALIZER_LABELS: Record<FullscreenVisualizerType, string> = {
+  spectrum: '频谱',
+  ring: '环形',
+  oscilloscope: '示波器',
+  mirror: '镜像',
+  pulse: '光环',
+  bars6: '宽柱',
+  particles: '星空',
+  silk: '雨',
+}
+
+export const VISUALIZER_TYPES: { type: FullscreenVisualizerType; label: string }[] =
+  FULLSCREEN_VISUALIZER_TYPES.map(type => ({ type, label: VISUALIZER_LABELS[type] }))
+
+/** 按列表顺序循环切换到下一个（或上一个）可视化效果 */
+export function getAdjacentVisualizerType(
+  current: FullscreenVisualizerType,
+  direction: 1 | -1 = 1
+): FullscreenVisualizerType {
+  const index = FULLSCREEN_VISUALIZER_TYPES.indexOf(current)
+  const total = FULLSCREEN_VISUALIZER_TYPES.length
+  const nextIndex = (((index === -1 ? 0 : index + direction) % total) + total) % total
+  return FULLSCREEN_VISUALIZER_TYPES[nextIndex]
+}
 
 interface FullscreenVisualizerControlsProps {
   showControls: boolean
   resolvedPanel: 'lyrics' | 'playlist'
   isLandscape: boolean
   canShowPlaylist: boolean
-  vizType: VisualizerType
-  setVizType: (type: VisualizerType) => void
+  vizType: FullscreenVisualizerType
+  setVizType: (type: FullscreenVisualizerType) => void
   trackName: string
   onClose: () => void
   isMuted: boolean
   onToggleMute: () => void
+  volume?: number
+  onVolumeChange?: (volume: number) => void
   onPrevTrack: () => void
   onTogglePlay: () => void
   isPlaying: boolean
@@ -63,32 +86,60 @@ function VisualizerButtons({
   setVizType,
   isLandscape,
 }: {
-  vizType: VisualizerType
-  setVizType: (type: VisualizerType) => void
+  vizType: FullscreenVisualizerType
+  setVizType: (type: FullscreenVisualizerType) => void
   isLandscape: boolean
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div
+      role="radiogroup"
+      aria-label="可视化效果"
+      className="scrollbar-none -mx-4 flex max-w-[100vw] items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
+    >
       {VISUALIZER_TYPES.map(({ type, label }) => (
         <button
           key={type}
           onClick={() => setVizType(type)}
           type="button"
+          role="radio"
+          aria-checked={vizType === type}
           className={cn(
-            isLandscape
-              ? 'rounded-full px-3 py-1.5 text-[11px] font-medium transition-all'
-              : 'rounded-full px-4 py-1.5 text-xs font-medium transition-all',
+            'shrink-0 rounded-full font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
+            isLandscape ? 'px-3 py-1.5 text-[11px]' : 'px-3.5 py-1.5 text-xs',
             vizType === type
               ? 'bg-white/25 text-white backdrop-blur-sm'
-              : isLandscape
-                ? 'bg-white/8 text-white/65 hover:bg-white/16 hover:text-white'
-                : 'text-white/60 hover:text-white/90'
+              : 'bg-white/8 text-white/65 hover:bg-white/16 hover:text-white'
           )}
         >
           {label}
         </button>
       ))}
     </div>
+  )
+}
+
+function VolumeSlider({
+  volume,
+  isMuted,
+  onVolumeChange,
+}: {
+  volume: number
+  isMuted: boolean
+  onVolumeChange: (volume: number) => void
+}) {
+  const displayVolume = isMuted ? 0 : volume
+  return (
+    <input
+      type="range"
+      min={0}
+      max={1}
+      step={0.01}
+      value={displayVolume}
+      onChange={event => onVolumeChange(parseFloat(event.target.value))}
+      aria-label="音量"
+      aria-valuetext={`${Math.round(displayVolume * 100)}%`}
+      className="hidden h-1.5 w-24 cursor-pointer accent-white sm:block"
+    />
   )
 }
 
@@ -103,6 +154,8 @@ export function FullscreenVisualizerControls({
   onClose,
   isMuted,
   onToggleMute,
+  volume = 1,
+  onVolumeChange,
   onPrevTrack,
   onTogglePlay,
   isPlaying,
@@ -115,16 +168,23 @@ export function FullscreenVisualizerControls({
   handleProgressChange,
   formatTime,
 }: FullscreenVisualizerControlsProps) {
+  const isVisible = showControls || resolvedPanel === 'playlist'
+  const progressPercent =
+    duration > 0 ? Math.min(100, (currentTime / duration) * 100).toFixed(2) : '0'
   return (
     <div
+      data-testid="fullscreen-controls"
+      data-visible={isVisible}
       className={cn(
-        'pointer-events-none absolute inset-0 z-20',
-        showControls || resolvedPanel === 'playlist' ? 'opacity-100' : 'opacity-0'
+        'pointer-events-none absolute inset-0 z-20 transition-opacity duration-300',
+        isVisible ? 'opacity-100' : 'opacity-0'
       )}
     >
       <div
         className={cn(
-          'pointer-events-auto absolute inset-x-0 top-0 flex flex-col gap-2 bg-gradient-to-b from-black/60 to-transparent',
+          'absolute inset-x-0 top-0 flex flex-col gap-2 bg-gradient-to-b from-black/60 to-transparent',
+          // 隐藏时不响应点击，避免在看不见的按钮上误触（例如误点暂停）
+          isVisible ? 'pointer-events-auto' : 'pointer-events-none',
           isLandscape ? 'px-3 pt-3 pb-4' : 'p-4 pb-12'
         )}
       >
@@ -176,8 +236,11 @@ export function FullscreenVisualizerControls({
 
       <div
         className={cn(
-          'pointer-events-auto absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent',
-          isLandscape ? 'space-y-2 px-3 pb-4' : 'space-y-6 pb-12'
+          'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent',
+          isVisible ? 'pointer-events-auto' : 'pointer-events-none',
+          isLandscape
+            ? 'space-y-2 px-3 pb-[calc(1rem+env(safe-area-inset-bottom))]'
+            : 'space-y-6 pb-[calc(3rem+env(safe-area-inset-bottom))]'
         )}
       >
         {canShowPlaylist && !isLandscape && (
@@ -195,6 +258,7 @@ export function FullscreenVisualizerControls({
                 isLandscape ? 'h-9 w-9' : 'h-10 w-10'
               )}
               aria-label={isMuted ? '取消静音' : '静音'}
+              title={isMuted ? '取消静音 (M)' : '静音 (M)'}
             >
               {isMuted ? (
                 <VolumeX className={cn(isLandscape ? 'h-[18px] w-[18px]' : 'h-5 w-5')} />
@@ -211,6 +275,7 @@ export function FullscreenVisualizerControls({
                 isLandscape ? 'h-10 w-10' : 'h-12 w-12'
               )}
               aria-label="上一首"
+              title="上一首 (P)"
             >
               <SkipBack className={cn(isLandscape ? 'h-5 w-5' : 'h-6 w-6')} />
             </button>
@@ -223,6 +288,7 @@ export function FullscreenVisualizerControls({
                 isLandscape ? 'h-12 w-12' : 'h-16 w-16'
               )}
               aria-label={isPlaying ? '暂停' : '播放'}
+              title={isPlaying ? '暂停 (空格)' : '播放 (空格)'}
             >
               {isPlaying ? (
                 <Pause className={cn(isLandscape ? 'h-6 w-6' : 'h-8 w-8')} />
@@ -239,6 +305,7 @@ export function FullscreenVisualizerControls({
                 isLandscape ? 'h-10 w-10' : 'h-12 w-12'
               )}
               aria-label="下一首"
+              title="下一首 (N)"
             >
               <SkipForward className={cn(isLandscape ? 'h-5 w-5' : 'h-6 w-6')} />
             </button>
@@ -277,11 +344,12 @@ export function FullscreenVisualizerControls({
             >
               {formatTime(currentTime)}
             </span>
-            <div className="group relative h-1.5 max-w-6xl flex-1 cursor-pointer">
-              <div className="absolute inset-0 rounded-full bg-white/20" />
+            {/* 可点击区域比可见轨道更高，手机上更容易拖动 */}
+            <div className="group relative flex h-6 max-w-6xl flex-1 cursor-pointer items-center">
+              <div className="absolute inset-x-0 h-1.5 rounded-full bg-white/20" />
               <div
-                className="absolute inset-y-0 left-0 rounded-full bg-white/80 transition-all duration-100"
-                style={{ width: `${((currentTime / duration) * 100).toFixed(2)}%` }}
+                className="absolute left-0 h-1.5 rounded-full bg-white/80"
+                style={{ width: `${progressPercent}%` }}
               />
               <input
                 type="range"
@@ -290,12 +358,13 @@ export function FullscreenVisualizerControls({
                 step={0.1}
                 value={currentTime}
                 onChange={handleProgressChange}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 aria-label="播放进度"
+                aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
               />
               <div
-                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100"
-                style={{ left: `calc(${((currentTime / duration) * 100).toFixed(2)}% - 8px)` }}
+                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-lg transition-opacity peer-focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                style={{ left: `calc(${progressPercent}% - 8px)` }}
               />
             </div>
             <span
@@ -306,6 +375,9 @@ export function FullscreenVisualizerControls({
             >
               {formatTime(duration)}
             </span>
+            {onVolumeChange && (
+              <VolumeSlider volume={volume} isMuted={isMuted} onVolumeChange={onVolumeChange} />
+            )}
           </div>
         )}
       </div>

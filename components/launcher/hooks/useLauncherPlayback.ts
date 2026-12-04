@@ -5,6 +5,9 @@ import { useMediaSession } from './useMediaSession'
 import { useTrackLyrics } from '../music/useTrackLyrics'
 import type { useAudioManager } from '@/hooks/useAudioManager'
 
+/** 「上一首」在播放超过该秒数时改为回到本曲开头 */
+export const PREV_RESTART_THRESHOLD_SECONDS = 3
+
 interface UseLauncherPlaybackOptions {
   audioManager: ReturnType<typeof useAudioManager>
 }
@@ -26,7 +29,11 @@ export function useLauncherPlayback({ audioManager }: UseLauncherPlaybackOptions
     markUserInteracted,
   } = audioManager
 
-  const switchToNextTrack = useCallback(() => {
+  // 手动切到下一首：始终换歌，单曲循环只作用于自然播放结束
+  const switchToNextTrack = useCallback(() => switchTrack('next'), [switchTrack])
+
+  // 播放结束：单曲循环时从头重播，其余模式切到下一首
+  const handleTrackEnded = useCallback(() => {
     if (playMode === 'one') {
       resetCurrentTime()
       const audioElement = audioRef.current
@@ -38,7 +45,16 @@ export function useLauncherPlayback({ audioManager }: UseLauncherPlaybackOptions
     }
   }, [playMode, resetCurrentTime, audioRef, switchTrack])
 
-  const switchToPrevTrack = useCallback(() => switchTrack('prev'), [switchTrack])
+  // 上一首：已播放超过阈值时先回到本曲开头（与常见播放器一致）
+  const switchToPrevTrack = useCallback(() => {
+    const audioElement = audioRef.current
+    if (audioElement && audioElement.currentTime > PREV_RESTART_THRESHOLD_SECONDS) {
+      resetCurrentTime()
+      return
+    }
+
+    switchTrack('prev')
+  }, [audioRef, resetCurrentTime, switchTrack])
 
   const currentTrackInfo = useMemo(
     () => availableTracks.find(track => track.path === currentTrack),
@@ -95,6 +111,7 @@ export function useLauncherPlayback({ audioManager }: UseLauncherPlaybackOptions
 
   return {
     switchToNextTrack,
+    handleTrackEnded,
     switchToPrevTrack,
     handleFullscreenTrackPlay,
     currentLyric,

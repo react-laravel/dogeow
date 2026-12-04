@@ -2,19 +2,39 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AudioVisualizer, type VisualizerType } from './visualizer'
+import { AudioVisualizer } from './visualizer'
 import { cn } from '@/lib/helpers'
 import { Tabs } from '@/components/ui/tabs'
-import type { MusicTrack, PlayMode } from '@/stores/musicStore'
+import { useMusicStore, type MusicTrack, type PlayMode } from '@/stores/musicStore'
 import type { LyricLine } from './lyrics'
 import type { LyricsState } from './useTrackLyrics'
-import { FullscreenVisualizerControls } from './FullscreenVisualizerControls'
+import {
+  FullscreenVisualizerControls,
+  getAdjacentVisualizerType,
+} from './FullscreenVisualizerControls'
+
+/** 方向键快进 / 快退的秒数 */
+const SEEK_STEP_SECONDS = 5
+/** 上下方向键调节音量的步长 */
+const VOLUME_STEP = 0.05
+
+/** 键盘事件是否来自需要自己处理按键的元素（输入框、按钮、滑块等） */
+function isInteractiveTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  return ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName)
+}
 import { FullscreenVisualizerContent } from './FullscreenVisualizerContent'
 
 interface FullscreenVisualizerProps {
   analyserNode: AnalyserNode | null
   isPlaying: boolean
   isMuted: boolean
+  /** 当前音量（0–1） */
+  volume?: number
+  onVolumeChange?: (volume: number) => void
+  /** 跳转到指定秒数，用于方向键快进 / 快退 */
+  onSeek?: (time: number) => void
   trackName: string
   onClose: () => void
   onTogglePlay: () => void
@@ -42,6 +62,9 @@ export function FullscreenVisualizer({
   analyserNode,
   isPlaying,
   isMuted,
+  volume = 1,
+  onVolumeChange,
+  onSeek,
   trackName,
   onClose,
   onTogglePlay,
@@ -68,7 +91,9 @@ export function FullscreenVisualizer({
   activePanel: controlledPanel,
   onActivePanelChange,
 }: FullscreenVisualizerProps) {
-  const [vizType, setVizType] = useState<VisualizerType>('spectrum')
+  // 可视化选择持久化在 musicStore 中，下次打开全屏时沿用
+  const vizType = useMusicStore(state => state.visualizerType)
+  const setVizType = useMusicStore(state => state.setVisualizerType)
   const [showControls, setShowControls] = useState(true)
   const [activePanel, setActivePanel] = useState<'lyrics' | 'playlist'>(
     controlledPanel ?? 'playlist'
@@ -116,18 +141,83 @@ export function FullscreenVisualizer({
     return () => mediaQuery.removeEventListener('change', syncOrientation)
   }, [])
 
-  // ESC 退出
+  // 键盘快捷键：Esc 退出、空格播放/暂停、←/→ 快退/快进、↑/↓ 音量、N/P 切歌、M 静音、V 切换效果
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === ' ') {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      // 焦点在按钮 / 滑块上时交给元素自身处理，避免空格触发两次、方向键冲突
+      if (isInteractiveTarget(e.target)) return
+
+      let handled = true
+      switch (e.key) {
+        case ' ':
+        case 'k':
+        case 'K':
+          onTogglePlay()
+          break
+        case 'ArrowLeft':
+          if (onSeek) onSeek(Math.max(0, currentTime - SEEK_STEP_SECONDS))
+          else handled = false
+          break
+        case 'ArrowRight':
+          if (onSeek) onSeek(Math.min(duration || Infinity, currentTime + SEEK_STEP_SECONDS))
+          else handled = false
+          break
+        case 'ArrowUp':
+          if (onVolumeChange) onVolumeChange(Math.min(1, (isMuted ? 0 : volume) + VOLUME_STEP))
+          else handled = false
+          break
+        case 'ArrowDown':
+          if (onVolumeChange) onVolumeChange(Math.max(0, (isMuted ? 0 : volume) - VOLUME_STEP))
+          else handled = false
+          break
+        case 'n':
+        case 'N':
+          onNextTrack()
+          break
+        case 'p':
+        case 'P':
+          onPrevTrack()
+          break
+        case 'm':
+        case 'M':
+          onToggleMute()
+          break
+        case 'v':
+        case 'V':
+          setVizType(getAdjacentVisualizerType(vizType, e.shiftKey ? -1 : 1))
+          break
+        default:
+          handled = false
+      }
+
+      if (handled) {
         e.preventDefault()
-        onTogglePlay()
+        resetHideTimer()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose, onTogglePlay])
+  }, [
+    currentTime,
+    duration,
+    isMuted,
+    onClose,
+    onNextTrack,
+    onPrevTrack,
+    onSeek,
+    onToggleMute,
+    onTogglePlay,
+    onVolumeChange,
+    resetHideTimer,
+    setVizType,
+    vizType,
+    volume,
+  ])
 
   return createPortal(
     <Tabs
@@ -140,6 +230,8 @@ export function FullscreenVisualizer({
       className="safe-area-top safe-area-right safe-area-left fixed inset-0 z-[100] flex flex-col gap-0 bg-black text-white"
       onMouseMove={resetHideTimer}
       onTouchStart={resetHideTimer}
+      onPointerDown={resetHideTimer}
+      onFocusCapture={resetHideTimer}
     >
       {/* 可视化背景 - 全屏 */}
       <div className="absolute inset-0 bg-black">
@@ -154,6 +246,12 @@ export function FullscreenVisualizer({
           />
         )}
       </div>
+
+      {/* 中央暗角：保证歌词 / 列表文字在明亮的可视化上依然清晰 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.25)_45%,transparent_75%)]"
+      />
 
       <div
         className={cn(
@@ -191,6 +289,8 @@ export function FullscreenVisualizer({
         onClose={onClose}
         isMuted={isMuted}
         onToggleMute={onToggleMute}
+        volume={volume}
+        onVolumeChange={onVolumeChange}
         onPrevTrack={onPrevTrack}
         onTogglePlay={onTogglePlay}
         isPlaying={isPlaying}

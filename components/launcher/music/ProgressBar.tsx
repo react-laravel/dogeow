@@ -7,7 +7,9 @@ export const ProgressBar = memo(
     currentTime,
     duration,
     handleProgressChange,
-  }: Pick<MusicPlayerProps, 'currentTime' | 'duration' | 'handleProgressChange'>) => {
+    formatTime,
+  }: Pick<MusicPlayerProps, 'currentTime' | 'duration' | 'handleProgressChange'> &
+    Partial<Pick<MusicPlayerProps, 'formatTime'>>) => {
     const progressPercentage = ((currentTime / (duration || 1)) * 100).toFixed(2)
     return (
       <>
@@ -17,6 +19,7 @@ export const ProgressBar = memo(
             style={{ width: `${progressPercentage}%` }}
           />
         </div>
+        {/* 可见进度条只有 2px，交互区域向上扩展到 10px，手机上也能拖动 */}
         <input
           type="range"
           min={0}
@@ -24,7 +27,11 @@ export const ProgressBar = memo(
           step={0.1}
           value={currentTime}
           onChange={handleProgressChange}
-          className="absolute bottom-0 left-1/2 h-[2px] w-screen -translate-x-1/2 cursor-pointer opacity-0"
+          aria-label="播放进度"
+          aria-valuetext={
+            formatTime ? `${formatTime(currentTime)} / ${formatTime(duration)}` : undefined
+          }
+          className="absolute bottom-0 left-1/2 z-20 h-2.5 w-screen -translate-x-1/2 cursor-pointer opacity-0"
         />
       </>
     )

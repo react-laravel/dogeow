@@ -48,6 +48,8 @@ interface LauncherContentProps {
   toggleMute: () => void
   switchToPrevTrack: () => void
   switchToNextTrack: () => void
+  /** <audio> 播放结束时的处理（单曲循环 / 切下一首） */
+  handleTrackEnded: () => void
   togglePlay: () => void
   markUserInteracted: () => void
   handleProgressChange: (e: React.ChangeEvent<HTMLInputElement>) => void
@@ -95,6 +97,7 @@ export function LauncherContent({
   toggleMute,
   switchToPrevTrack,
   switchToNextTrack,
+  handleTrackEnded,
   togglePlay,
   markUserInteracted,
   handleProgressChange,
@@ -256,7 +259,7 @@ export function LauncherContent({
         onLoadedMetadata={handleLoadedMetadata}
         onTimeUpdate={handleTimeUpdate}
         onError={handleAudioError}
-        onEnded={switchToNextTrack}
+        onEnded={handleTrackEnded}
         onCanPlay={() => setReadyToPlay(true)}
         loop={false}
         hidden

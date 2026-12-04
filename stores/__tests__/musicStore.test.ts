@@ -1,5 +1,10 @@
 import { renderHook, act } from '@testing-library/react'
-import { useMusicStore, type MusicTrack } from '../musicStore'
+import {
+  DEFAULT_FULLSCREEN_VISUALIZER,
+  normalizeVisualizerType,
+  useMusicStore,
+  type MusicTrack,
+} from '../musicStore'
 
 describe('musicStore', () => {
   const mockTracks: MusicTrack[] = [
@@ -311,5 +316,69 @@ describe('musicStore', () => {
     })
     expect(result.current.availableTracks).toEqual(newTracks)
     expect(result.current.availableTracks).toHaveLength(1)
+  })
+
+  describe('visualizerType', () => {
+    beforeEach(() => {
+      useMusicStore.setState({ visualizerType: 'spectrum' })
+    })
+
+    it('updates and persists the selected visualizer', () => {
+      act(() => {
+        useMusicStore.getState().setVisualizerType('ring')
+      })
+
+      expect(useMusicStore.getState().visualizerType).toBe('ring')
+      const stored = JSON.parse(localStorage.getItem('music-storage') ?? '{}')
+      expect(stored.state.visualizerType).toBe('ring')
+    })
+
+    it('ignores unknown visualizer types', () => {
+      act(() => {
+        useMusicStore
+          .getState()
+          .setVisualizerType(
+            'not-a-visualizer' as Parameters<
+              ReturnType<typeof useMusicStore.getState>['setVisualizerType']
+            >[0]
+          )
+      })
+
+      expect(useMusicStore.getState().visualizerType).toBe(DEFAULT_FULLSCREEN_VISUALIZER)
+    })
+
+    it('restores the saved visualizer after refresh', async () => {
+      localStorage.setItem(
+        'music-storage',
+        JSON.stringify({
+          state: { currentTrack: '', volume: 0.5, playMode: 'all', visualizerType: 'pulse' },
+          version: 3,
+        })
+      )
+
+      await act(async () => {
+        await useMusicStore.persist.rehydrate()
+      })
+
+      expect(useMusicStore.getState().visualizerType).toBe('pulse')
+    })
+
+    it('falls back to the default when old storage has no or an invalid visualizer', async () => {
+      localStorage.setItem(
+        'music-storage',
+        JSON.stringify({
+          state: { currentTrack: '', volume: 0.5, playMode: 'all', visualizerType: 'bogus' },
+          version: 2,
+        })
+      )
+
+      await act(async () => {
+        await useMusicStore.persist.rehydrate()
+      })
+
+      expect(useMusicStore.getState().visualizerType).toBe(DEFAULT_FULLSCREEN_VISUALIZER)
+      expect(normalizeVisualizerType(undefined)).toBe(DEFAULT_FULLSCREEN_VISUALIZER)
+      expect(normalizeVisualizerType('mirror')).toBe('mirror')
+    })
   })
 })

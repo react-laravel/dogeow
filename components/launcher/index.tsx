@@ -136,6 +136,7 @@ export function AppLauncher({
   const {
     switchToNextTrack,
     switchToPrevTrack,
+    handleTrackEnded,
     handleFullscreenTrackPlay,
     currentLyric,
     lyrics,
@@ -177,6 +178,9 @@ export function AppLauncher({
           analyserNode={audioManager.analyserNode}
           isPlaying={isPlaying}
           isMuted={isMuted}
+          volume={volume}
+          onVolumeChange={audioManager.setVolume}
+          onSeek={audioManager.seekTo}
           trackName={getCurrentTrackName() || '未知曲目'}
           onClose={() => {
             setIsFullscreenViz(false)
@@ -239,6 +243,7 @@ export function AppLauncher({
         toggleMute={toggleMute}
         switchToPrevTrack={switchToPrevTrack}
         switchToNextTrack={switchToNextTrack}
+        handleTrackEnded={handleTrackEnded}
         togglePlay={togglePlay}
         markUserInteracted={markUserInteracted}
         handleProgressChange={handleProgressChange}

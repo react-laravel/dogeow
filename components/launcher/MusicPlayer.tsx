@@ -1,7 +1,7 @@
 'use client'
 
 import React, { memo, useMemo, useState } from 'react'
-import { Maximize2, Pause, Play, Loader2 } from 'lucide-react'
+import { Maximize2, Pause, Play, Loader2, SkipForward } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { BackButton } from '@/components/ui/back-button'
 import type { MusicPlayerProps } from './types'
@@ -39,6 +39,7 @@ export const MusicPlayer = memo(
     hasLyrics,
     formatTime,
     togglePlay,
+    switchToNextTrack,
     toggleDisplayMode,
     onOpenFullscreen,
     showLogo = true,
@@ -100,6 +101,14 @@ export const MusicPlayer = memo(
                 )}
               </div>
             )}
+            {hasContent && availableTracks.length > 1 && (
+              <PlayerControlButton
+                onClick={switchToNextTrack}
+                title="下一首"
+                className="-ml-1 h-9 w-9"
+                icon={<SkipForward className={ICON_SIZE} />}
+              />
+            )}
           </div>
 
           <div className="relative z-10 min-w-0 flex-1 overflow-hidden">
@@ -118,10 +127,11 @@ export const MusicPlayer = memo(
           )}
 
           <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2 overflow-hidden">
+            {/* 手机上宽度有限，优先显示歌名 / 歌词，时间可在全屏页查看 */}
             {hasContent && (
               <button
                 type="button"
-                className="hover:bg-accent shrink-0 rounded-lg px-2 py-1.5 text-xs font-medium text-foreground/80 tabular-nums transition-colors"
+                className="hover:bg-accent hidden shrink-0 rounded-lg px-2 py-1.5 text-xs font-medium text-foreground/80 tabular-nums transition-colors sm:inline-flex"
                 onClick={() => setShowRemainingTime(prev => !prev)}
                 title={showRemainingTime ? '点击切换为已播放时间' : '点击切换为倒计时'}
                 aria-label={showRemainingTime ? '显示已播放时间' : '显示倒计时'}
@@ -145,6 +155,7 @@ export const MusicPlayer = memo(
             currentTime={currentTime}
             duration={duration}
             handleProgressChange={handleProgressChange}
+            formatTime={formatTime}
           />
         )}
       </div>

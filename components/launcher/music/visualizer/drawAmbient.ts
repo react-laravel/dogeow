@@ -111,7 +111,8 @@ export function drawSilk(
   const dt = Math.max(0, Math.min(deltaSeconds, 0.05))
   const baseHue = 210
   const baseSpawn = Math.floor(1 + avg * 3)
-  const expectedSpawns = Math.floor(baseSpawn / 2) * (0.3 + avg * 0.7) * 60 * dt
+  // 不对 baseSpawn / 2 取整：否则平均音量低于 1/3 时生成数恒为 0，安静段落完全没有雨
+  const expectedSpawns = (baseSpawn / 2) * (0.3 + avg * 0.7) * 60 * dt
   const spawnCount = Math.floor(expectedSpawns) + (Math.random() < expectedSpawns % 1 ? 1 : 0)
 
   for (let i = 0; i < spawnCount && drops.length < 100; i++) {

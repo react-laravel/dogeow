@@ -15,13 +15,14 @@ export const useAudioManager = () => {
     setCurrentTrack,
     setAvailableTracks,
     setIsPlaying: setStoreIsPlaying,
+    setVolume: setStoreVolume,
     availableTracks,
   } = useMusicStore()
 
   // Local state
   const [isPlaying, setIsPlaying] = useState(storeIsPlaying)
   const [isMuted, setIsMuted] = useState(false)
-  const [volume] = useState(musicVolume)
+  const [volume, setVolumeState] = useState(musicVolume)
   const [duration, setDuration] = useState(0)
   const [currentTime, setCurrentTime] = useState(0)
   const [audioError, setAudioError] = useState<string | null>(null)
@@ -185,6 +186,29 @@ export const useAudioManager = () => {
     setUserInteracted(true)
   }, [])
 
+  // 调节音量：同步到本地状态与持久化 store；拖到 0 以上时自动取消静音
+  const setVolume = useCallback(
+    (nextVolume: number) => {
+      const clamped = Math.max(0, Math.min(1, nextVolume))
+      setVolumeState(clamped)
+      setStoreVolume(clamped)
+      if (clamped > 0) {
+        setIsMuted(false)
+      }
+    },
+    [setStoreVolume]
+  )
+
+  // 跳转到指定时间（秒），供键盘快捷键等非 input 场景使用
+  const seekTo = useCallback((time: number) => {
+    const audio = audioRef.current
+    if (!audio) return
+    const max = Number.isFinite(audio.duration) ? audio.duration : Number.POSITIVE_INFINITY
+    const nextTime = Math.max(0, Math.min(max, time))
+    audio.currentTime = nextTime
+    setCurrentTime(nextTime)
+  }, [])
+
   return {
     // State
     isPlaying,
@@ -205,6 +229,8 @@ export const useAudioManager = () => {
     fetchAvailableTracks,
     setCurrentTrack,
     markUserInteracted,
+    setVolume,
+    seekTo,
     // Audio controller
     ...playback,
     analyserNode: visualizer.analyserNode,

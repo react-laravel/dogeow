@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { MusicPlayer } from '../MusicPlayer'
 
@@ -88,5 +88,30 @@ describe('MusicPlayer', () => {
 
     expect(screen.getByTestId('music-player-loading')).toBeInTheDocument()
     expect(screen.queryByTitle('暂停')).not.toBeInTheDocument()
+  })
+
+  it('offers a next-track button in the mini player when there are several tracks', () => {
+    const switchToNextTrack = vi.fn()
+    render(
+      <MusicPlayer
+        {...createProps({
+          switchToNextTrack,
+          availableTracks: [
+            { path: 'song.mp3', name: 'Song', duration: 120 },
+            { path: 'other.mp3', name: 'Other', duration: 90 },
+          ],
+        })}
+      />
+    )
+
+    fireEvent.click(screen.getByTitle('下一首'))
+
+    expect(switchToNextTrack).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides the next-track button with a single track', () => {
+    render(<MusicPlayer {...createProps()} />)
+
+    expect(screen.queryByTitle('下一首')).not.toBeInTheDocument()
   })
 })
