@@ -102,6 +102,7 @@
     "diff": "^8.0.3",
     "framer-motion": "^12.34.3",
     "highlight.js": "^11.11.1",
+    "hyphen": "^1.14.1",
     "ioredis": "^5.10.1",
     "isomorphic-dompurify": "^3.19.0",
     "katex": "^0.18.7",

@@ -17,6 +17,7 @@ import { EditWordDialog } from './EditWordDialog'
 import { toast } from 'sonner'
 import { useWordPronunciation } from '../hooks/useWordPronunciation'
 import { trackPendingMark } from '../utils/pendingMarks'
+import { syllabify } from '../utils/syllables'
 
 /** 横向滑动超过该距离（px）才判定为「记住了 / 记不住」 */
 const SWIPE_THRESHOLD = 80
@@ -57,6 +58,9 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
   const [showAIDialog, setShowAIDialog] = useState(false)
   const [showEditDialog, setShowEditDialog] = useState(false)
   const { cancel, playBritishPronunciation, playAmericanPronunciation } = useWordPronunciation()
+  // 点击单词切换音节分割；换词后自动恢复
+  const [syllablesFor, setSyllablesFor] = useState<string | null>(null)
+  const showSyllables = syllablesFor === word.content
 
   useEffect(() => {
     active.current = true
@@ -192,7 +196,15 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
               {word.is_review_word ? '复习词' : '新词'}
             </span>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight break-words sm:text-4xl">
-              {word.content}
+              <button
+                type="button"
+                onClick={() => setSyllablesFor(showSyllables ? null : word.content)}
+                aria-pressed={showSyllables}
+                title={showSyllables ? '点击恢复' : '点击按音节分割'}
+                className="focus-visible:ring-ring cursor-pointer rounded-md break-words focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {showSyllables ? syllabify(word.content) : word.content}
+              </button>
             </h2>
             {word.phonetic_us && (
               <p className="text-muted-foreground mt-2 text-sm break-words">/{word.phonetic_us}/</p>

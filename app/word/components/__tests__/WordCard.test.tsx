@@ -60,6 +60,38 @@ describe('WordCard', () => {
 
     expect(pronunciationMocks.playAmericanPronunciation).toHaveBeenCalledWith(sentence)
   })
+  it('toggles syllable splitting when the word is clicked', () => {
+    const { rerender } = render(
+      <WordCard
+        word={{ id: 1, content: 'institute', difficulty: 1, frequency: 1 }}
+        onResult={vi.fn()}
+      />
+    )
+
+    const wordButton = screen.getByRole('button', { name: 'institute' })
+    expect(wordButton.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(wordButton)
+    expect(screen.getByRole('button', { name: 'in-sti-tute' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'in-sti-tute' }))
+    expect(screen.getByRole('button', { name: 'institute' })).toBeDefined()
+
+    // 换词后恢复为未分割
+    fireEvent.click(screen.getByRole('button', { name: 'institute' }))
+    rerender(
+      <WordCard
+        word={{ id: 2, content: 'building', difficulty: 1, frequency: 1 }}
+        onResult={vi.fn()}
+      />
+    )
+    expect(screen.getByRole('button', { name: 'building' }).getAttribute('aria-pressed')).toBe(
+      'false'
+    )
+  })
+
   it.each([false, true])('respects automatic pronunciation = %s', async autoPronounce => {
     vi.useFakeTimers()
     render(
