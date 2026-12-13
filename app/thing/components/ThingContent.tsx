@@ -176,7 +176,6 @@ function ThingContent({
               <PaginationPrevious
                 onClick={handlePreviousPage}
                 className={currentPage <= 1 ? 'pointer-events-none opacity-50' : ''}
-                size="icon"
               />
             </PaginationItem>
 
@@ -202,7 +201,6 @@ function ThingContent({
               <PaginationNext
                 onClick={handleNextPage}
                 className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : ''}
-                size="icon"
               />
             </PaginationItem>
           </PaginationContent>
