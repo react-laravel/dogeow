@@ -132,19 +132,17 @@ export const BasicFiltersTabContent = memo<BasicFiltersTabContentProps>(
 
         <div className="space-y-1.5">
           <Label className="text-sm font-medium">状态</Label>
-          <div className="bg-muted border-border rounded-lg border px-2 py-0.5">
-            <select
-              value={filters.status || 'all'}
-              onChange={event => onStatusChange(event.target.value)}
-              className={`${selectClassName} border-none`}
-              aria-label="状态"
-            >
-              <option value="all">全部状态</option>
-              <option value="active">使用中</option>
-              <option value="archived">已归档</option>
-              <option value="expired">已过期</option>
-            </select>
-          </div>
+          <select
+            value={filters.status || 'all'}
+            onChange={event => onStatusChange(event.target.value)}
+            className={selectClassName}
+            aria-label="状态"
+          >
+            <option value="all">全部状态</option>
+            <option value="active">使用中</option>
+            <option value="archived">已归档</option>
+            <option value="expired">已过期</option>
+          </select>
         </div>
 
         <div className="space-y-1.5">
