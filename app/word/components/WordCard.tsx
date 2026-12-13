@@ -240,7 +240,7 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
               </div>
             )}
           </div>
-          {showTranslation ? (
+          {showTranslation && (
             <div className="space-y-5">
               <section>
                 <h3 className="mb-2 text-xs font-medium text-muted-foreground">释义</h3>
@@ -301,14 +301,6 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
                 </DropdownMenu>
               </div>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={toggleTranslation}
-              className="hover:bg-muted/40 focus-visible:ring-ring text-muted-foreground w-full rounded-xl border border-dashed px-4 py-8 text-center text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              轻触此处查看释义
-            </button>
           )}
         </div>
         <div className="bg-card sticky bottom-0 z-10 rounded-b-2xl border-t p-4 sm:px-8">

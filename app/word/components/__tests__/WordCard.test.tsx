@@ -230,18 +230,6 @@ describe('WordCard', () => {
     fireEvent.touchEnd(card)
     expect(onResult).toHaveBeenCalledWith(false)
   })
-  it('lets the dashed prompt area reveal the meaning', () => {
-    useWordStore.setState({ showTranslation: false })
-    render(
-      <WordCard
-        word={{ id: 1, content: 'test', explanation: '测试', difficulty: 1, frequency: 1 }}
-        autoPronounce={false}
-        onResult={vi.fn()}
-      />
-    )
-    fireEvent.click(screen.getByRole('button', { name: /轻触此处查看释义/ }))
-    expect(screen.getByText('测试')).toBeInTheDocument()
-  })
   it('reveals the explanation before offering memory actions', () => {
     useWordStore.setState({ showTranslation: false })
     render(
