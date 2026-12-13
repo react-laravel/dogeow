@@ -5,7 +5,7 @@ import { Word, UserWordSetting, LearningStatus, WordMemoryStatus } from '../type
 interface WordState {
   // 当前学习的单词列表（本轮初始词表，用于展示）
   currentWords: Word[]
-  // 学习队列（含「记不住」重新入队的词）
+  // 学习队列（含「尚未记住」重新入队的词）
   studyQueue: Word[]
   // 本轮初始单词数
   initialStudyCount: number

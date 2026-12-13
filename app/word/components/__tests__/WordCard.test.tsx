@@ -173,7 +173,7 @@ describe('WordCard', () => {
         onResult={onResult}
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: '记不住' }))
+    fireEvent.click(screen.getByRole('button', { name: '尚未记住' }))
     expect(markWord).not.toHaveBeenCalled()
     expect(onResult).toHaveBeenCalledWith(false)
   })
@@ -193,7 +193,7 @@ describe('WordCard', () => {
     expect(screen.getByText('钥匙')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'p' })
     expect(pronunciationMocks.playAmericanPronunciation).toHaveBeenLastCalledWith('key')
-    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(onResult).toHaveBeenCalledWith(false)
   })
   it('ignores shortcuts typed into a text field', () => {
@@ -228,7 +228,7 @@ describe('WordCard', () => {
     fireEvent.touchStart(card, { touches: [{ clientX: 100, clientY: 300 }] })
     fireEvent.touchMove(card, { touches: [{ clientX: 220, clientY: 310 }] })
     fireEvent.touchEnd(card)
-    expect(onResult).toHaveBeenCalledWith(true)
+    expect(onResult).toHaveBeenCalledWith(false)
   })
   it('lets the dashed prompt area reveal the meaning', () => {
     useWordStore.setState({ showTranslation: false })

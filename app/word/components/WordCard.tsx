@@ -19,7 +19,7 @@ import { useWordPronunciation } from '../hooks/useWordPronunciation'
 import { trackPendingMark } from '../utils/pendingMarks'
 import { syllabify } from '../utils/syllables'
 
-/** 横向滑动超过该距离（px）才判定为「记住了 / 记不住」 */
+/** 横向滑动超过该距离（px）才判定为「记住了 / 尚未记住」 */
 const SWIPE_THRESHOLD = 80
 
 /** 后台保存标记结果；失败时提示并允许重试，不阻塞下一张卡片 */
@@ -98,7 +98,7 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
     }
   }
 
-  // 键盘操作：空格 / 回车查看释义，← / 1 记不住，→ / 2 记住了，P 朗读
+  // 键盘操作：空格 / 回车查看释义，← / 1 记住了，→ / 2 尚未记住，P 朗读
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey)
       return
@@ -116,7 +116,7 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
       case '2':
         if (!showTranslation || isMarking) return
         event.preventDefault()
-        void handleMark(event.key === 'ArrowRight' || event.key === '2')
+        void handleMark(event.key === 'ArrowLeft' || event.key === '1')
         break
       case 'p':
       case 'P':
@@ -132,7 +132,7 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [dialogOpen])
 
-  // 手势：释义展开后左滑「记不住」、右滑「记住了」
+  // 手势：释义展开后左滑「记住了」、右滑「尚未记住」
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const [dragX, setDragX] = useState(0)
   const canSwipe = showTranslation && !isMarking
@@ -159,10 +159,10 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
     touchStart.current = null
     const dx = dragX
     setDragX(0)
-    if (Math.abs(dx) >= SWIPE_THRESHOLD) void handleMark(dx > 0)
+    if (Math.abs(dx) >= SWIPE_THRESHOLD) void handleMark(dx < 0)
   }
   const swipeHint =
-    dragX >= SWIPE_THRESHOLD ? 'remember' : dragX <= -SWIPE_THRESHOLD ? 'forget' : null
+    dragX <= -SWIPE_THRESHOLD ? 'remember' : dragX >= SWIPE_THRESHOLD ? 'forget' : null
 
   return (
     <>
@@ -307,8 +307,7 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
               onClick={toggleTranslation}
               className="hover:bg-muted/40 focus-visible:ring-ring text-muted-foreground w-full rounded-xl border border-dashed px-4 py-8 text-center text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
-              先回想一下，这个单词是什么意思？
-              <span className="mt-1 block text-xs opacity-80">轻触此处查看释义</span>
+              轻触此处查看释义
             </button>
           )}
         </div>
@@ -317,21 +316,21 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
             <div className="grid grid-cols-2 gap-3">
               <Button
                 size="lg"
-                variant="outline"
                 disabled={isMarking}
                 aria-keyshortcuts="ArrowLeft 1"
-                onClick={() => void handleMark(false)}
+                onClick={() => void handleMark(true)}
               >
-                记不住
+                {isMarking ? '保存中…' : '记住了'}
                 <Kbd>←</Kbd>
               </Button>
               <Button
                 size="lg"
+                variant="outline"
                 disabled={isMarking}
                 aria-keyshortcuts="ArrowRight 2"
-                onClick={() => void handleMark(true)}
+                onClick={() => void handleMark(false)}
               >
-                {isMarking ? '保存中…' : '记住了'}
+                尚未记住
                 <Kbd>→</Kbd>
               </Button>
             </div>
@@ -347,9 +346,11 @@ export function WordCard({ word, autoPronounce = true, onResult }: WordCardProps
               <Kbd>空格</Kbd>
             </Button>
           )}
-          <p className="text-muted-foreground mt-2 hidden text-center text-xs pointer-coarse:block">
-            {showTranslation ? '左滑记不住 · 右滑记住了' : '想一想再看释义，答案更容易记住'}
-          </p>
+          {showTranslation && (
+            <p className="text-muted-foreground mt-2 hidden text-center text-xs pointer-coarse:block">
+              左滑记住了 · 右滑尚未记住
+            </p>
+          )}
           <p className="text-muted-foreground mt-2 hidden text-center text-xs pointer-fine:block">
             按 P 朗读单词
           </p>

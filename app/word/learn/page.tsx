@@ -13,7 +13,7 @@ import { mutate as mutateCache } from 'swr'
 import { CheckCircle2, BookX } from 'lucide-react'
 import Link from 'next/link'
 import { PageContainer } from '@/components/layout'
-import { RetryNotice, StudyHeader } from '../components/WordPageHeader'
+import { StudyHeader } from '../components/WordPageHeader'
 import { waitForPendingMarks } from '../utils/pendingMarks'
 import { getWordStudyPlanKey, normalizeWordsResponse, type Word } from '../types'
 
@@ -46,8 +46,6 @@ export default function LearnPage() {
   const [isCompleting, setIsCompleting] = useState(false)
   const [hasConfirmedContinue, setHasConfirmedContinue] = useState(false)
   const [cardNonce, setCardNonce] = useState(0)
-  // 本轮「记不住」后放回队尾、尚未记住的单词
-  const [retryIds, setRetryIds] = useState<Set<number>>(() => new Set())
   const requestIdRef = useRef(0)
   const initialPlanRef = useRef<string | null>(null)
   const [group, setGroup] = useState<{
@@ -82,7 +80,6 @@ export default function LearnPage() {
         const freshWords = normalizeWordsResponse(response)
         if (start) {
           reset()
-          setRetryIds(new Set())
           if (freshWords.length > 0) {
             setCurrentWords(freshWords)
             startStudy('learning', planKey)
@@ -157,14 +154,6 @@ export default function LearnPage() {
 
   const handleWordResult = (remembered: boolean) => {
     setCardNonce(n => n + 1)
-    const wordId = getCurrentWord()?.id
-    if (wordId !== undefined)
-      setRetryIds(ids => {
-        const next = new Set(ids)
-        if (remembered) next.delete(wordId)
-        else next.add(wordId)
-        return next
-      })
     const isSessionComplete = resolveCurrentWord(remembered)
     if (isSessionComplete) {
       void handleComplete()
@@ -355,7 +344,6 @@ export default function LearnPage() {
         completed={completedInSession}
         total={progressTotal}
       />
-      <RetryNotice count={retryIds.size} />
       {currentWord && (
         <div key={`card-wrapper-${currentWord.id}-${cardNonce}`} className="animate-card-enter">
           <WordCard

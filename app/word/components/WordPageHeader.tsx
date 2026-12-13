@@ -80,13 +80,3 @@ export function StudyHeader({
     </div>
   )
 }
-
-/** 「记不住」的单词会放回队尾，提示还要再过几个 */
-export function RetryNotice({ count }: { count: number }) {
-  if (count === 0) return null
-  return (
-    <p role="status" className="text-muted-foreground -mt-2 mb-4 text-xs">
-      {count} 个没记住的单词已放回队尾，稍后会再出现
-    </p>
-  )
-}

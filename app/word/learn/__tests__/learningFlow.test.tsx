@@ -136,8 +136,7 @@ it('requeues forgotten words with a notice and checks in only after marks are sa
 
   expect(await screen.findByRole('heading', { name: 'word-1' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '查看释义' }))
-  fireEvent.click(screen.getByRole('button', { name: '记不住' }))
-  expect(await screen.findByText('1 个没记住的单词已放回队尾，稍后会再出现')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '尚未记住' }))
 
   expect(await screen.findByRole('heading', { name: 'word-2' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '查看释义' }))
@@ -146,7 +145,6 @@ it('requeues forgotten words with a notice and checks in only after marks are sa
   expect(await screen.findByRole('heading', { name: 'word-1' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '查看释义' }))
   fireEvent.click(screen.getByRole('button', { name: '记住了' }))
-  expect(screen.queryByText(/没记住的单词已放回队尾/)).not.toBeInTheDocument()
 
   await waitFor(() => expect(calls).toContain('/word/mark/1'))
   expect(calls).not.toContain('/word/check-in')
