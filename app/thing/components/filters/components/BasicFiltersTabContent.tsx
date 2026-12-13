@@ -165,21 +165,19 @@ export const BasicFiltersTabContent = memo<BasicFiltersTabContentProps>(
 
         <div className="space-y-1.5">
           <Label className="text-sm font-medium">标签</Label>
-          <div className="bg-muted border-border rounded-lg border px-2 py-0.5">
-            <TagSelector
-              tags={tags}
-              selectedTags={
-                typeof filters.tags === 'string'
-                  ? filters.tags.split(',').filter(Boolean)
-                  : Array.isArray(filters.tags)
-                    ? filters.tags.map(t => t.toString())
-                    : []
-              }
-              onChange={onTagsChange}
-              placeholder="选择标签"
-              dropdownDirection="up"
-            />
-          </div>
+          <TagSelector
+            tags={tags}
+            selectedTags={
+              typeof filters.tags === 'string'
+                ? filters.tags.split(',').filter(Boolean)
+                : Array.isArray(filters.tags)
+                  ? filters.tags.map(t => t.toString())
+                  : []
+            }
+            onChange={onTagsChange}
+            placeholder="选择标签"
+            dropdownDirection="up"
+          />
         </div>
       </div>
     )
