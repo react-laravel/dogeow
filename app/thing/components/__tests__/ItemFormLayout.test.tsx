@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import ItemFormLayout from '../ItemFormLayout'
 
 // Mock AutoSaveStatus
@@ -64,8 +64,9 @@ describe('ItemFormLayout', () => {
   it('calls onBack when back button is clicked', () => {
     const onBack = vi.fn()
     render(<ItemFormLayout {...defaultProps} onBack={onBack} />)
-    // Back button would be rendered by children or parent
     expect(onBack).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '返回' }))
+    expect(onBack).toHaveBeenCalledTimes(1)
   })
 
   it('renders footer when provided', () => {

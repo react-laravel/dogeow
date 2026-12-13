@@ -1,6 +1,8 @@
 'use client'
 
 import { ReactNode } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { PillTabsList, PillTabsTrigger } from '@/components/ui/pill-tabs'
 import { PageContainer, PageTitle } from '@/components/layout'
@@ -31,7 +33,17 @@ export default function ItemFormLayout({
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onBack}
+            className="h-10 w-10 shrink-0"
+            aria-label="返回"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <PageTitle>{title}</PageTitle>
           {autoSaving !== undefined && lastSaved !== undefined && (
             <AutoSaveStatus autoSaving={autoSaving} lastSaved={lastSaved} />
