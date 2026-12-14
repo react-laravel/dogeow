@@ -7,8 +7,6 @@ export interface VisualizerFrame {
   height: number
   /** 完整分辨率的频谱数据（0–255） */
   frequency: Uint8Array
-  /** 时域波形数据（128 为静音中线） */
-  timeDomain: Uint8Array
   palette: VisualizerPalette
   /** 距上一帧的秒数（首帧为 0），用于与帧率无关的动画 */
   deltaSeconds: number

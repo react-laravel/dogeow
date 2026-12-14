@@ -98,7 +98,7 @@ export function useAudioVisualizer(options: UseAudioVisualizerOptions): UseAudio
         const gainNode = audioContext.createGain()
         const source = audioContext.createMediaElementSource(audioElement)
 
-        // 256 点 FFT：128 个频段 + 256 个时域采样，供环形频谱 / 示波器等效果使用；
+        // 256 点 FFT：128 个频段，供环形频谱等效果使用；
         // 旧版效果在绘制时会压缩回 32 个频段，保持原有观感
         analyser.fftSize = 256
         analyser.smoothingTimeConstant = 0.8

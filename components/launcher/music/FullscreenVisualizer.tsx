@@ -5,7 +5,12 @@ import { createPortal } from 'react-dom'
 import { AudioVisualizer } from './visualizer'
 import { cn } from '@/lib/helpers'
 import { Tabs } from '@/components/ui/tabs'
-import { useMusicStore, type MusicTrack, type PlayMode } from '@/stores/musicStore'
+import {
+  useMusicStore,
+  type FullscreenPanel,
+  type MusicTrack,
+  type PlayMode,
+} from '@/stores/musicStore'
 import type { LyricLine } from './lyrics'
 import type { LyricsState } from './useTrackLyrics'
 import {
@@ -54,8 +59,8 @@ interface FullscreenVisualizerProps {
   lyrics?: LyricLine[]
   activeLyricIndex?: number
   lyricsStatus?: LyricsState
-  activePanel?: 'lyrics' | 'playlist'
-  onActivePanelChange?: (panel: 'lyrics' | 'playlist') => void
+  activePanel?: FullscreenPanel
+  onActivePanelChange?: (panel: FullscreenPanel) => void
 }
 
 export function FullscreenVisualizer({
@@ -95,15 +100,21 @@ export function FullscreenVisualizer({
   const vizType = useMusicStore(state => state.visualizerType)
   const setVizType = useMusicStore(state => state.setVisualizerType)
   const [showControls, setShowControls] = useState(true)
-  const [activePanel, setActivePanel] = useState<'lyrics' | 'playlist'>(
-    controlledPanel ?? 'playlist'
-  )
+  const [activePanel, setActivePanel] = useState<FullscreenPanel>(controlledPanel ?? 'playlist')
+  const [selectedArtist, setSelectedArtist] = useState<string | null>(null)
   const [isPlayModeMenuOpen, setIsPlayModeMenuOpen] = useState(false)
   const [showRemainingTime, setShowRemainingTime] = useState(false)
   const [isLandscape, setIsLandscape] = useState(false)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const canShowPlaylist = Boolean((onTrackPlay || onTrackSelect) && availableTracks.length > 0)
   const resolvedPanel = canShowPlaylist ? (controlledPanel ?? activePanel) : 'lyrics'
+  const currentArtist =
+    availableTracks.find(track => track.path === currentTrack)?.artist?.trim() || null
+
+  const changePanel = (panel: FullscreenPanel) => {
+    setActivePanel(panel)
+    onActivePanelChange?.(panel)
+  }
 
   useEffect(() => {
     if (controlledPanel) {
@@ -115,7 +126,7 @@ export function FullscreenVisualizer({
   const resetHideTimer = useCallback(() => {
     setShowControls(true)
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
-    if (resolvedPanel === 'playlist' || isPlayModeMenuOpen) {
+    if (resolvedPanel !== 'lyrics' || isPlayModeMenuOpen) {
       return
     }
     const timer = setTimeout(() => setShowControls(false), 3000)
@@ -223,9 +234,7 @@ export function FullscreenVisualizer({
     <Tabs
       value={resolvedPanel}
       onValueChange={value => {
-        const nextPanel = value as 'lyrics' | 'playlist'
-        setActivePanel(nextPanel)
-        onActivePanelChange?.(nextPanel)
+        changePanel(value as FullscreenPanel)
       }}
       className="safe-area-top safe-area-right safe-area-left fixed inset-0 z-[100] flex flex-col gap-0 bg-black text-white"
       onMouseMove={resetHideTimer}
@@ -270,6 +279,8 @@ export function FullscreenVisualizer({
           setShowRemainingTime={setShowRemainingTime}
           formatTime={formatTime}
           onTrackPlay={onTrackPlay}
+          selectedArtist={selectedArtist}
+          onSelectArtist={setSelectedArtist}
           lyrics={lyrics}
           activeLyricIndex={activeLyricIndex}
           lyricsStatus={lyricsStatus}
@@ -286,6 +297,11 @@ export function FullscreenVisualizer({
         vizType={vizType}
         setVizType={setVizType}
         trackName={trackName}
+        artistName={canShowPlaylist ? currentArtist : null}
+        onArtistClick={() => {
+          setSelectedArtist(currentArtist)
+          changePanel('artists')
+        }}
         onClose={onClose}
         isMuted={isMuted}
         onToggleMute={onToggleMute}

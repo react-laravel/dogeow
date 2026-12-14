@@ -8,9 +8,6 @@ import { drawWave, drawWaveformHistory } from './drawWave'
 import { drawSpectrum } from './drawSpectrum'
 import { drawParticles, drawSilk, type RainDrop } from './drawAmbient'
 import { drawRing, createRingState } from './drawRing'
-import { drawOscilloscope } from './drawOscilloscope'
-import { drawMirror, createMirrorState } from './drawMirror'
-import { drawPulse, createPulseState } from './drawPulse'
 import { downsampleBins, LEGACY_BIN_COUNT } from './audioData'
 import { getPrimaryColor } from './colors'
 import { createPalette, type VisualizerPalette } from './palette'
@@ -23,7 +20,7 @@ const PALETTE_REFRESH_MS = 1000
 const REDUCED_MOTION_FRAME_MS = 1000 / 12
 
 /** 使用完整分辨率数据和统一 frame 输入的新版可视化 */
-const MODERN_TYPES = new Set<VisualizerType>(['ring', 'oscilloscope', 'mirror', 'pulse'])
+const MODERN_TYPES = new Set<VisualizerType>(['ring'])
 
 export const isModernVisualizer = (type: VisualizerType) => MODERN_TYPES.has(type)
 
@@ -49,7 +46,6 @@ export const AudioVisualizerCanvas: React.FC<AudioVisualizerProps> = ({
   const animationFrameRef = useRef<number | null>(null)
   const dataArrayRef = useRef<Uint8Array | null>(null)
   const legacyArrayRef = useRef<Uint8Array>(new Uint8Array(LEGACY_BIN_COUNT))
-  const timeArrayRef = useRef<Uint8Array | null>(null)
   const prevTypeRef = useRef<VisualizerType>(type)
   const waveformHistoryRef = useRef<number[][]>([])
   const particlesRef = useRef<
@@ -58,17 +54,12 @@ export const AudioVisualizerCanvas: React.FC<AudioVisualizerProps> = ({
   const silkPointsRef = useRef<RainDrop[]>([])
   const spectrumSmoothedRef = useRef<Float32Array | null>(null)
   const ringStateRef = useRef(createRingState())
-  const mirrorStateRef = useRef(createMirrorState())
-  const pulseStateRef = useRef(createPulseState())
   const paletteRef = useRef<{ palette: VisualizerPalette; readAt: number } | null>(null)
   const animationTimeRef = useRef(0)
 
   useEffect(() => {
     if (analyserNode) {
       dataArrayRef.current = new Uint8Array(analyserNode.frequencyBinCount)
-      timeArrayRef.current = new Uint8Array(
-        analyserNode.fftSize || analyserNode.frequencyBinCount * 2
-      )
     }
   }, [analyserNode])
 
@@ -142,16 +133,11 @@ export const AudioVisualizerCanvas: React.FC<AudioVisualizerProps> = ({
       }
 
       if (isModernVisualizer(type)) {
-        const timeDomain = timeArrayRef.current ?? new Uint8Array(0)
-        if (type === 'oscilloscope' && timeDomain.length > 0) {
-          analyserNode.getByteTimeDomainData(timeDomain as Uint8Array<ArrayBuffer>)
-        }
         const frame: VisualizerFrame = {
           ctx,
           width,
           height,
           frequency,
-          timeDomain,
           palette: getPalette(now),
           deltaSeconds,
           time: animationTimeRef.current,
@@ -161,15 +147,6 @@ export const AudioVisualizerCanvas: React.FC<AudioVisualizerProps> = ({
         switch (type) {
           case 'ring':
             drawRing(frame, ringStateRef.current)
-            break
-          case 'oscilloscope':
-            drawOscilloscope(frame)
-            break
-          case 'mirror':
-            drawMirror(frame, mirrorStateRef.current)
-            break
-          case 'pulse':
-            drawPulse(frame, pulseStateRef.current)
             break
         }
       } else {

@@ -6,6 +6,7 @@ import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/helpers'
 import {
   FULLSCREEN_VISUALIZER_TYPES,
+  type FullscreenPanel,
   type FullscreenVisualizerType,
   type PlayMode,
 } from '@/stores/musicStore'
@@ -14,9 +15,6 @@ import { RepeatModeButton } from './RepeatModeButton'
 const VISUALIZER_LABELS: Record<FullscreenVisualizerType, string> = {
   spectrum: '频谱',
   ring: '环形',
-  oscilloscope: '示波器',
-  mirror: '镜像',
-  pulse: '光环',
   bars6: '宽柱',
   particles: '星空',
   silk: '雨',
@@ -38,12 +36,15 @@ export function getAdjacentVisualizerType(
 
 interface FullscreenVisualizerControlsProps {
   showControls: boolean
-  resolvedPanel: 'lyrics' | 'playlist'
+  resolvedPanel: FullscreenPanel
   isLandscape: boolean
   canShowPlaylist: boolean
   vizType: FullscreenVisualizerType
   setVizType: (type: FullscreenVisualizerType) => void
   trackName: string
+  /** 当前歌曲的歌手，点击后打开该歌手的歌曲 */
+  artistName?: string | null
+  onArtistClick?: () => void
   onClose: () => void
   isMuted: boolean
   onToggleMute: () => void
@@ -66,6 +67,12 @@ function PlaylistTabs() {
   return (
     <TabsList className="h-8 bg-white/10 text-white/55 backdrop-blur-sm">
       <TabsTrigger
+        value="artists"
+        className="min-w-20 border-0 px-3 text-xs text-white/60 data-[state=active]:bg-white/20 data-[state=active]:text-white"
+      >
+        歌手
+      </TabsTrigger>
+      <TabsTrigger
         value="playlist"
         className="min-w-24 border-0 px-3 text-xs text-white/60 data-[state=active]:bg-white/20 data-[state=active]:text-white"
       >
@@ -78,6 +85,27 @@ function PlaylistTabs() {
         歌词
       </TabsTrigger>
     </TabsList>
+  )
+}
+
+function ArtistLink({
+  artistName,
+  onArtistClick,
+}: {
+  artistName?: string | null
+  onArtistClick?: () => void
+}) {
+  if (!artistName || !onArtistClick) return null
+
+  return (
+    <button
+      type="button"
+      onClick={onArtistClick}
+      className="max-w-full truncate text-sm text-white/65 underline-offset-4 drop-shadow transition-colors hover:text-white hover:underline"
+      title={`查看 ${artistName} 的歌曲`}
+    >
+      {artistName}
+    </button>
   )
 }
 
@@ -151,6 +179,8 @@ export function FullscreenVisualizerControls({
   vizType,
   setVizType,
   trackName,
+  artistName,
+  onArtistClick,
   onClose,
   isMuted,
   onToggleMute,
@@ -168,7 +198,7 @@ export function FullscreenVisualizerControls({
   handleProgressChange,
   formatTime,
 }: FullscreenVisualizerControlsProps) {
-  const isVisible = showControls || resolvedPanel === 'playlist'
+  const isVisible = showControls || resolvedPanel !== 'lyrics'
   const progressPercent =
     duration > 0 ? Math.min(100, (currentTime / duration) * 100).toFixed(2) : '0'
   return (
@@ -199,9 +229,12 @@ export function FullscreenVisualizerControls({
               </div>
             )}
             <div className="flex items-center justify-center gap-2">
-              <h2 className="min-w-0 max-w-full truncate text-center text-lg font-medium text-white drop-shadow-lg">
-                {trackName}
-              </h2>
+              <div className="min-w-0 max-w-full text-center">
+                <h2 className="truncate text-lg font-medium text-white drop-shadow-lg">
+                  {trackName}
+                </h2>
+                <ArtistLink artistName={artistName} onArtistClick={onArtistClick} />
+              </div>
             </div>
             <div className="absolute right-0 flex items-center gap-2">
               <button
@@ -217,9 +250,10 @@ export function FullscreenVisualizerControls({
         ) : (
           <>
             <div className="relative flex items-center justify-center">
-              <h2 className="min-w-0 px-12 text-center text-lg font-medium text-white drop-shadow-lg">
-                {trackName}
-              </h2>
+              <div className="min-w-0 px-12 text-center">
+                <h2 className="text-lg font-medium text-white drop-shadow-lg">{trackName}</h2>
+                <ArtistLink artistName={artistName} onArtistClick={onArtistClick} />
+              </div>
               <button
                 onClick={onClose}
                 className="absolute right-0 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 backdrop-blur-sm transition-colors hover:bg-white/20"

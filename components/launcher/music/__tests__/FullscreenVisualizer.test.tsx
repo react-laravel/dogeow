@@ -70,12 +70,12 @@ describe('getAdjacentVisualizerType', () => {
 
 describe('FullscreenVisualizer', () => {
   it('offers every visualizer and marks the stored one as selected', () => {
-    useMusicStore.setState({ visualizerType: 'mirror' })
+    useMusicStore.setState({ visualizerType: 'silk' })
     renderVisualizer()
 
     expect(screen.getAllByRole('radio')).toHaveLength(VISUALIZER_TYPES.length)
-    expect(screen.getByRole('radio', { name: '镜像' })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByTestId('visualizer')).toHaveAttribute('data-type', 'mirror')
+    expect(screen.getByRole('radio', { name: '雨' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByTestId('visualizer')).toHaveAttribute('data-type', 'silk')
   })
 
   it('switches visualizer on click and remembers the choice', () => {
@@ -156,5 +156,76 @@ describe('FullscreenVisualizer', () => {
     fireEvent.change(screen.getByRole('slider', { name: '音量' }), { target: { value: '0.8' } })
 
     expect(props.onVolumeChange).toHaveBeenCalledWith(0.8)
+  })
+
+  describe('artists panel', () => {
+    const tracks = [
+      {
+        path: '/music/a.mp3',
+        name: '春庭雪 - 等什么君(邓寓君)',
+        title: '春庭雪',
+        artist: '等什么君(邓寓君)',
+        cover: 'https://cdn.example.com/a.jpg',
+        duration: 200,
+      },
+      {
+        path: '/music/b.mp3',
+        name: '晴天 - 周杰伦',
+        title: '晴天',
+        artist: '周杰伦',
+        cover: null,
+        duration: 260,
+      },
+      {
+        path: '/music/c.mp3',
+        name: '关山酒 - 等什么君(邓寓君)',
+        title: '关山酒',
+        artist: '等什么君(邓寓君)',
+        cover: null,
+        duration: 220,
+      },
+    ]
+
+    const renderWithTracks = () =>
+      renderVisualizer({
+        activePanel: undefined,
+        onActivePanelChange: vi.fn(),
+        availableTracks: tracks,
+        currentTrack: '/music/b.mp3',
+        onTrackPlay: vi.fn(),
+      })
+
+    it('opens the current artist from the header and plays their songs', () => {
+      const props = renderWithTracks()
+
+      fireEvent.click(screen.getByTitle('查看 周杰伦 的歌曲'))
+
+      expect(props.onActivePanelChange).toHaveBeenCalledWith('artists')
+      expect(screen.getByRole('heading', { name: '周杰伦' })).toBeInTheDocument()
+      expect(screen.getByText('1 首')).toBeInTheDocument()
+      // 歌手页只显示歌名，不重复歌手
+      expect(screen.getByText('晴天')).toBeInTheDocument()
+
+      fireEvent.click(screen.getAllByRole('button', { name: '暂停 晴天 - 周杰伦' })[0])
+      expect(props.onTrackPlay).toHaveBeenCalledWith('/music/b.mp3')
+    })
+
+    it('lists artists with covers and opens one from the grid', () => {
+      renderWithTracks()
+      fireEvent.click(screen.getByTitle('查看 周杰伦 的歌曲'))
+      fireEvent.click(screen.getByRole('button', { name: '返回歌手列表' }))
+
+      const artistButton = screen.getByRole('button', { name: '等什么君(邓寓君)，2 首' })
+      expect(artistButton.querySelector('img')?.getAttribute('src')).toContain(
+        encodeURIComponent('https://cdn.example.com/a.jpg')
+      )
+      // 没有封面的歌手显示首字
+      expect(screen.getByRole('button', { name: '周杰伦，1 首' })).toHaveTextContent('周')
+
+      fireEvent.click(artistButton)
+      expect(screen.getByRole('heading', { name: '等什么君(邓寓君)' })).toBeInTheDocument()
+      expect(screen.getByText('春庭雪')).toBeInTheDocument()
+      expect(screen.getByText('关山酒')).toBeInTheDocument()
+    })
   })
 })

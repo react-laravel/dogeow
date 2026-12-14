@@ -6,7 +6,16 @@ export interface MusicTrack {
   name: string
   duration: number
   hasLyrics?: boolean
+  /** 按「歌名 - 歌手」从文件名解析出的歌名 */
+  title?: string
+  /** 歌手，文件名里没有时为 null */
+  artist?: string | null
+  /** 与音频同名的封面图片地址 */
+  cover?: string | null
 }
+
+/** 全屏播放器的内容面板 */
+export type FullscreenPanel = 'artists' | 'playlist' | 'lyrics'
 
 // 播放模式类型
 export type PlayMode = 'none' | 'all' | 'one' | 'shuffle'
@@ -16,9 +25,6 @@ export type AudioPlaybackMode = 'auto' | 'visualizer' | 'native'
 export const FULLSCREEN_VISUALIZER_TYPES = [
   'spectrum',
   'ring',
-  'oscilloscope',
-  'mirror',
-  'pulse',
   'bars6',
   'particles',
   'silk',

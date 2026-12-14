@@ -5,16 +5,10 @@ import { AudioVisualizerCanvas, isModernVisualizer } from '../AudioVisualizerCan
 const drawRing = vi.fn()
 const drawSpectrum = vi.fn()
 const drawBars = vi.fn()
-const drawOscilloscope = vi.fn()
 
 vi.mock('../drawRing', () => ({
   drawRing: (...args: unknown[]) => drawRing(...args),
   createRingState: () => ({}),
-}))
-vi.mock('../drawMirror', () => ({ drawMirror: vi.fn(), createMirrorState: () => ({}) }))
-vi.mock('../drawPulse', () => ({ drawPulse: vi.fn(), createPulseState: () => ({}) }))
-vi.mock('../drawOscilloscope', () => ({
-  drawOscilloscope: (...args: unknown[]) => drawOscilloscope(...args),
 }))
 vi.mock('../drawSpectrum', () => ({
   drawSpectrum: (...args: unknown[]) => drawSpectrum(...args),
@@ -30,7 +24,6 @@ function createAnalyser(binCount = 128) {
     frequencyBinCount: binCount,
     fftSize: binCount * 2,
     getByteFrequencyData: vi.fn((array: Uint8Array) => array.fill(100)),
-    getByteTimeDomainData: vi.fn((array: Uint8Array) => array.fill(128)),
   } as unknown as AnalyserNode
 }
 
@@ -81,7 +74,6 @@ afterEach(() => {
 describe('AudioVisualizerCanvas', () => {
   it('classifies the new full-resolution visualizers', () => {
     expect(isModernVisualizer('ring')).toBe(true)
-    expect(isModernVisualizer('oscilloscope')).toBe(true)
     expect(isModernVisualizer('spectrum')).toBe(false)
     expect(isModernVisualizer('bars6')).toBe(false)
   })
@@ -96,15 +88,6 @@ describe('AudioVisualizerCanvas', () => {
       expect.objectContaining({ hue: expect.any(Number), lightness: expect.any(Number) })
     )
     expect(frame.reducedMotion).toBe(false)
-  })
-
-  it('reads time-domain data only for the oscilloscope', () => {
-    const analyser = createAnalyser()
-    render(<AudioVisualizerCanvas analyserNode={analyser} isPlaying={true} type="oscilloscope" />)
-
-    expect(drawOscilloscope).toHaveBeenCalledTimes(1)
-    expect(analyser.getByteTimeDomainData).toHaveBeenCalledTimes(1)
-    expect(drawOscilloscope.mock.calls[0][0].timeDomain).toHaveLength(256)
   })
 
   it('downsamples data to 32 bins for the legacy bar renderer', () => {

@@ -351,7 +351,7 @@ describe('musicStore', () => {
       localStorage.setItem(
         'music-storage',
         JSON.stringify({
-          state: { currentTrack: '', volume: 0.5, playMode: 'all', visualizerType: 'pulse' },
+          state: { currentTrack: '', volume: 0.5, playMode: 'all', visualizerType: 'silk' },
           version: 3,
         })
       )
@@ -360,7 +360,7 @@ describe('musicStore', () => {
         await useMusicStore.persist.rehydrate()
       })
 
-      expect(useMusicStore.getState().visualizerType).toBe('pulse')
+      expect(useMusicStore.getState().visualizerType).toBe('silk')
     })
 
     it('falls back to the default when old storage has no or an invalid visualizer', async () => {
@@ -378,7 +378,9 @@ describe('musicStore', () => {
 
       expect(useMusicStore.getState().visualizerType).toBe(DEFAULT_FULLSCREEN_VISUALIZER)
       expect(normalizeVisualizerType(undefined)).toBe(DEFAULT_FULLSCREEN_VISUALIZER)
-      expect(normalizeVisualizerType('mirror')).toBe('mirror')
+      expect(normalizeVisualizerType('ring')).toBe('ring')
+      // 已移除的效果（示波器 / 镜像 / 光环）回退到默认
+      expect(normalizeVisualizerType('mirror')).toBe(DEFAULT_FULLSCREEN_VISUALIZER)
     })
   })
 })

@@ -9,9 +9,6 @@ export type VisualizerType =
   | 'particles'
   | 'silk'
   | 'ring'
-  | 'oscilloscope'
-  | 'mirror'
-  | 'pulse'
 
 export interface AudioVisualizerProps {
   analyserNode: AnalyserNode | null

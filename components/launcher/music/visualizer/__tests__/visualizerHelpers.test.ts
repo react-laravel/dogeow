@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { downsampleBins, getBandEnergy, logBinIndex, smoothTowards } from '../audioData'
 import { createPalette, paletteColor, rgbToHsl } from '../palette'
 import { frameDecay } from '../frame'
-import { isBeat } from '../drawPulse'
 
 describe('audioData helpers', () => {
   it('downsamples bins by averaging each range', () => {
@@ -72,12 +71,5 @@ describe('animation helpers', () => {
     expect(frameDecay(0.5, 1 / 60)).toBeCloseTo(0.5)
     expect(frameDecay(0.5, 2 / 60)).toBeCloseTo(0.25)
     expect(frameDecay(0.5, 0)).toBeCloseTo(0.5)
-  })
-
-  it('detects bass beats only above the running average and after cooldown', () => {
-    expect(isBeat(0.8, 0.5, 0)).toBe(true)
-    expect(isBeat(0.8, 0.5, 0.1)).toBe(false)
-    expect(isBeat(0.55, 0.5, 0)).toBe(false)
-    expect(isBeat(0.2, 0.1, 0)).toBe(false)
   })
 })

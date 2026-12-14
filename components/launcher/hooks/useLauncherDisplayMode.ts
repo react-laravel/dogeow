@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef, startTransition } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import type { useSearchManager } from '@/hooks/useSearchManager'
+import type { FullscreenPanel } from '@/stores/musicStore'
 
 export type DisplayMode = 'music' | 'apps' | 'settings' | 'auth' | 'search-result'
 
@@ -33,7 +34,7 @@ export function useLauncherDisplayMode({
   const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false)
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false)
   const [isFullscreenViz, setIsFullscreenViz] = useState(false)
-  const [fullscreenPanel, setFullscreenPanel] = useState<'lyrics' | 'playlist'>('lyrics')
+  const [fullscreenPanel, setFullscreenPanel] = useState<FullscreenPanel>('lyrics')
   const lastAppliedShareTrackRef = useRef<string | null>(null)
   const pendingSharedTrackIndexRef = useRef<number | null>(null)
 
