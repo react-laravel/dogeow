@@ -1,6 +1,9 @@
 import https from 'node:https'
 import { checkServerIdentity } from 'node:tls'
 
+// 源站地址来自部署 Secret，不写进公开仓库
+const originHost = process.env.C_DEPLOY_HOST
+if (!originHost) throw new Error('C_DEPLOY_HOST must be configured')
 const hosts = process.argv.slice(2)
 if (!hosts.length || hosts.some(host => host !== 'next.dogeow.com')) {
   throw new Error('Expected the configured Next domains.')
@@ -9,7 +12,7 @@ function request(host, path, method = 'GET') {
   return new Promise((resolve, reject) => {
     const req = https.request(
       {
-        hostname: '120.26.21.64',
+        hostname: originHost,
         port: 443,
         servername: host,
         path,

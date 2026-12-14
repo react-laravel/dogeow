@@ -49,6 +49,7 @@ jobs:
           VALIDATE_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.validate_only }}
           C_DEPLOY_SSH_KEY: ${{ secrets.C_DEPLOY_SSH_KEY }}
           C_DEPLOY_KNOWN_HOSTS: ${{ secrets.C_DEPLOY_KNOWN_HOSTS }}
+          C_DEPLOY_HOST: ${{ secrets.C_DEPLOY_HOST }}
         run: |
           if [ "$VALIDATE_ONLY" = true ]; then
             bash scripts/deploy-to-c.sh --check-only

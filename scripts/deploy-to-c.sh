@@ -12,6 +12,7 @@ revision="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 [[ -f .deploy-runtime/server.js ]] || { echo 'Package standalone runtime first' >&2; exit 1; }
 : "${C_DEPLOY_SSH_KEY:?C_DEPLOY_SSH_KEY must be configured}"
 : "${C_DEPLOY_KNOWN_HOSTS:?C_DEPLOY_KNOWN_HOSTS must be configured}"
+: "${C_DEPLOY_HOST:?C_DEPLOY_HOST must be configured}"
 
 auth_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/deploy-c.XXXXXX")"
 trap 'rm -rf "$auth_dir"' EXIT
@@ -21,7 +22,7 @@ printf '%s\n' "$C_DEPLOY_KNOWN_HOSTS" > "$auth_dir/known_hosts"
 chmod 600 "$auth_dir/key" "$auth_dir/known_hosts"
 cat > "$auth_dir/config" <<CONFIG
 Host main-sites-c
-  HostName 120.26.21.64
+  HostName $C_DEPLOY_HOST
   User web-deploy
   IdentityFile $auth_dir/key
   UserKnownHostsFile $auth_dir/known_hosts
