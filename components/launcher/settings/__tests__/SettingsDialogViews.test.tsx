@@ -41,4 +41,23 @@ describe('AppsListView', () => {
     expect(setSiteLayout).toHaveBeenCalledWith('grid')
     expect(setProjectCoverMode).toHaveBeenCalledWith('color')
   })
+
+  it('previews the home tiles live with the selected layout and cover', () => {
+    const props = { setSiteLayout: vi.fn(), setProjectCoverMode: vi.fn() }
+    const { rerender } = render(
+      <AppsListView {...props} siteLayout="grid" projectCoverMode="image" />
+    )
+
+    expect(screen.getByRole('img', { name: '首页效果预览' })).toBeInTheDocument()
+    const preview = screen.getByTestId('home-tiles-preview')
+    expect(preview).toHaveAttribute('inert')
+    expect(preview.querySelectorAll('[data-tile-card]').length).toBeGreaterThan(0)
+    expect(preview.querySelector('img')).toBeInTheDocument()
+
+    rerender(<AppsListView {...props} siteLayout="grid" projectCoverMode="none" />)
+    expect(preview.querySelector('img')).not.toBeInTheDocument()
+
+    rerender(<AppsListView {...props} siteLayout="icon" projectCoverMode="none" />)
+    expect(preview.querySelector('[data-tile-card]')).not.toBeInTheDocument()
+  })
 })

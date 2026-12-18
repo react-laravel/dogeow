@@ -8,6 +8,7 @@ import { type AudioPlaybackMode } from '@/stores/musicStore'
 import { PROJECT_COVER_MODE_OPTIONS, type ProjectCoverMode } from '@/stores/projectCoverStore'
 import type { SiteLayout } from '@/stores/layoutStore'
 import type { ThemeMode, RestPeriod } from '@/stores/themeStore'
+import { HomeTilesPreview } from './HomeTilesPreview'
 
 const THEME_MODE_OPTIONS = [
   { mode: 'light' as const, label: '浅色', description: '', icon: <Sun /> },
@@ -210,6 +211,8 @@ export function AppsListView({
 }: AppsListViewProps) {
   return (
     <div className="flex flex-col space-y-4">
+      <HomeTilesPreview siteLayout={siteLayout} projectCoverMode={projectCoverMode} />
+
       <section
         className="border-border/70 bg-card/50 space-y-3 rounded-xl border p-3"
         aria-labelledby="apps-layout-title"

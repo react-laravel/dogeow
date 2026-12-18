@@ -2,9 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
-import { configs } from '@/app/configs'
-import type { Tile } from '@/app/types'
-import { ThemedTileCard } from '@/components/app/ThemedTileCard'
+import { HomeTiles, type TileStatusGetter } from '@/components/app/HomeTiles'
 import { PageContainer } from '@/components/layout'
 import { useTileManagement } from '@/hooks/useTileManagement'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -13,32 +11,11 @@ import { FestivalCountdown } from '@/components/festival/FestivalCountdown'
 import { useLayoutStore, type SiteLayout } from '@/stores/layoutStore'
 import type { ProjectCoverMode } from '@/stores/projectCoverStore'
 
-const MagazineLayout = dynamic(
-  () => import('@/components/app/MagazineLayout').then(mod => mod.MagazineLayout),
-  { ssr: true }
-)
-const IconLayout = dynamic(
-  () => import('@/components/app/IconLayout').then(mod => mod.IconLayout),
-  { ssr: true }
-)
 const FestivalHero = dynamic(
   () => import('@/components/festival/FestivalHero').then(mod => mod.FestivalHero),
   { ssr: false }
 )
 const Footer = dynamic(() => import('@/components/app/Footer'), { ssr: true })
-
-const HOME_TILES_GAP = 'gap-4'
-
-type TileStatusGetter = (tile: Tile) => { needsLogin: boolean }
-
-interface TileLayoutProps {
-  tiles: Tile[]
-  projectCoverMode: ProjectCoverMode
-  getTileStatus: TileStatusGetter
-  handleTileClick: (tile: Tile) => void
-  pendingTileName?: string | null
-  onTileIntent?: (tile: Tile) => void
-}
 
 // 首屏还不知道登录态：先不显示锁标，避免已登录用户每次打开都看到锁标闪一下
 const getInitialTileStatus: TileStatusGetter = () => ({ needsLogin: false })
@@ -49,50 +26,6 @@ function useHydrated() {
     () => true,
     () => false
   )
-}
-
-function GridLayout({
-  tiles,
-  projectCoverMode,
-  getTileStatus,
-  handleTileClick,
-  pendingTileName,
-  onTileIntent,
-}: TileLayoutProps) {
-  return (
-    <div
-      className={`grid ${HOME_TILES_GAP}`}
-      style={{
-        gridTemplateAreas: configs.gridLayout.templateAreas,
-        gridTemplateColumns: `repeat(${configs.gridLayout.columns}, minmax(0, 1fr))`,
-      }}
-    >
-      {tiles.map((tile, index) => (
-        <div
-          key={tile.name}
-          style={{ gridArea: tile.name }}
-          aria-busy={pendingTileName === tile.name || undefined}
-          onPointerEnter={() => onTileIntent?.(tile)}
-          onTouchStart={() => onTileIntent?.(tile)}
-          onFocus={() => onTileIntent?.(tile)}
-        >
-          <ThemedTileCard
-            tile={tile}
-            index={index}
-            projectCoverMode={projectCoverMode}
-            needsLogin={getTileStatus(tile).needsLogin}
-            onClick={() => handleTileClick(tile)}
-          />
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function HomeTiles({ layout, ...layoutProps }: TileLayoutProps & { layout: SiteLayout }) {
-  if (layout === 'magazine') return <MagazineLayout {...layoutProps} />
-  if (layout === 'grid') return <GridLayout {...layoutProps} />
-  return <IconLayout {...layoutProps} />
 }
 
 export function HomePage() {
