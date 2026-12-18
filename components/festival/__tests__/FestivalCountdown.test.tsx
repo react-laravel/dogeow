@@ -38,4 +38,15 @@ describe('FestivalCountdown', () => {
     renderAt(new Date(2026, 10, 28, 10))
     expect(screen.getByTestId('festival-countdown')).toHaveTextContent(/^农历十月二十$/)
   })
+
+  it('shows Beijing time regardless of the visitor time zone and ticks each minute', () => {
+    // UTC 02:05:30 即北京时间 10:05
+    renderAt(new Date(Date.UTC(2026, 11, 2, 2, 5, 30)))
+    expect(screen.getByTestId('beijing-time')).toHaveTextContent('· 北京时间 10:05')
+
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(screen.getByTestId('beijing-time')).toHaveTextContent('北京时间 10:06')
+  })
 })

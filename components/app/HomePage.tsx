@@ -110,7 +110,7 @@ export function HomePage() {
 
   return (
     <>
-      <PageContainer className="space-y-7 py-6 sm:space-y-9 sm:py-10">
+      <PageContainer className="space-y-5 py-4 sm:space-y-9 sm:py-10">
         {festival.skin.id !== 'default' ? (
           <FestivalHero
             skin={festival.skin}
@@ -119,12 +119,12 @@ export function HomePage() {
             greeting={festival.greetingEnabled}
           />
         ) : (
-          <header data-home-intro className="max-w-3xl space-y-3">
-            <div className="bg-primary/10 text-primary ring-primary/20 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ring-1 ring-inset">
+          <header data-home-intro className="max-w-3xl space-y-2 sm:space-y-3">
+            <div className="bg-primary/10 text-primary ring-primary/20 hidden items-center sm:inline-flex gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ring-1 ring-inset">
               <span aria-hidden className="bg-primary size-1.5 rounded-full" />
               {t('home.eyebrow', '数字后花园')}
             </div>
-            <h1 className="text-foreground text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+            <h1 className="text-foreground text-2xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
               {t('home.title', 'DogeOW - 个人工具和游戏平台')}
             </h1>
             <p className="text-muted-foreground max-w-2xl text-sm leading-6 text-pretty sm:text-base sm:leading-7">

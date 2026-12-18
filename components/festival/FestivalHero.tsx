@@ -1,6 +1,7 @@
 'use client'
 
 import { Sparkles } from 'lucide-react'
+import { useBeijingTime } from '@/hooks/useBeijingTime'
 import { FESTIVAL_SKINS, formatLunarDate, type FestivalSkin } from '@/lib/festival/festivals'
 import { cn } from '@/lib/helpers'
 import { FestivalOrnament, FestivalWaves } from './FestivalOrnament'
@@ -24,6 +25,7 @@ function getGreetingYear(today: Date | null): number {
 export function FestivalHero({ skin, today, effects, greeting }: FestivalHeroProps) {
   const base = FESTIVAL_SKINS.default
   const { hero } = skin
+  const beijingTime = useBeijingTime()
 
   return (
     <header
@@ -79,6 +81,7 @@ export function FestivalHero({ skin, today, effects, greeting }: FestivalHeroPro
           {[
             today && formatLunarDate(today),
             skin.hou ? `三候：${skin.hou}` : `${skin.windowLabel}自动启用，结束后恢复你平时的主题`,
+            beijingTime && `北京时间 ${beijingTime}`,
           ]
             .filter(Boolean)
             .join(' · ')}
