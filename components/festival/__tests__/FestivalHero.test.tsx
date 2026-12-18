@@ -30,6 +30,7 @@ describe('FestivalHero', () => {
     )
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('DogeOW')
+    expect(screen.queryByText('Merry Christmas')).not.toBeInTheDocument()
   })
 
   it('renders falling particles only when effects are on', () => {

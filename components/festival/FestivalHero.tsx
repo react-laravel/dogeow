@@ -51,17 +51,19 @@ export function FestivalHero({ skin, today, effects, greeting }: FestivalHeroPro
       </div>
 
       <div className="relative flex max-w-[32.5rem] flex-col items-start gap-3">
-        <span
-          className="inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold tracking-wide"
-          style={{
-            background: hero.chipBackground,
-            color: hero.chipText,
-            boxShadow: `inset 0 0 0 1px ${hero.chipRing}`,
-          }}
-        >
-          <Sparkles aria-hidden className="size-3.5" />
-          {greeting ? skin.eyebrow : base.eyebrow}
-        </span>
+        {greeting && (
+          <span
+            className="inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold tracking-wide"
+            style={{
+              background: hero.chipBackground,
+              color: hero.chipText,
+              boxShadow: `inset 0 0 0 1px ${hero.chipRing}`,
+            }}
+          >
+            <Sparkles aria-hidden className="size-3.5" />
+            {skin.eyebrow}
+          </span>
+        )}
         <h1
           className={cn(
             'mt-2 sm:mt-0',

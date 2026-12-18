@@ -30,7 +30,7 @@ export const HOLIDAY_SKINS: Record<HolidaySkinId, HolidaySkin> = {
     name: '默认',
     windowLabel: '平时',
     dark: false,
-    eyebrow: '数字后花园',
+    eyebrow: '',
     title: 'DogeOW',
     description: '一个以自用和测试为主的个人工具平台',
     hero: {
