@@ -26,7 +26,7 @@ function renderDialog() {
 describe('SettingsDialog', () => {
   beforeEach(() => {
     toastSuccess.mockClear()
-    Element.prototype.scrollIntoView = vi.fn()
+    HTMLElement.prototype.scrollIntoView = vi.fn()
     useFestivalSkinStore.getState().resetToDefaults()
     useThemeStore.setState({
       themeMode: 'light',

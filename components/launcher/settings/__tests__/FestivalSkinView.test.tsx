@@ -104,7 +104,7 @@ describe('FestivalSkinView', () => {
 
   it('shows the manual pick up front and scrolls it into view', () => {
     const scrollIntoView = vi.fn()
-    Element.prototype.scrollIntoView = scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
     useFestivalSkinStore.setState({ mode: 'manual', manualSkin: 'term-dongzhi' })
     render(<FestivalSkinView />)
 

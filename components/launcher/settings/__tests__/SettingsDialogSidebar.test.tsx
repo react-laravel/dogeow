@@ -54,7 +54,7 @@ describe('SettingsDialogSidebar', () => {
 
   it('scrolls the selected tab into view on narrow screens', () => {
     const scrollIntoView = vi.fn()
-    Element.prototype.scrollIntoView = scrollIntoView
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
     const { rerender } = render(
       <SettingsDialogSidebar activeSection="color" isMdScreen={false} onSelect={vi.fn()} />
     )

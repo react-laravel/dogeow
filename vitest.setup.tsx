@@ -443,8 +443,9 @@ vi.mock('@/components/ui/slider', () => ({
 }))
 
 vi.mock('@/components/ui/scroll-area', () => ({
-  ScrollArea: ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <div data-testid="scroll-area" className={className}>
+  // 与真实组件一致：id、role、aria-* 等属性透传到根节点
+  ScrollArea: ({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+    <div data-testid="scroll-area" {...props}>
       {children}
     </div>
   ),
