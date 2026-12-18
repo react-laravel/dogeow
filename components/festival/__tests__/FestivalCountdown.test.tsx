@@ -39,14 +39,14 @@ describe('FestivalCountdown', () => {
     expect(screen.getByTestId('festival-countdown')).toHaveTextContent(/^农历十月二十$/)
   })
 
-  it('shows Beijing time regardless of the visitor time zone and ticks each minute', () => {
-    // UTC 02:05:30 即北京时间 10:05
-    renderAt(new Date(Date.UTC(2026, 11, 2, 2, 5, 30)))
-    expect(screen.getByTestId('beijing-time')).toHaveTextContent('· 北京时间 10:05')
+  it('shows Beijing time regardless of the visitor time zone and ticks each second', () => {
+    // UTC 12 月 2 日 15:59:58 即北京时间 23:59:58，再过 2 秒跨到次日
+    renderAt(new Date(Date.UTC(2026, 11, 2, 15, 59, 58)))
+    expect(screen.getByTestId('beijing-time')).toHaveTextContent(/^北京时间 12月2日 23:59:58$/)
 
     act(() => {
-      vi.advanceTimersByTime(30_000)
+      vi.advanceTimersByTime(2000)
     })
-    expect(screen.getByTestId('beijing-time')).toHaveTextContent('北京时间 10:06')
+    expect(screen.getByTestId('beijing-time')).toHaveTextContent(/^北京时间 12月3日 00:00:00$/)
   })
 })
