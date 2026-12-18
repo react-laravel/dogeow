@@ -128,10 +128,7 @@ export function HomePage() {
               {t('home.title', 'DogeOW - 个人工具和游戏平台')}
             </h1>
             <p className="text-muted-foreground max-w-2xl text-sm leading-6 text-pretty sm:text-base sm:leading-7">
-              {t(
-                'home.description',
-                '一个以自用和测试为主的个人工具平台，欢迎来到我的数字后花园！'
-              )}
+              {t('home.description', '一个以自用和测试为主的个人工具平台')}
             </p>
             <FestivalCountdown />
           </header>

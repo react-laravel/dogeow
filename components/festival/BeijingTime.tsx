@@ -12,7 +12,7 @@ export function BeijingTime() {
     <>
       {' · '}
       <span className="inline-block whitespace-nowrap tabular-nums" data-testid="beijing-time">
-        北京时间 {beijingTime}
+        {beijingTime}
       </span>
     </>
   )

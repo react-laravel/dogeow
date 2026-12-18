@@ -72,7 +72,7 @@ describe('FestivalHero', () => {
     expect(screen.getByText('二十四节气 · 春')).toBeInTheDocument()
     // 底部一行：当天农历 · 三候 · 北京时间
     expect(screen.getByTestId('beijing-time').parentElement).toHaveTextContent(
-      /^农历二月十八 · 三候：桐始华，田鼠化为鴽，虹始见 · 北京时间 \d{1,2}月\d{1,2}日 \d{2}:\d{2}:\d{2}$/
+      /^农历二月十八 · 三候：桐始华，田鼠化为鴽，虹始见 · \d{1,2}月\d{1,2}日 \d{2}:\d{2}:\d{2}$/
     )
     expect(container.querySelectorAll('.festival-particle').length).toBeGreaterThan(0)
   })

@@ -72,9 +72,7 @@ describe('Home Page', () => {
     render(<Home />)
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('DogeOW')
-    const descriptions = screen.getAllByText(
-      '一个以自用和测试为主的个人工具平台，欢迎来到我的数字后花园！'
-    )
+    const descriptions = screen.getAllByText('一个以自用和测试为主的个人工具平台')
     expect(descriptions.length).toBeGreaterThanOrEqual(1)
 
     expect(screen.getByTestId('tile-thing')).toBeInTheDocument()
