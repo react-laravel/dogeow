@@ -4,6 +4,7 @@ import { checkServerIdentity } from 'node:tls'
 // 源站地址来自部署 Secret，不写进公开仓库
 const originHost = process.env.C_DEPLOY_HOST
 if (!originHost) throw new Error('C_DEPLOY_HOST must be configured')
+const expectedVersion = process.env.EXPECTED_BUILD_VERSION
 const hosts = process.argv.slice(2)
 if (!hosts.length || hosts.some(host => host !== 'next.dogeow.com')) {
   throw new Error('Expected the configured Next domains.')
@@ -40,6 +41,12 @@ for (const host of hosts) {
   for (const route of ['/', '/about']) {
     const page = await request(host, route)
     if (page.status !== 200) throw new Error(`${host}${route}: HTTP ${page.status}`)
+    if (route === '/' && expectedVersion) {
+      if (!page.body.includes(`data-build-version="${expectedVersion}"`)) {
+        throw new Error(`${host}: homepage footer is missing build ${expectedVersion}`)
+      }
+      console.log(`${host}: homepage footer shows build ${expectedVersion}`)
+    }
     const assets = [
       ...new Set(
         [...page.body.matchAll(/(?:src|href)="(\/_next\/static\/[^"?#]+)(?:\?[^"#]*)?"/g)].map(

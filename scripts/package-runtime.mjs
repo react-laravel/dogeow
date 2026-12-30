@@ -65,6 +65,8 @@ writeFileSync(
   JSON.stringify(
     {
       revision: process.env.GITHUB_SHA || null,
+      version: process.env.NEXT_PUBLIC_APP_DISPLAY_VERSION || null,
+      buildId: process.env.NEXT_PUBLIC_APP_BUILD_VERSION || null,
       application: 'dogeow-next',
       entry: 'server.js',
       node: process.version,

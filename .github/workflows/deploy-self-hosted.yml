@@ -37,6 +37,22 @@ jobs:
         env:
           C_NEXT_PUBLIC_BUILD_ENV: ${{ secrets.C_NEXT_PUBLIC_BUILD_ENV }}
         run: node scripts/write-public-build-env.mjs
+      - name: Reserve the daily build version on C
+        env:
+          C_DEPLOY_SSH_KEY: ${{ secrets.C_DEPLOY_SSH_KEY }}
+          C_DEPLOY_KNOWN_HOSTS: ${{ secrets.C_DEPLOY_KNOWN_HOSTS }}
+          C_DEPLOY_HOST: ${{ secrets.C_DEPLOY_HOST }}
+        run: |
+          versions="$(bash scripts/deploy-to-c.sh --reserve-version)"
+          read -r display_version build_id extra <<< "$versions"
+          if [[ ! "$display_version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[1-9][0-9]*$ ||
+                ! "$build_id" =~ ^[0-9]{8}\.[1-9][0-9]*$ ||
+                -n "$extra" || "$versions" != "$display_version $build_id" ]]; then
+            echo 'Invalid production build version' >&2
+            exit 1
+          fi
+          printf 'NEXT_PUBLIC_APP_DISPLAY_VERSION=%s\nNEXT_PUBLIC_APP_BUILD_VERSION=%s\n' "$display_version" "$build_id" >> "$GITHUB_ENV"
+          echo "Building version $display_version"
       - name: Build and package minimal runtime
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
