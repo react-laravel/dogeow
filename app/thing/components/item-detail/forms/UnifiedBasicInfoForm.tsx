@@ -1,8 +1,13 @@
-import { useState, useEffect, useCallback, startTransition } from 'react'
+import { useState, useEffect, useCallback, startTransition, useRef } from 'react'
 import { UseFormReturn } from 'react-hook-form'
 import { Card, CardContent } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import useAuthStore from '@/stores/authStore'
+import { canUseAi } from '@/lib/ai/access'
+import { useItemStore } from '../../../stores/itemStore'
+import { recognizeItemImage } from '../../../utils/recognizeItemImage'
 import ImageUploader from '../../ImageUploader'
 import { ImageUploadHeader } from '../../ImageUploadHeader'
 import { useRemoveBgPreference } from '../../../hooks/useRemoveBgPreference'
@@ -20,6 +25,8 @@ import type { LocationSelection } from '../../LocationComboboxSelectSimple'
 import type { LocationType, ItemFormSchemaType } from '../../forms/formConstants'
 
 type FormDataType = ItemFormSchemaType
+
+const primaryKey = (image?: UploadedImage) => image?.id ?? image?.path ?? image?.url
 
 interface UnifiedBasicInfoFormProps {
   formMethods?: UseFormReturn<FormDataType>
@@ -62,6 +69,14 @@ export default function UnifiedBasicInfoForm({
 }: UnifiedBasicInfoFormProps) {
   const isCreateMode = !!formMethods
   const isEditMode = !!formData && !!setFormData
+  const canRecognize = useAuthStore(state => canUseAi(state.user)) && isCreateMode
+  const [autoRecognize, setAutoRecognize] = useState(true)
+  const [recognitionFile, setRecognitionFile] = useState<File | null>(null)
+  const [recognition, setRecognition] = useState<{ pending: boolean; message: string } | null>(null)
+  const recognitionRequest = useRef<AbortController | null>(null)
+  const recognitionImageKey = useRef<ReturnType<typeof primaryKey>>(undefined)
+
+  useEffect(() => () => recognitionRequest.current?.abort(), [])
 
   const { getCurrentValue, setCurrentValue } = useFormValue({
     isCreateMode,
@@ -95,16 +110,85 @@ export default function UnifiedBasicInfoForm({
 
   const handleCategorySelect = useCallback(
     (type: 'parent' | 'child', id: number | null) => {
-      if (id === null) {
-        setSelectedCategory(undefined)
-        setCurrentValue('category_id', '')
+      setSelectedCategory(id === null ? undefined : { type, id })
+      const value = id === null ? '' : String(id)
+      if (formMethods) {
+        formMethods.setValue('category_id', value, { shouldDirty: true, shouldTouch: true })
       } else {
-        setSelectedCategory({ type, id })
-        setCurrentValue('category_id', id.toString())
+        setCurrentValue('category_id', value)
       }
     },
-    [setCurrentValue]
+    [formMethods, setCurrentValue]
   )
+
+  const recognizePrimary = async (file: File) => {
+    if (!formMethods) return
+    recognitionRequest.current?.abort()
+    const controller = new AbortController()
+    recognitionRequest.current = controller
+    setRecognition({ pending: true, message: '正在识别主图…' })
+    try {
+      const result = await recognizeItemImage(
+        file,
+        useItemStore.getState().categories,
+        controller.signal
+      )
+      if (controller.signal.aborted) return
+
+      const filled = []
+      for (const field of ['name', 'description'] as const) {
+        if (
+          result[field] &&
+          !formMethods.getValues(field).trim() &&
+          !formMethods.getFieldState(field).isTouched
+        ) {
+          formMethods.setValue(field, result[field], { shouldDirty: true, shouldValidate: true })
+          filled.push(field === 'name' ? '名称' : '描述')
+        }
+      }
+      const category = useItemStore.getState().categories.find(cat => cat.id === result.categoryId)
+      if (
+        category &&
+        !formMethods.getValues('category_id') &&
+        !formMethods.getFieldState('category_id').isTouched
+      ) {
+        const type = category.parent_id ? 'child' : 'parent'
+        setSelectedCategory({ type, id: category.id })
+        formMethods.setValue('category_id', String(category.id), { shouldDirty: true })
+        filled.push('分类')
+      }
+      setRecognition({
+        pending: false,
+        message: filled.length ? `已预填${filled.join('、')}，请确认后保存` : '没有可预填的内容',
+      })
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setRecognition({
+          pending: false,
+          message: error instanceof Error ? error.message : '图片识别失败，请重试',
+        })
+      }
+    }
+  }
+
+  const handleImagesChange = (images: UploadedImage[]) => {
+    if (
+      recognitionImageKey.current !== undefined &&
+      primaryKey(images[0]) !== recognitionImageKey.current
+    ) {
+      recognitionRequest.current?.abort()
+      recognitionImageKey.current = undefined
+      setRecognitionFile(null)
+      setRecognition(null)
+    }
+    setUploadedImages(images)
+  }
+
+  const handlePrimaryImageUploaded = (file: File, image: UploadedImage) => {
+    recognitionImageKey.current = primaryKey(image)
+    setRecognitionFile(file)
+    if (autoRecognize) void recognizePrimary(file)
+  }
 
   useEffect(() => {
     const categoryId = getCurrentValue('category_id')
@@ -259,14 +343,40 @@ export default function UnifiedBasicInfoForm({
           removeBgEnabled={removeBgEnabled}
           onRemoveBgChange={setRemoveBgEnabled}
         />
+        {canRecognize && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <Switch
+              id="thing-auto-recognize"
+              checked={autoRecognize}
+              onCheckedChange={setAutoRecognize}
+            />
+            <Label htmlFor="thing-auto-recognize">上传主图时发送缩略图给 Google 识别</Label>
+            {recognitionFile && !recognition?.pending && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void recognizePrimary(recognitionFile)}
+              >
+                {recognition ? '重新识别' : '识别主图'}
+              </Button>
+            )}
+          </div>
+        )}
         <ImageUploader
-          onImagesChange={setUploadedImages}
+          onImagesChange={canRecognize ? handleImagesChange : setUploadedImages}
           existingImages={uploadedImages}
           maxImages={10}
           removeBgEnabled={removeBgEnabled}
           onRemoveBgChange={setRemoveBgEnabled}
           showRemoveBgToggle={false}
+          onPrimaryImageUploaded={canRecognize ? handlePrimaryImageUploaded : undefined}
         />
+        {canRecognize && recognition && (
+          <p role="status" className="text-muted-foreground text-sm">
+            {recognition.message}
+          </p>
+        )}
       </div>
 
       <TagsSection

@@ -47,6 +47,7 @@ interface ImageUploaderProps {
   removeBgEnabled?: boolean
   onRemoveBgChange?: (enabled: boolean) => void
   showRemoveBgToggle?: boolean
+  onPrimaryImageUploaded?: (file: File, image: UploadedImage) => void
 }
 
 type SortableUploadedImage = UploadedImage & {
@@ -157,6 +158,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   removeBgEnabled: removeBgEnabledProp,
   onRemoveBgChange,
   showRemoveBgToggle = true,
+  onPrimaryImageUploaded,
 }) => {
   const [uploading, setUploading] = useState(false)
   const [internalRemoveBgEnabled, setInternalRemoveBgEnabled] = useState(() =>
@@ -286,6 +288,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 
       const newImages = normalizePrimaryImages([...images, ...response])
       updateImages(newImages)
+      if (images.length === 0 && response[0]) {
+        onPrimaryImageUploaded?.(files[0], response[0])
+      }
 
       if (removeBgEnabled) {
         response
