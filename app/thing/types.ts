@@ -181,7 +181,7 @@ export interface Item {
 }
 
 // 定义视图模式类型
-export type ViewMode = 'list' | 'gallery'
+export type ViewMode = 'list' | 'gallery' | 'calendar'
 
 // 定义过滤器类型
 export interface FilterParams {

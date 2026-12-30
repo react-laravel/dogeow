@@ -8,7 +8,10 @@ import {
   type ItemFilters,
   type PaginatedItemsResponse,
 } from '@/app/thing/contracts'
-import { refreshItemLists as refreshAllItemLists } from '@/app/thing/services/swrCache'
+import {
+  refreshItemLists as refreshAllItemLists,
+  THING_CALENDAR_ITEMS_KEY,
+} from '@/app/thing/services/swrCache'
 
 export {
   refreshItemLists,
@@ -52,9 +55,40 @@ const swrOptions = {
 // ==================== SWR Hooks ====================
 
 // 物品相关 hooks
-export const useItems = (params?: ItemFilters) => {
+export const useItems = (params?: ItemFilters, enabled = true) => {
   const queryString = buildThingItemQueryString(params ?? {})
-  return useSWR<PaginatedItemsResponse>(`/things/items${queryString}`, itemsFetcher, swrOptions)
+  return useSWR<PaginatedItemsResponse>(
+    enabled ? `/things/items${queryString}` : null,
+    itemsFetcher,
+    swrOptions
+  )
+}
+
+const CALENDAR_PAGE_SIZE = '100'
+
+async function fetchCalendarItems(queryString: string): Promise<Item[]> {
+  const query = new URLSearchParams(queryString)
+  query.set('page[size]', CALENDAR_PAGE_SIZE)
+  query.set('limit', CALENDAR_PAGE_SIZE)
+
+  const items = new Map<number, Item>()
+  let lastPage = 1
+  for (let page = 1; page <= lastPage; page++) {
+    query.set('page[number]', String(page))
+    const result = await itemsFetcher(`/things/items?${query}`)
+    lastPage = result.meta.last_page
+    for (const item of result.data) items.set(item.id, item)
+  }
+  return [...items.values()]
+}
+
+export function useCalendarItems(params: ItemFilters, enabled: boolean) {
+  const queryString = buildThingItemQueryString({ ...params, page: undefined })
+  return useSWR(
+    enabled ? ([THING_CALENDAR_ITEMS_KEY, queryString] as const) : null,
+    ([, query]) => fetchCalendarItems(query),
+    swrOptions
+  )
 }
 
 export const useItem = (id: number) =>

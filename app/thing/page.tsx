@@ -8,10 +8,11 @@ import { apiRequest } from '@/lib/api'
 // Components
 import ThingHeader from './components/ThingHeader'
 import ThingContent from './components/ThingContent'
+import ThingCalendar from './components/ThingCalendar'
 import ThingSearchBar from './components/ThingSearchBar'
 
 // Hooks and stores
-import { useItems, useCategories } from '@/app/thing/services/api'
+import { useItems, useCategories, useCalendarItems } from '@/app/thing/services/api'
 import { useThingFilters } from '@/app/thing/hooks/useThingFilters'
 import { useThingSearch } from '@/app/thing/hooks/useThingSearch'
 import { PageContainer } from '@/components/layout'
@@ -28,6 +29,7 @@ export default function Thing() {
   const [viewMode, setViewMode] = useState<ViewMode>('list')
   const [imageSizePreset, setImageSizePreset] = useState<SizePreset>('md')
   const [, setFilterDrawerOpen] = useState(false)
+  const isCalendar = viewMode === 'calendar'
 
   const { filters, updateFilters, clearFilters, hasActiveFilters, currentPage, setCurrentPage } =
     useThingFilters()
@@ -49,7 +51,16 @@ export default function Thing() {
     isLoading: itemsLoading,
     isValidating: itemsValidating,
     mutate: mutateItems,
-  } = useItems(itemParams)
+  } = useItems(itemParams, !isCalendar)
+
+  const {
+    data: calendarItems,
+    isLoading: calendarLoading,
+    error: calendarError,
+    mutate: mutateCalendar,
+  } = useCalendarItems(itemParams, isCalendar)
+
+  const activeItems = isCalendar ? calendarItems : itemsData?.data
 
   const { data: categories = [] } = useCategories()
 
@@ -94,8 +105,8 @@ export default function Thing() {
   }, [mutateItems])
 
   const handlePullToRefresh = useCallback(async () => {
-    await mutateItems()
-  }, [mutateItems])
+    await (isCalendar ? mutateCalendar() : mutateItems())
+  }, [isCalendar, mutateCalendar, mutateItems])
 
   const handleSearchChange = useCallback(
     (term: string) => {
@@ -113,20 +124,20 @@ export default function Thing() {
 
   const handleItemEdit = useCallback(
     (id: number) => {
-      preloadThingItemImages(items.find(item => item.id === id))
+      preloadThingItemImages(activeItems?.find(item => item.id === id))
       router.push(`/thing/${id}/edit`)
     },
-    [items, router]
+    [activeItems, router]
   )
 
   const handleItemView = useCallback(
     (id: number) => {
-      preloadThingItemImages(items.find(item => item.id === id))
+      preloadThingItemImages(activeItems?.find(item => item.id === id))
       // Prefer route navigation over an in-list modal so detail always opens
       // even if auth loading flashes remount protected pages.
       router.push(`/thing/${id}`)
     },
-    [items, router]
+    [activeItems, router]
   )
 
   return (
@@ -152,22 +163,33 @@ export default function Thing() {
             onFiltersOpenChange={setFilterDrawerOpen}
           />
 
-          <ThingContent
-            items={items}
-            loading={loading}
-            error={error}
-            meta={meta}
-            currentPage={currentPage}
-            searchTerm={searchTerm}
-            hasActiveFilters={hasActiveFilters()}
-            viewMode={viewMode}
-            imageSizePreset={imageSizePreset}
-            onPageChange={handlePageChange}
-            onItemEdit={handleItemEdit}
-            onItemView={handleItemView}
-            onReload={handleReload}
-            onClearFilters={handleClearFilters}
-          />
+          {isCalendar ? (
+            <ThingCalendar
+              items={calendarItems ?? []}
+              loading={calendarLoading}
+              error={calendarError?.message}
+              onReload={() => void mutateCalendar()}
+              onItemView={handleItemView}
+              onItemEdit={handleItemEdit}
+            />
+          ) : (
+            <ThingContent
+              items={items}
+              loading={loading}
+              error={error}
+              meta={meta}
+              currentPage={currentPage}
+              searchTerm={searchTerm}
+              hasActiveFilters={hasActiveFilters()}
+              viewMode={viewMode}
+              imageSizePreset={imageSizePreset}
+              onPageChange={handlePageChange}
+              onItemEdit={handleItemEdit}
+              onItemView={handleItemView}
+              onReload={handleReload}
+              onClearFilters={handleClearFilters}
+            />
+          )}
         </div>
       </PullToRefresh>
     </PageContainer>

@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   ChevronDownIcon,
+  CalendarDays,
   LayoutList,
   Grid,
   Check,
@@ -157,8 +158,8 @@ function ThingHeader({
   ] as const
 
   return (
-    <div className="mb-4 flex w-full items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <ThingHeaderCategoryDrawer
           open={categoryDrawerOpen}
           onOpenChange={setCategoryDrawerOpen}
@@ -191,6 +192,13 @@ function ThingHeader({
               >
                 <Grid className="h-4 w-4" />
                 <span className="sr-only sm:not-sr-only">图片</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="calendar"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+              >
+                <CalendarDays className="h-4 w-4" />
+                <span className="sr-only sm:not-sr-only">日历</span>
               </TabsTrigger>
               {viewMode === 'gallery' ? (
                 <DropdownMenu>
