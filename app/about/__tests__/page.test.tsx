@@ -16,6 +16,31 @@ describe('About Page', () => {
 
     expect(screen.getByText('自言自语')).toBeInTheDocument()
     expect(screen.queryByText('红楼梦对照阅读')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('自言自语内容')).toHaveStyle({ fontSize: '1rem' })
+  })
+
+  it('updates the stored old default without dropping the other reading preferences', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ fontSize: 24, color: '#123abc', direction: 'vertical' })
+    )
+
+    render(<About />)
+
+    const quoteList = screen.getByLabelText('自言自语内容')
+    expect(quoteList).toHaveStyle({ color: '#123abc', fontSize: '1rem' })
+    expect(quoteList).toHaveClass('overflow-x-auto')
+  })
+
+  it('preserves a 24px size chosen with the new settings', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ fontSize: 24, color: '#737373', direction: 'horizontal', version: 2 })
+    )
+
+    render(<About />)
+
+    expect(screen.getByLabelText('自言自语内容')).toHaveStyle({ fontSize: '24px' })
   })
 
   it('keeps the route shell fixed and horizontal quote overflow inside the list', () => {

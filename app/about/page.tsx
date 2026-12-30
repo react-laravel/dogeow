@@ -42,37 +42,48 @@ const QUOTES = [
 ]
 
 const STORAGE_KEY = 'dogeow:about-reading-settings'
-const DEFAULT_SETTINGS = {
-  fontSize: 24,
-  color: '#737373',
-  direction: 'horizontal' as const,
-}
+const SETTINGS_VERSION = 2
+const MIN_FONT_SIZE = 16
+const MAX_FONT_SIZE = 48
+const DEFAULT_FONT_SIZE = '1rem'
 
 type ReadingDirection = 'horizontal' | 'vertical'
 
 interface ReadingSettings {
-  fontSize: number
+  fontSize: number | typeof DEFAULT_FONT_SIZE
   color: string
   direction: ReadingDirection
+}
+
+const DEFAULT_SETTINGS: ReadingSettings = {
+  fontSize: DEFAULT_FONT_SIZE,
+  color: '#737373',
+  direction: 'horizontal',
 }
 
 function parseSettings(value: string | null): ReadingSettings | null {
   if (!value) return null
 
   try {
-    const settings = JSON.parse(value) as Partial<ReadingSettings>
+    const settings = JSON.parse(value) as Partial<ReadingSettings> & { version?: number }
+    const { fontSize, color, direction } = settings
     if (
-      typeof settings.fontSize !== 'number' ||
-      settings.fontSize < 18 ||
-      settings.fontSize > 48 ||
-      typeof settings.color !== 'string' ||
-      !/^#[0-9a-f]{6}$/i.test(settings.color) ||
-      (settings.direction !== 'horizontal' && settings.direction !== 'vertical')
+      (fontSize !== DEFAULT_FONT_SIZE &&
+        (typeof fontSize !== 'number' || fontSize < MIN_FONT_SIZE || fontSize > MAX_FONT_SIZE)) ||
+      typeof color !== 'string' ||
+      !/^#[0-9a-f]{6}$/i.test(color) ||
+      (direction !== 'horizontal' && direction !== 'vertical')
     ) {
       return null
     }
 
-    return settings as ReadingSettings
+    return {
+      // The old page saved 24px even when the reader never changed the size.
+      fontSize:
+        settings.version !== SETTINGS_VERSION && fontSize === 24 ? DEFAULT_FONT_SIZE : fontSize,
+      color,
+      direction,
+    }
   } catch {
     return null
   }
@@ -93,10 +104,15 @@ export default function AboutPage() {
 
   useEffect(() => {
     if (!settingsLoaded) return
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...settings, version: SETTINGS_VERSION })
+    )
   }, [settings, settingsLoaded])
 
   const isVertical = settings.direction === 'vertical'
+  const fontSize =
+    typeof settings.fontSize === 'number' ? `${settings.fontSize}px` : settings.fontSize
 
   return (
     <PageContainer className="flex h-full min-h-0 flex-col overflow-hidden">
@@ -128,15 +144,20 @@ export default function AboutPage() {
                 </h3>
 
                 <label className="grid gap-2 text-sm text-foreground">
-                  <span>字体大小：{settings.fontSize}px</span>
+                  <span>字体大小：{fontSize}</span>
                   <Slider
                     aria-label="字体大小"
-                    min={18}
-                    max={48}
+                    min={MIN_FONT_SIZE}
+                    max={MAX_FONT_SIZE}
                     step={1}
-                    value={[settings.fontSize]}
+                    value={[
+                      typeof settings.fontSize === 'number' ? settings.fontSize : MIN_FONT_SIZE,
+                    ]}
                     onValueChange={([fontSize]) =>
-                      setSettings(current => ({ ...current, fontSize }))
+                      setSettings(current => ({
+                        ...current,
+                        fontSize: fontSize === MIN_FONT_SIZE ? DEFAULT_FONT_SIZE : fontSize,
+                      }))
                     }
                   />
                 </label>
@@ -184,7 +205,7 @@ export default function AboutPage() {
             style={{
               color: settings.color,
               fontFamily: 'var(--font-long-cang, serif)',
-              fontSize: `${settings.fontSize}px`,
+              fontSize,
             }}
           >
             {QUOTES.map(q => (
