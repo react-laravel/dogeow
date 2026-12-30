@@ -4,7 +4,10 @@ import { requireAdmin, requireAiAccess, requireAuth, validateAuthToken } from '.
 
 const authenticatedResponse = (user: unknown) => Response.json({ data: user })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
 
 describe('authentication boundaries', () => {
   it.each(['Basic abc', 'abc', 'Bearertoken', 'Bearer two tokens'])(
@@ -111,4 +114,47 @@ describe('authentication boundaries', () => {
     })
     expect((await requireAuth(request))?.status).toBe(403)
   })
+
+  it('accepts the configured public origin behind a proxy and forwards it for session auth', async () => {
+    vi.stubEnv('DOGEOW_NEXT_ORIGIN', 'https://next.dogeow.com')
+    const fetchMock = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(authenticatedResponse({ id: 1, is_admin: true }))
+    const request = new NextRequest('https://localhost:3000/api/thing/recognize', {
+      method: 'POST',
+      headers: { Cookie: 'laravel_session=example', Origin: 'https://next.dogeow.com' },
+    })
+
+    expect(await requireAiAccess(request)).toBeNull()
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Origin: 'https://next.dogeow.com',
+          Cookie: 'laravel_session=example',
+        }),
+      })
+    )
+  })
+
+  it.each(['https://localhost:3000', 'https://other.example', 'http://next.dogeow.com'])(
+    'rejects cookie writes from %s even when proxy headers claim that origin',
+    async origin => {
+      vi.stubEnv('DOGEOW_NEXT_ORIGIN', 'https://next.dogeow.com')
+      const fetchMock = vi.spyOn(global, 'fetch')
+      const url = new URL(origin)
+      const request = new NextRequest('https://localhost:3000/api/thing/recognize', {
+        method: 'POST',
+        headers: {
+          Cookie: 'laravel_session=example',
+          Origin: origin,
+          'X-Forwarded-Host': url.host,
+          'X-Forwarded-Proto': url.protocol.slice(0, -1),
+        },
+      })
+
+      expect((await requireAiAccess(request))?.status).toBe(403)
+      expect(fetchMock).not.toHaveBeenCalled()
+    }
+  )
 })

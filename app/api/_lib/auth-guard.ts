@@ -28,20 +28,28 @@ function getSessionCookie(request: NextRequest): string | null {
   return cookieHeader && cookieHeader.trim().length > 0 ? cookieHeader : null
 }
 
+function getRequestOrigin(request: NextRequest): string | null {
+  // Standalone Next.js can construct its URL with the internal listener host.
+  // Use the configured public origin behind the proxy, independent of request headers.
+  const url = process.env.DOGEOW_NEXT_ORIGIN || request.url
+  if (!url) return null
+
+  try {
+    const { origin, protocol } = new URL(url)
+    return protocol === 'https:' || protocol === 'http:' ? origin : null
+  } catch {
+    return null
+  }
+}
+
 function validateCookieRequestOrigin(request: NextRequest): NextResponse | null {
   if (!getSessionCookie(request) || ['GET', 'HEAD', 'OPTIONS'].includes(request.method ?? 'GET')) {
     return null
   }
 
   // Route Handler 没有 Server Action 的自动来源校验。Cookie 写请求必须来自本站。
-  try {
-    const origin = request.headers.get('origin')
-    if (origin && new URL(origin).origin === new URL(request.url).origin) {
-      return null
-    }
-  } catch {
-    // 无效或缺失的来源按校验失败处理。
-  }
+  const origin = request.headers.get('origin')
+  if (origin && origin === getRequestOrigin(request)) return null
 
   return NextResponse.json({ error: '禁止访问', message: '请求来源不合法' }, { status: 403 })
 }
@@ -73,7 +81,8 @@ async function validateRequestWithBackend({
     if (cookie) {
       headers.Cookie = cookie
       // Sanctum 通过可信前端来源启用会话中间件，单独转发 Cookie 不足以恢复会话。
-      if (request.url) headers.Origin = new URL(request.url).origin
+      const origin = getRequestOrigin(request)
+      if (origin) headers.Origin = origin
     }
 
     const response = await fetch(`${apiBaseUrl}/api/user`, {
