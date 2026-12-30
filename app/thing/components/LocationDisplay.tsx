@@ -33,9 +33,11 @@ export const LocationDisplay = React.memo(function LocationDisplay({ spot }: Loc
   const fullLocationPath = pathParts.join(' > ')
 
   return (
-    <div className="text-muted-foreground flex items-center text-sm">
-      <MapPin className="mr-2 h-4 w-4" />
-      <span>{fullLocationPath}</span>
+    <div className="text-muted-foreground ml-auto flex min-w-0 items-center gap-1 text-xs leading-4">
+      <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className="truncate" title={fullLocationPath}>
+        {fullLocationPath}
+      </span>
     </div>
   )
 })
