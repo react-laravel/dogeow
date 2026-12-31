@@ -23,6 +23,12 @@ function addRevalidateHeadersForHtml(request: NextRequest, response: NextRespons
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
 
+  if (pathname === '/oauth/dogeow/authorize') {
+    return NextResponse.next({
+      headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' },
+    })
+  }
+
   if (pathname === '/game/rpg' || pathname.startsWith('/game/rpg/')) {
     const suffix = pathname.slice('/game/rpg'.length) || '/'
     const target = new URL(suffix, 'https://rpg.dogeow.com')

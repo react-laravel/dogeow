@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useAuthStore from '@/stores/authStore'
+import { takeInventoryConsentReturn } from '@/lib/auth/inventory-consent-return'
 import { GITHUB_OAUTH_STATE_KEY } from '@/lib/utils/authStorage'
 import type { User } from '@/app'
 
@@ -46,7 +47,7 @@ export default function GithubCallbackPage() {
         const { token, user } = await res.json()
         await setToken(token)
         setUser(user as User)
-        router.push('/')
+        router.replace(takeInventoryConsentReturn(window.sessionStorage) ?? '/')
       } catch (err) {
         setError(err instanceof Error ? err.message : 'GitHub 登录失败')
       } finally {

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { apiRequest } from '@/lib/api'
 import useAuthStore from '@/stores/authStore'
+import { SitesCredentials } from './sites-credentials'
 
 const TOKEN_PATH = '/thing-integration/tokens'
 
@@ -21,6 +22,7 @@ interface TokenRecord {
 
 export default function ThingIntegrationsPage() {
   const userId = useAuthStore(state => state.user?.id)
+  const isAdmin = useAuthStore(state => state.user?.is_admin === true)
   const { data, error, isLoading, mutate } = useSWR(
     userId ? [TOKEN_PATH, userId] : null,
     ([path]) => apiRequest<TokenRecord[]>(path, 'GET')
@@ -82,6 +84,8 @@ export default function ThingIntegrationsPage() {
       <p className="text-muted-foreground text-sm">
         ChatGPT Dot 可查询、新增和修改自己的物品与位置。令牌到期或撤销后会立即失效。
       </p>
+
+      {userId && isAdmin && <SitesCredentials userId={userId} />}
 
       <form onSubmit={createToken} className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-40 flex-1 flex-col gap-1 text-sm">
