@@ -84,8 +84,14 @@ export interface Category {
   items_count?: number
 }
 
+interface LocationDimensions {
+  length_cm?: number | null
+  width_cm?: number | null
+  height_cm?: number | null
+}
+
 // 区域类型
-export interface Area {
+export interface Area extends LocationDimensions {
   id: number
   name: string
   user_id?: number
@@ -95,7 +101,7 @@ export interface Area {
 }
 
 // 房间类型
-export interface Room {
+export interface Room extends LocationDimensions {
   id: number
   name: string
   area_id: number
@@ -106,7 +112,7 @@ export interface Room {
 }
 
 // 位置类型
-export interface Spot {
+export interface Spot extends LocationDimensions {
   id: number
   name: string
   room_id: number
@@ -125,7 +131,7 @@ export interface LocationTreeResponse {
   spots: Spot[]
 }
 
-export interface LocationTreeNode {
+export interface LocationTreeNode extends LocationDimensions {
   id: string
   name: string
   type: 'area' | 'room' | 'spot'

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Home, DoorOpen, MapPin, FolderTree } from 'lucide-react'
 import { cn } from '@/lib/helpers'
@@ -94,6 +95,14 @@ export default function Locations() {
 
   return (
     <PageContainer>
+      <div className="mb-3 flex justify-end">
+        <Link
+          href="/thing/integrations"
+          className="text-muted-foreground hover:text-foreground text-sm"
+        >
+          API 令牌
+        </Link>
+      </div>
       {/* 四个按钮放在同一行，但视觉上分为两组 */}
       <Tabs value={activeTab} onValueChange={value => setActiveTab(value as LocationType | 'tree')}>
         {/* 使用flex布局，让树形视图独立，后面三个作为一组 */}
