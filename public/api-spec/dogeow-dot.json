@@ -740,6 +740,84 @@
           }
         }
       }
+    },
+    "/items/{id}/images": {
+      "post": {
+        "operationId": "appendItemImages",
+        "summary": "给自己的已有物品追加照片",
+        "description": "仅接受已获 inventory:images:append 授权的 OAuth 访问令牌。同一件物品最多保留 10 张图片，相同文件重复提交会复用。保留旧图、顺序和主图。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["images[]"],
+                "properties": {
+                  "images[]": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "JPEG、PNG、WebP 或 HEIC/HEIF；单张不超过 10 MiB，总计不超过 20 MiB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "已追加新照片",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageAppendResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "提交的照片都已存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageAppendResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "令牌无效、撤销或过期"
+          },
+          "403": {
+            "description": "缺少图片追加权限"
+          },
+          "404": {
+            "description": "物品不存在或不属于当前账号"
+          },
+          "413": {
+            "description": "超出请求大小限制"
+          },
+          "422": {
+            "description": "文件无效或超出图片数量限制"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1116,6 +1194,60 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "ImageAppendResponse": {
+        "type": "object",
+        "required": ["success", "data"],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": ["item_id", "appended", "reused", "images"],
+            "properties": {
+              "item_id": {
+                "type": "integer"
+              },
+              "appended": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reused": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "thumbnail_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "is_primary": {
+                      "type": "boolean"
+                    },
+                    "sort_order": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -68,6 +68,9 @@ export function InventoryConsent({ request }: { request: ConsentRequest }) {
       <p className="text-muted-foreground text-sm">
         Sites 插件将能查询分类、新增和修改你自己的物品和位置，并在授权有效期内自动续期。
       </p>
+      {request.scope.split(' ').includes('inventory:images:append') && (
+        <p className="text-muted-foreground text-sm">此授权也允许 Sites 给你已有的物品追加照片。</p>
+      )}
       {user && <p className="text-sm">当前账号：{user.name}</p>}
       {error && (
         <p role="alert" className="text-destructive text-sm">
